@@ -1,7 +1,7 @@
 // react
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
-import { useInfiniteQuery } from "react-query";
 
 // next
 import Link from "next/link";
@@ -65,10 +65,10 @@ export default function FontBox({
   const { ref, inView } = useInView();
 
   // useInfiniteQuery 사용해 다음에 불러올 데이터 업데이트
-  const { isLoading, data, remove, refetch, fetchNextPage, hasNextPage } =
-    useInfiniteQuery(
-      ["fonts", { keepPreviousData: true }],
-      async ({ pageParam = "" }) => {
+  const { isLoading, data, refetch, fetchNextPage, hasNextPage } =
+    useInfiniteQuery({
+      queryKey: ["fonts", { license, lang, type, sort, searchword, filter }],
+      queryFn: async ({ pageParam }) => {
         await new Promise((res) => setTimeout(res, 100));
         const url = "/api/fontlist?";
         const options = {
@@ -86,18 +86,16 @@ export default function FontBox({
           filter: filter,
         };
         const query = new URLSearchParams(params).toString();
-
         const res = await fetch(url + query, options);
-        const data = res.json();
-        return data;
+        return res.json();
       },
-      {
-        getNextPageParam: (lastPage) => lastPage.nextId ?? false,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
-        staleTime: 60 * 1000,
-      }
-    );
+      initialPageParam: "",
+      getNextPageParam: (lastPage) => lastPage.nextId ?? undefined,
+      placeholderData: keepPreviousData,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      staleTime: 60 * 1000,
+    });
 
   // react-intersection-observer 사용해 ref를 지정한 요소가 viewport에 있을 때 fetchNextPage 함수 실행
   useEffect(() => {
@@ -108,9 +106,8 @@ export default function FontBox({
 
   // 폰트 검색 필터링 값 변경 시 기존 데이터 지우고 useInfiniteQuery 재실행
   useEffect(() => {
-    remove();
     refetch();
-  }, [license, lang, type, sort, searchword, filter, remove, refetch]);
+  }, [license, lang, type, sort, searchword, filter, refetch]);
 
   /** 로그인 중이 아닐 때 좋아요 클릭 방지 */
   const handleLikeClick = (e: React.MouseEvent<HTMLInputElement>) => {
@@ -161,7 +158,7 @@ export default function FontBox({
     if (!user) return false;
     else {
       const liked = liked_user.some(
-        (obj: LikedUser) => obj.user_id === user.id && obj.font_id === fontId
+        (obj: LikedUser) => obj.user_id === user.id && obj.font_id === fontId,
       );
       return liked ? true : false;
     }
@@ -194,13 +191,13 @@ export default function FontBox({
     if (data) {
       for (let i = 0; i < data.pages[data.pages.length - 1].fonts.length; i++) {
         let font = new FontFaceObserver(
-          data.pages[data.pages.length - 1].fonts[i].font_family
+          data.pages[data.pages.length - 1].fonts[i].font_family,
         );
         font.load(null, 5000).then(
           function () {
             // 폰트 로딩 시 텍스트 컬러 변경 (timeout 5초)
             let thisFont = document.getElementsByClassName(
-              data.pages[data.pages.length - 1].fonts[i].code + "-text"
+              data.pages[data.pages.length - 1].fonts[i].code + "-text",
             );
             if (thisFont.length !== 0) {
               thisFont[0].classList.add("text-l-2", "dark:text-white");
@@ -210,13 +207,13 @@ export default function FontBox({
           function () {
             // 폰트 로딩 실패 시에도 텍스트 컬러 변경
             let thisFont = document.getElementsByClassName(
-              data.pages[data.pages.length - 1].fonts[i].code + "-text"
+              data.pages[data.pages.length - 1].fonts[i].code + "-text",
             );
             if (thisFont.length !== 0) {
               thisFont[0].classList.add("text-l-2", "dark:text-white");
               thisFont[0].classList.remove("text-l-b", "dark:text-d-6");
             }
-          }
+          },
         );
       }
     }
@@ -295,12 +292,12 @@ export default function FontBox({
                         <div
                           aria-label="font-link"
                           key={font.code}
-                          className="w-full group/wrap relative pt-6 lg:pt-8 pb-2 hover:rounded-lg border-t first:border-t-0 last:border-b border-l-b dark:border-d-6 [&+div]:hover:border-t-transparent hover:border-transparent hover:dark:border-transparent hover:bg-l-e hover:dark:bg-d-4 animate-fade-in-fontbox cursor-pointer"
+                          className="w-full group/wrap relative pt-6 lg:pt-8 pb-2 hover:rounded-lg border-t first:border-t-0 last:border-b border-l-b dark:border-d-6 hover:[&+div]:border-t-transparent hover:border-transparent hover:dark:border-transparent hover:bg-l-e hover:dark:bg-d-4 animate-fade-in-fontbox cursor-pointer"
                         >
                           <Link
                             href={`/post/${font.font_family.replaceAll(
                               " ",
-                              "+"
+                              "+",
                             )}`}
                             className="w-full h-full absolute z-10 left-0 top-0"
                           ></Link>
@@ -326,7 +323,7 @@ export default function FontBox({
                                 className="peer hidden"
                                 defaultChecked={handleDefaultLike(
                                   font.code,
-                                  font.liked_user
+                                  font.liked_user,
                                 )}
                               />
                               <label
@@ -348,7 +345,7 @@ export default function FontBox({
                               >
                                 {handleDefaultLike(
                                   font.code,
-                                  font.liked_user
+                                  font.liked_user,
                                 ) === false
                                   ? "좋아요"
                                   : "좋아요 해제"}
@@ -374,10 +371,10 @@ export default function FontBox({
                                 />
                               </p>
                             </div>
-                            <div className="w-40 h-14 absolute right-0 top-1/2 -translate-y-1/2 bg-gradient-to-l from-white dark:from-d-2 from-25% group-hover/wrap:from-l-e group-hover/wrap:dark:from-d-4"></div>
+                            <div className="w-40 h-14 absolute right-0 top-1/2 -translate-y-1/2 bg-linear-to-l from-white dark:from-d-2 from-25% group-hover/wrap:from-l-e group-hover/wrap:dark:from-d-4"></div>
                           </div>
                         </div>
-                      )
+                      ),
                     )}
                   </React.Fragment>
                 );

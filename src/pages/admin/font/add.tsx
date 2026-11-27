@@ -2,7 +2,6 @@
 import { useState } from "react";
 
 // next
-import { NextSeo } from "next-seo";
 
 // next-auth
 import { authOptions } from "@/pages/api/auth/[...nextauth]";
@@ -14,6 +13,7 @@ import Footer from "@/components/footer";
 import Header from "@/components/header";
 import TextArea from "@/components/textarea";
 import TextInput from "@/components/textinput";
+import Head from "next/head";
 
 const Add = ({ params }: any) => {
   const { theme, userAgent, user } = params;
@@ -45,7 +45,7 @@ const Add = ({ params }: any) => {
   /** 예시 복사하기 버튼 클릭 이벤트 */
   const copyOnClick = (e: React.MouseEvent) => {
     const btn = document.getElementById(
-      e.currentTarget.id
+      e.currentTarget.id,
     ) as HTMLButtonElement;
     const copyBtn = btn.getElementsByClassName("copy_btn")[0] as SVGSVGElement;
 
@@ -63,41 +63,41 @@ const Add = ({ params }: any) => {
     const fontLang = document.getElementById("font-lang") as HTMLInputElement;
     const fontDate = document.getElementById("font-date") as HTMLInputElement;
     const fontFamily = document.getElementById(
-      "font-family"
+      "font-family",
     ) as HTMLInputElement;
     const fontType = document.getElementById("font-type") as HTMLInputElement;
     const fontWeight = document.getElementById(
-      "font-weight"
+      "font-weight",
     ) as HTMLInputElement;
     const fontSource = document.getElementById(
-      "font-source"
+      "font-source",
     ) as HTMLInputElement;
     const fontSourceLink = document.getElementById(
-      "font-source-link"
+      "font-source-link",
     ) as HTMLInputElement;
     const fontDownloadLink = document.getElementById(
-      "font-download-link"
+      "font-download-link",
     ) as HTMLInputElement;
     const fontCdnCss = document.getElementById(
-      "font-cdn-css"
+      "font-cdn-css",
     ) as HTMLInputElement;
     const fontCdnLink = document.getElementById(
-      "font-cdn-link"
+      "font-cdn-link",
     ) as HTMLInputElement;
     const fontCdnImport = document.getElementById(
-      "font-cdn-import"
+      "font-cdn-import",
     ) as HTMLInputElement;
     const fontCdnFontFace = document.getElementById(
-      "font-cdn-font-face"
+      "font-cdn-font-face",
     ) as HTMLTextAreaElement;
     const fontCdnUrl = document.getElementById(
-      "font-cdn-url"
+      "font-cdn-url",
     ) as HTMLTextAreaElement;
     const fontLicense = document.getElementById(
-      "font-license"
+      "font-license",
     ) as HTMLInputElement;
     const fontLicenseText = document.getElementById(
-      "font-license-text"
+      "font-license-text",
     ) as HTMLTextAreaElement;
 
     // 빈 값 체크
@@ -252,14 +252,16 @@ const Add = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="폰트 추가 | 폰트 아카이브" />
+      <Head>
+        <title>폰트 추가 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} />
 
       {/* 메인 */}
       <div className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white">
-        <div className="max-w-[45rem] w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="max-w-180 w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl font-bold mb-6">폰트 추가</h2>
           <div id="add-btn-success" className="w-full">
             {addBtnSuccess === "success" ? (

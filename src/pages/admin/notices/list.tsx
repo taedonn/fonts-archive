@@ -11,7 +11,6 @@ import { FetchNotices, FetchNoticesLength } from "@/pages/api/admin/notices";
 
 // libraries
 import { Pagination } from "@mui/material";
-import { NextSeo } from "next-seo";
 
 // components
 import Footer from "@/components/footer";
@@ -20,6 +19,7 @@ import SearchInput from "@/components/searchinput";
 
 // common
 import { dateFormat, onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import Head from "next/head";
 
 const NoticeList = ({ params }: any) => {
   const { theme, userAgent, user, page, filter, search, list, count } = params;
@@ -39,7 +39,7 @@ const NoticeList = ({ params }: any) => {
         search === ""
           ? ""
           : `${value === 1 && filter === "all" ? "?" : "&"}search=${search}`
-      }`
+      }`,
     );
   };
 
@@ -56,7 +56,7 @@ const NoticeList = ({ params }: any) => {
           : `${
               page === 1 && e.currentTarget.value === "all" ? "?" : "&"
             }search=${search}`
-      }`
+      }`,
     );
   };
 
@@ -68,14 +68,16 @@ const NoticeList = ({ params }: any) => {
         input.value === ""
           ? ""
           : `${page === 1 && filter === "all" ? "?" : "&"}search=${input.value}`
-      }`
+      }`,
     );
   };
 
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="공지 목록 | 폰트 아카이브" />
+      <Head>
+        <title>공지 목록 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} />
@@ -85,7 +87,7 @@ const NoticeList = ({ params }: any) => {
         onSubmit={(e) => e.preventDefault()}
         className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white"
       >
-        <div className="w-[45rem] tmd:w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="w-180 tmd:w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl font-bold mb-6">공지 목록</h2>
           <div className="flex items-center mb-10">
             <SearchInput

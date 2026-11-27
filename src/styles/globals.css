@@ -1,40 +1,41 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@config "../../tailwind.config.js";
+@import "tailwindcss";
 
 /* 리셋 */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-input,
-textarea {
-  outline: none;
-}
-a {
-  text-decoration: none;
-  outline: none;
-}
-button {
-  border: none;
-  outline: none;
-  background-color: transparent;
-  line-height: 1;
-}
-body {
-  background-color: #fff;
-}
-html.dark body {
-  background-color: #202124;
-}
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  input,
+  textarea {
+    outline: none;
+  }
+  a {
+    text-decoration: none;
+    outline: none;
+  }
+  button {
+    border: none;
+    outline: none;
+    background-color: transparent;
+    line-height: 1;
+  }
+  body {
+    background-color: #fff;
+  }
+  html.dark body {
+    background-color: #202124;
+  }
 
-/* 컬러 모드 */
-[data-color-scheme="dark"] {
-  color-scheme: dark;
-}
-[data-color-scheme="light"] {
-  color-scheme: light;
+  /* 컬러 모드 */
+  [data-color-scheme="dark"] {
+    color-scheme: dark;
+  }
+  [data-color-scheme="light"] {
+    color-scheme: light;
+  }
 }
 
 /* 폰트 */
@@ -171,19 +172,34 @@ html.dark .img-loader {
 }
 @keyframes animImgloader {
   0% {
-    box-shadow: 8px -4px, 16px 4px, 24px 0px;
+    box-shadow:
+      8px -4px,
+      16px 4px,
+      24px 0px;
   }
   25% {
-    box-shadow: 8px 0px, 16px 0px, 24px 4px;
+    box-shadow:
+      8px 0px,
+      16px 0px,
+      24px 4px;
   }
   50% {
-    box-shadow: 8px 4px, 16px -4px, 24px 0px;
+    box-shadow:
+      8px 4px,
+      16px -4px,
+      24px 0px;
   }
   75% {
-    box-shadow: 8px 0px, 16px 0px, 24px -4px;
+    box-shadow:
+      8px 0px,
+      16px 0px,
+      24px -4px;
   }
   100% {
-    box-shadow: 8px -4px, 16px 4px, 24px 0px;
+    box-shadow:
+      8px -4px,
+      16px 4px,
+      24px 0px;
   }
 }
 

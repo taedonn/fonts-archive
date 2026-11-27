@@ -4,28 +4,28 @@
 import Document, { Head, Html, Main, NextScript } from "next/document";
 
 const themeInitializerScript = `
-    (function () {
-        function getCookie(cookieName){
-            var cookieValue=null;
-            if(document.cookie){
-                var array=document.cookie.split((escape(cookieName)+'='));
-                if(array.length >= 2){
-                    var arraySub=array[1].split(';');
-                    cookieValue=unescape(arraySub[0]);
-                }
-            }
-            return cookieValue;
-        }
+  (function () {
+      function getCookie(cookieName){
+          var cookieValue=null;
+          if(document.cookie){
+              var array=document.cookie.split((escape(cookieName)+'='));
+              if(array.length >= 2){
+                  var arraySub=array[1].split(';');
+                  cookieValue=unescape(arraySub[0]);
+              }
+          }
+          return cookieValue;
+      }
 
-        if (getCookie("theme") === "dark") {
-          document.documentElement.classList.add("dark");
-          document.documentElement.setAttribute("data-color-scheme", "dark");
-        }
-        else {
-          document.documentElement.classList.remove("dark");
-          document.documentElement.setAttribute("data-color-scheme", "light");
-        }
-    })();
+      if (getCookie("theme") === "dark") {
+        document.documentElement.classList.add("dark");
+        document.documentElement.setAttribute("data-color-scheme", "dark");
+      }
+      else {
+        document.documentElement.classList.remove("dark");
+        document.documentElement.setAttribute("data-color-scheme", "light");
+      }
+  })();
 `;
 
 class MyDocument extends Document {
@@ -66,13 +66,13 @@ class MyDocument extends Document {
           <script
             dangerouslySetInnerHTML={{
               __html: `
-                                window.dataLayer = window.dataLayer || [];
-                                function gtag(){dataLayer.push(arguments);}
-                                gtag('js', new Date());
-                                gtag('config', '${process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID}', {
-                                    page_path: window.location.pathname,
-                                });
-                            `,
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  gtag('js', new Date());
+                  gtag('config', '${process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID}', {
+                      page_path: window.location.pathname,
+                  });
+              `,
             }}
           />
         </Head>

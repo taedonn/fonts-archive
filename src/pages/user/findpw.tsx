@@ -1,5 +1,4 @@
 // next
-import { NextSeo } from "next-seo";
 import Link from "next/link";
 
 // next-auth
@@ -15,6 +14,7 @@ import Button from "@/components/button";
 import Footer from "@/components/footer";
 import Header from "@/components/header";
 import TextInput from "@/components/textinput";
+import Head from "next/head";
 
 const FindPw = ({ params }: any) => {
   const { theme, userAgent } = params;
@@ -119,7 +119,9 @@ const FindPw = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="비밀번호 찾기 | 폰트 아카이브" />
+      <Head>
+        <title>비밀번호 찾기 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={null} />
@@ -157,7 +159,7 @@ const FindPw = ({ params }: any) => {
             }}
           />
         </div>
-        <div className="w-[22.5rem] flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16 text-l-2 dark:text-white">
+        <div className="w-90 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16 text-l-2 dark:text-white">
           <h2 className="text-2xl font-bold mb-6">비밀번호 찾기</h2>
           {alertDisplay === true ? (
             isValid ? (

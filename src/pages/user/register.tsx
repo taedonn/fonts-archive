@@ -1,5 +1,4 @@
 // next
-import { NextSeo } from "next-seo";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
@@ -16,6 +15,7 @@ import Button from "@/components/button";
 import Footer from "@/components/footer";
 import Header from "@/components/header";
 import TextInput from "@/components/textinput";
+import Head from "next/head";
 
 const Register = ({ params }: any) => {
   const { theme, userAgent } = params;
@@ -45,13 +45,13 @@ const Register = ({ params }: any) => {
     const formId = document.getElementById("id") as HTMLInputElement;
     const formPw = document.getElementById("pw") as HTMLInputElement;
     const formPwConfirm = document.getElementById(
-      "pw-confirm"
+      "pw-confirm",
     ) as HTMLInputElement;
     const formTerms = document.getElementById(
-      "terms-check"
+      "terms-check",
     ) as HTMLInputElement;
     const formPrivacy = document.getElementById(
-      "privacy-check"
+      "privacy-check",
     ) as HTMLInputElement;
 
     if (formName.value !== "") {
@@ -289,7 +289,9 @@ const Register = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="회원가입 | 폰트 아카이브" />
+      <Head>
+        <title>회원가입 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={null} />
@@ -330,7 +332,7 @@ const Register = ({ params }: any) => {
           />
         </div>
 
-        <div className="w-[22.5rem] flex flex-col justify-centert my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="w-90 flex flex-col justify-centert my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl font-bold mb-6">회원가입</h2>
           <form
             onSubmit={(e) => e.preventDefault()}

@@ -1,5 +1,4 @@
 // next
-import { NextSeo } from "next-seo";
 import Image from "next/image";
 
 // next-auth
@@ -24,6 +23,7 @@ import Header from "@/components/header";
 
 // common
 import { timeFormat } from "@/libs/common";
+import Head from "next/head";
 
 const Info = ({ params }: any) => {
   const { theme, userAgent, info } = params;
@@ -66,7 +66,7 @@ const Info = ({ params }: any) => {
 
   /** 사생활 보호 체인지 이벤트 */
   const handlePrivacyChange = async (
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     setIsProtected(e.target.checked);
     setIsProtectionLoading(true);
@@ -173,7 +173,7 @@ const Info = ({ params }: any) => {
   useEffect(() => {
     function handleImgOutside(e: Event) {
       const imgInput = document.getElementById(
-        "profile-img"
+        "profile-img",
       ) as HTMLInputElement;
       if (
         refImg?.current &&
@@ -255,7 +255,7 @@ const Info = ({ params }: any) => {
               .then(function (compressedFile) {
                 fnChangeImg(
                   compressedFile,
-                  compressedFile.name.split(".").pop() as string
+                  compressedFile.name.split(".").pop() as string,
                 );
               })
               .catch((err) => console.log(err));
@@ -336,7 +336,7 @@ const Info = ({ params }: any) => {
 
     // input 리셋
     const imgInput = document.getElementById(
-      "profile-img-upload"
+      "profile-img-upload",
     ) as HTMLInputElement;
     imgInput.value = "";
   };
@@ -344,7 +344,9 @@ const Info = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="회원정보 | 폰트 아카이브" />
+      <Head>
+        <title>회원정보 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={params.user} />
@@ -387,7 +389,7 @@ const Info = ({ params }: any) => {
             marginRight={2}
           />
         </div>
-        <div className="w-[22.5rem] flex flex-col justify-center items-start my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="w-90 flex flex-col justify-center items-start my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl font-bold mb-6">프로필 정보</h2>
           <div className="w-full flex items-end gap-3 mb-3">
             {user.auth === "credentials" ? (
@@ -443,12 +445,12 @@ const Info = ({ params }: any) => {
                   {user.auth === "google"
                     ? "Google"
                     : user.auth === "kakao"
-                    ? "카카오"
-                    : user.auth === "github"
-                    ? "GitHub"
-                    : user.auth === "naver"
-                    ? "네이버"
-                    : ""}
+                      ? "카카오"
+                      : user.auth === "github"
+                        ? "GitHub"
+                        : user.auth === "naver"
+                          ? "네이버"
+                          : ""}
                   ]
                 </div>
                 에서 연동 중
@@ -485,7 +487,7 @@ const Info = ({ params }: any) => {
                     </div>
                   )}
                   {user.auth === "credentials" && (
-                    <div className="w-5 h-[1.125rem] flex justify-center items-center absolute z-10 left-0.5 bottom-0.5 rounded-md bg-h-1 dark:bg-f-8 text-white dark:text-d-2">
+                    <div className="w-5 h-4.5 flex justify-center items-center absolute z-10 left-0.5 bottom-0.5 rounded-md bg-h-1 dark:bg-f-8 text-white dark:text-d-2">
                       <i className="text-[0.625rem] fa-solid fa-pen"></i>
                     </div>
                   )}
@@ -493,7 +495,7 @@ const Info = ({ params }: any) => {
                 {user.auth === "credentials" && (
                   <div
                     ref={refImgPopup}
-                    className='w-max hidden peer-checked:block absolute left-[1.875rem] -bottom-2.5 -translate-x-1/2 translate-y-full rounded-lg after:content-[""] after:w-2 after:h-2 after:absolute after:left-1/4 after:-top-1 after:-translate-x-1/2 after:rotate-45 drop-shadow-default dark:drop-shadow-dark bg-l-d dark:bg-d-4 dark:text-white after:bg-l-d after:dark:bg-d-4'
+                    className='w-max hidden peer-checked:block absolute left-7.5 -bottom-2.5 -translate-x-1/2 translate-y-full rounded-lg after:content-[""] after:w-2 after:h-2 after:absolute after:left-1/4 after:-top-1 after:-translate-x-1/2 after:rotate-45 drop-shadow-default dark:drop-shadow-dark bg-l-d dark:bg-d-4 dark:text-white after:bg-l-d after:dark:bg-d-4'
                   >
                     <div className="flex">
                       <input
@@ -619,7 +621,7 @@ const Info = ({ params }: any) => {
                       : "border-h-r focus:border-h-r"
                   } w-[calc(100%-84px)] px-3.5 py-3 rounded-lg border-2 placeholder-l-5 dark:placeholder-d-c bg-l-d dark:bg-d-4`}
                 />
-                <div className="w-[4.75rem]">
+                <div className="w-19">
                   <Button>
                     <button
                       onClick={handleNameClick}
@@ -680,7 +682,7 @@ const Info = ({ params }: any) => {
                     disabled
                     className="text-l-2 dark:text-white w-[calc(100%-84px)] text-sm px-3.5 py-3 rounded-lg border-2 border-transparent bg-l-d dark:bg-d-4"
                   />
-                  <div className="w-[4.75rem]">
+                  <div className="w-19">
                     <Button>
                       <button
                         onClick={handleChangePwModalClick}
@@ -762,7 +764,7 @@ export async function getServerSideProps(ctx: any) {
     } else {
       const info = await FetchUserInfo(
         session.user.email,
-        session.user.provider
+        session.user.provider,
       );
 
       return {

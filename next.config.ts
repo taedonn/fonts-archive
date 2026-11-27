@@ -1,6 +1,6 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-    basePath: "",
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
     images: {
         remotePatterns: [
             {   // s3 image
@@ -35,9 +35,8 @@ const nextConfig = {
             }
         ],
     },
-    experimental: {
-        scrollRestoration: true,
-    },
+    cacheComponents: true,
+    partialPrefetching: true,
 }
 
-module.exports = nextConfig
+export default nextConfig;

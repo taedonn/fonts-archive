@@ -11,7 +11,6 @@ import { useState } from "react";
 
 // libraries
 import { Pagination } from "@mui/material";
-import { NextSeo } from "next-seo";
 
 import { FetchComments, FetchCommentsLength } from "@/pages/api/admin/comment";
 
@@ -23,6 +22,7 @@ import SearchInput from "@/components/searchinput";
 
 // common
 import { onMouseDown, onMouseOut, onMouseUp, timeFormat } from "@/libs/common";
+import Head from "next/head";
 
 const CommentList = ({ params }: any) => {
   const { theme, userAgent, user, page, filter, search, comments, count } =
@@ -49,7 +49,7 @@ const CommentList = ({ params }: any) => {
         search === ""
           ? ""
           : `${value === 1 && filter === "date" ? "?" : "&"}search=${search}`
-      }`
+      }`,
     );
   };
 
@@ -66,7 +66,7 @@ const CommentList = ({ params }: any) => {
           : `${
               page === 1 && e.currentTarget.value === "date" ? "?" : "&"
             }search=${search}`
-      }`
+      }`,
     );
   };
 
@@ -80,7 +80,7 @@ const CommentList = ({ params }: any) => {
           : `${page === 1 && filter === "date" ? "?" : "&"}search=${
               input.value
             }`
-      }`
+      }`,
     );
   };
 
@@ -100,7 +100,9 @@ const CommentList = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="댓글 관리 | 폰트 아카이브" />
+      <Head>
+        <title></title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} />
@@ -120,7 +122,7 @@ const CommentList = ({ params }: any) => {
         onSubmit={(e) => e.preventDefault()}
         className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white"
       >
-        <div className="w-[45rem] tmd:w-full flex flex-col justify-center items-start my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="w-180 tmd:w-full flex flex-col justify-center items-start my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl font-bold mb-6">댓글 목록</h2>
           <div className="flex items-center mb-10">
             <SearchInput
@@ -179,7 +181,7 @@ const CommentList = ({ params }: any) => {
                               <Link
                                 href={`/post/${comment.font_family.replaceAll(
                                   " ",
-                                  "+"
+                                  "+",
                                 )}`}
                                 className="block text-h-1 dark:text-f-8 hover:underline"
                               >
@@ -208,7 +210,7 @@ const CommentList = ({ params }: any) => {
                             <Link
                               href={`/post/${comment.font_family.replaceAll(
                                 " ",
-                                "+"
+                                "+",
                               )}#c${comment.comment_id}`}
                               className="ellipsed-text w-full hover:underline"
                             >

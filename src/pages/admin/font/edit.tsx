@@ -1,8 +1,8 @@
 // react
 import { Switch } from "@mui/material";
+import { useQuery } from "@tanstack/react-query";
 import { debounce } from "lodash";
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "react-query";
 
 // next
 import { useRouter } from "next/router";
@@ -15,7 +15,6 @@ import { getServerSession } from "next-auth";
 import { FetchFont } from "@/pages/api/admin/font";
 
 // libraries
-import { NextSeo } from "next-seo";
 
 // components
 import Button from "@/components/button";
@@ -23,6 +22,7 @@ import Footer from "@/components/footer";
 import Header from "@/components/header";
 import TextArea from "@/components/textarea";
 import TextInput from "@/components/textinput";
+import Head from "next/head";
 
 const Edit = ({ params }: any) => {
   const { theme, userAgent, user, font } = params;
@@ -43,7 +43,7 @@ const Edit = ({ params }: any) => {
   const [data, setData] = useState<any>([]);
   const [focus, setFocus] = useState<boolean>(false);
   const [showType, setShowType] = useState(
-    defaultFont !== null ? defaultFont.show_type : false
+    defaultFont !== null ? defaultFont.show_type : false,
   );
   const [editBtnLoading, setEditBtnLoading] = useState<boolean>(false);
   const [editBtnSuccess, setEditBtnSuccess] = useState<string>("");
@@ -116,9 +116,9 @@ const Edit = ({ params }: any) => {
   };
 
   // useQuery를 이용한 데이터 파싱
-  const { isLoading, isRefetching, isSuccess, refetch } = useQuery(
-    ["font-search"],
-    async () => {
+  const { isLoading, isRefetching, isSuccess, refetch } = useQuery({
+    queryKey: ["font-search"],
+    queryFn: async () => {
       const url = "/api/fontsearch?";
       const options = {
         method: "GET",
@@ -134,8 +134,8 @@ const Edit = ({ params }: any) => {
         .then((res) => res.json())
         .then((data) => setData(data))
         .catch((err) => console.log(err));
-    }
-  );
+    },
+  });
 
   /** lodash/debounce가 적용된 검색 기능 */
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -187,7 +187,7 @@ const Edit = ({ params }: any) => {
   /** 예시 복사하기 버튼 클릭 이벤트 */
   const copyOnClick = (e: React.MouseEvent) => {
     const btn = document.getElementById(
-      e.currentTarget.id
+      e.currentTarget.id,
     ) as HTMLButtonElement;
     const copyBtn = btn.getElementsByClassName("copy_btn")[0] as HTMLLIElement;
 
@@ -211,41 +211,41 @@ const Edit = ({ params }: any) => {
     const fontLang = document.getElementById("font-lang") as HTMLInputElement;
     const fontDate = document.getElementById("font-date") as HTMLInputElement;
     const fontFamily = document.getElementById(
-      "font-family"
+      "font-family",
     ) as HTMLInputElement;
     const fontType = document.getElementById("font-type") as HTMLInputElement;
     const fontWeight = document.getElementById(
-      "font-weight"
+      "font-weight",
     ) as HTMLInputElement;
     const fontSource = document.getElementById(
-      "font-source"
+      "font-source",
     ) as HTMLInputElement;
     const fontSourceLink = document.getElementById(
-      "font-source-link"
+      "font-source-link",
     ) as HTMLInputElement;
     const fontDownloadLink = document.getElementById(
-      "font-download-link"
+      "font-download-link",
     ) as HTMLInputElement;
     const fontCdnCss = document.getElementById(
-      "font-cdn-css"
+      "font-cdn-css",
     ) as HTMLInputElement;
     const fontCdnLink = document.getElementById(
-      "font-cdn-link"
+      "font-cdn-link",
     ) as HTMLInputElement;
     const fontCdnImport = document.getElementById(
-      "font-cdn-import"
+      "font-cdn-import",
     ) as HTMLInputElement;
     const fontCdnFontFace = document.getElementById(
-      "font-cdn-font-face"
+      "font-cdn-font-face",
     ) as HTMLTextAreaElement;
     const fontCdnUrl = document.getElementById(
-      "font-cdn-url"
+      "font-cdn-url",
     ) as HTMLInputElement;
     const fontLicense = document.getElementById(
-      "font-license"
+      "font-license",
     ) as HTMLInputElement;
     const fontLicenseText = document.getElementById(
-      "font-license-text"
+      "font-license-text",
     ) as HTMLTextAreaElement;
 
     // 빈 값 체크
@@ -352,14 +352,16 @@ const Edit = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="폰트 수정 | 폰트 아카이브" />
+      <Head>
+        <title>폰트 수정 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} />
 
       {/* 메인 */}
       <div className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white">
-        <div className="max-w-[45rem] w-full flex flex-col justify-center items-start my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="max-w-180 w-full flex flex-col justify-center items-start my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl font-bold mb-6">폰트 수정</h2>
           <div id="edit-btn-success" className="w-full">
             {editBtnSuccess === "success" ? (

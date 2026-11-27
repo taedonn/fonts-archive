@@ -1,7 +1,7 @@
 // react
+import { useQuery } from "@tanstack/react-query";
 import { debounce } from "lodash";
 import React, { useEffect, useRef, useState } from "react";
-import { useQuery } from "react-query";
 
 // next
 import Link from "next/link";
@@ -28,6 +28,7 @@ export default function FontSearch({
   const [activeEl, setActiveEl] = useState<number>(0);
   const [totalEl, setTotalEl] = useState<number>(0);
   const [isKeyDown, setIsKeyDown] = useState<boolean>(false);
+  const [isEnabled, setIsEnabled] = useState<boolean>(true);
 
   // refs
   const parentRef = useRef<HTMLDivElement>(null);
@@ -130,8 +131,9 @@ export default function FontSearch({
   }, [closeBtn, refSearchOutside]);
 
   // useQuery를 이용한 데이터 파싱
-  const { isLoading, isRefetching, isSuccess, data, remove, refetch } =
-    useQuery(["font-search"], async () => {
+  const { isLoading, isRefetching, isSuccess, data, refetch } = useQuery({
+    queryKey: ["font-search"],
+    queryFn: async () => {
       const url = "/api/fontsearch?";
       const options = {
         method: "GET",
@@ -146,14 +148,18 @@ export default function FontSearch({
       const res = await fetch(url + query, options);
       const data = res.json();
       return data;
-    });
+    },
+    enabled: isEnabled,
+  });
 
   // display가 show 상태가 아닐 시 useQuery 실행 중지
   useEffect(() => {
     if (display !== "show") {
-      remove();
+      setIsEnabled(false);
+    } else {
+      setIsEnabled(true);
     }
-  }, [display, remove]);
+  }, [display]);
 
   // lodash/debounce가 적용된 검색 기능
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -223,7 +229,7 @@ export default function FontSearch({
         <div className="w-full h-full fixed left-0 top-0 z-40 pt-16 lg:pt-24 tlg:px-4 flex flex-col items-center backdrop-blur text-l-2 dark:text-white">
           <div
             ref={refSearchOutside}
-            className="w-full lg:w-[45rem] relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-white dark:bg-d-2"
+            className="w-full lg:w-180 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-white dark:bg-d-2"
           >
             <div className="w-full flex flex-col">
               <div className="w-full h-14 tlg:h-12 px-14 relative flex justify-center items-center border-b border-l-b dark:border-d-6">
@@ -241,11 +247,11 @@ export default function FontSearch({
                 >
                   <i className="fa-solid fa-xmark"></i>
                 </button>
-                <div className="w-[calc(100%-0.25rem)] h-6 absolute z-10 left-0 -bottom-px translate-y-full bg-gradient-to-b from-white dark:from-d-2"></div>
+                <div className="w-[calc(100%-0.25rem)] h-6 absolute z-10 left-0 -bottom-px translate-y-full bg-linear-to-b from-white dark:from-d-2"></div>
               </div>
               <div
                 ref={parentRef}
-                className="custom-sm-scrollbar w-full min-h-[7.5rem] lg:min-h-[9.375rem] max-h-[31.25rem] relative overflow-auto"
+                className="custom-sm-scrollbar w-full min-h-30 lg:min-h-37.5 max-h-125 relative overflow-auto"
               >
                 {/* 로딩 바 */}
                 {isLoading && (
@@ -273,7 +279,7 @@ export default function FontSearch({
                               source: string;
                               font_family: string;
                             },
-                            idx: number
+                            idx: number,
                           ) => {
                             return (
                               <Link
@@ -283,7 +289,7 @@ export default function FontSearch({
                                 ref={activeEl === idx ? activeRef : null}
                                 href={`/post/${font.font_family.replaceAll(
                                   " ",
-                                  "+"
+                                  "+",
                                 )}`}
                                 key={font.code}
                                 onMouseDown={(e) => onMouseDown(e, 0.95, true)}
@@ -306,7 +312,7 @@ export default function FontSearch({
                                 <i className="when-active-6 text-sm absolute right-4 fa-solid fa-angle-right"></i>
                               </Link>
                             );
-                          }
+                          },
                         )}
                     </div>
                   ) : data.fonts.length === 0 && keyword !== "" ? (
@@ -335,7 +341,7 @@ export default function FontSearch({
               </div>
               <div className="w-full h-12 lg:h-14 text-xs relative flex justify-end items-center px-6 border-t text-l-9 dark:text-d-9 border-l-b dark:border-d-6">
                 © 2023 - {new Date().getFullYear()}. 태돈, all rights reserved.
-                <div className="w-[calc(100%-0.25rem)] h-6 absolute z-10 left-0 -top-px -translate-y-full bg-gradient-to-t from-white dark:from-d-2"></div>
+                <div className="w-[calc(100%-0.25rem)] h-6 absolute z-10 left-0 -top-px -translate-y-full bg-linear-to-t from-white dark:from-d-2"></div>
               </div>
             </div>
           </div>

@@ -11,7 +11,6 @@ import { FetchUsers, FetchUsersLength } from "@/pages/api/admin/user";
 
 // libraries
 import { Pagination } from "@mui/material";
-import { NextSeo } from "next-seo";
 
 // components
 import Footer from "@/components/footer";
@@ -20,6 +19,7 @@ import SearchInput from "@/components/searchinput";
 
 // common
 import { onMouseDown, onMouseOut, onMouseUp, timeFormat } from "@/libs/common";
+import Head from "next/head";
 
 const UserList = ({ params }: any) => {
   const { theme, userAgent, user, page, filter, search, list, count } = params;
@@ -39,7 +39,7 @@ const UserList = ({ params }: any) => {
         search === ""
           ? ""
           : `${value === 1 && filter === "date" ? "?" : "&"}search=${search}`
-      }`
+      }`,
     );
   };
 
@@ -56,7 +56,7 @@ const UserList = ({ params }: any) => {
           : `${
               page === 1 && e.currentTarget.value === "date" ? "?" : "&"
             }search=${search}`
-      }`
+      }`,
     );
   };
 
@@ -70,14 +70,16 @@ const UserList = ({ params }: any) => {
           : `${page === 1 && filter === "date" ? "?" : "&"}search=${
               input.value
             }`
-      }`
+      }`,
     );
   };
 
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="유저 관리 | 폰트 아카이브" />
+      <Head>
+        <title>유저 관리 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} />
@@ -87,7 +89,7 @@ const UserList = ({ params }: any) => {
         onSubmit={(e) => e.preventDefault()}
         className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white"
       >
-        <div className="w-full md:w-[45rem] flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="w-full md:w-180 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl font-bold mb-6">유저 목록</h2>
           <div className="flex items-center mb-10">
             <SearchInput

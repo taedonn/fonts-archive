@@ -1,5 +1,5 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
 import prisma from '@/libs/prisma';
+import type { NextApiRequest, NextApiResponse } from 'next';
 
 const limit = 10;
 
@@ -39,10 +39,6 @@ export async function FetchAllNotices() {
     const notices = await prisma.fontsNotice.findMany({
         where: { notice_show_type: true },
         orderBy: { notice_id: "desc" },
-        cacheStrategy: {
-            ttl: 30,
-            swr: 60,
-        }
     });
 
     return notices;

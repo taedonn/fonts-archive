@@ -1,5 +1,4 @@
 // next
-import { NextSeo } from "next-seo";
 import Link from "next/link";
 
 // next-auth
@@ -38,6 +37,7 @@ import {
 
 // global
 import { comments, likes } from "@/libs/global";
+import Head from "next/head";
 
 // types
 interface SourceFont {
@@ -52,7 +52,7 @@ function DetailPage({ params }: any) {
     ? font.liked_user.some((obj: likes) => obj.user_id === user.id)
     : false;
   const fontComments = font.comments.filter(
-    (obj: comments) => obj.is_deleted === false
+    (obj: comments) => obj.is_deleted === false,
   );
 
   // 디바이스 체크
@@ -64,7 +64,7 @@ function DetailPage({ params }: any) {
   const [hoverDisplay, setHoverDisplay] = useState<boolean>(true);
   const [sourceFonts, setSourceFonts] = useState<any>(null);
   const [likedInput, setLikedInput] = useState<boolean>(
-    fontLiked ? true : false
+    fontLiked ? true : false,
   );
   const [likedNum, setLikedNum] = useState<number>(font.liked_user.length);
   const [webFont, setWebFont] = useState("CSS");
@@ -76,10 +76,10 @@ function DetailPage({ params }: any) {
   const [lineHeightUnit, setLineHeightUnit] = useState<string>("em");
   const [letterSpacingUnit, setLetterSpacingUnit] = useState<string>("em");
   const [textColor, setTextColor] = useColor(
-    theme === "dark" ? "#FFFFFF" : "#202124"
+    theme === "dark" ? "#FFFFFF" : "#202124",
   );
   const [bgColor, setBgColor] = useColor(
-    theme === "dark" ? "#2E3134" : "#F2F1F6"
+    theme === "dark" ? "#2E3134" : "#F2F1F6",
   );
   const [expand, setExpand] = useState<boolean>(isMobile ? false : true);
   const [enableReset, setEnableReset] = useState<boolean>(false);
@@ -234,7 +234,7 @@ function DetailPage({ params }: any) {
 
   useEffect(() => {
     const cdnFontFace = document.getElementById(
-      "cdn-font-face"
+      "cdn-font-face",
     ) as HTMLDivElement;
     if (webFont === "font-face") {
       cdnFontFace.innerHTML = font.cdn_font_face;
@@ -246,10 +246,10 @@ function DetailPage({ params }: any) {
   const copyOnClick = () => {
     const pre = document.getElementsByClassName("cdn-pre")[0] as HTMLPreElement;
     const copyBtn = document.getElementsByClassName(
-      "copy_btn"
+      "copy_btn",
     )[0] as HTMLLIElement;
     const copyChkBtn = document.getElementsByClassName(
-      "copy_chk_btn"
+      "copy_chk_btn",
     )[0] as SVGSVGElement;
 
     window.navigator.clipboard.writeText(pre.innerText);
@@ -272,7 +272,7 @@ function DetailPage({ params }: any) {
       textareaRef.current.setAttribute("style", "height: 0");
       textareaRef.current.setAttribute(
         "style",
-        `height: ${textareaRef.current.scrollHeight}px`
+        `height: ${textareaRef.current.scrollHeight}px`,
       );
     }
   }, [text]);
@@ -418,57 +418,58 @@ function DetailPage({ params }: any) {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo
-        title={font.name + " | 폰트 아카이브"}
-        description={`폰트명 ${font.name}. 제작 ${font.source}. 형태 ${
-          font.font_type
-        }. 조회수 ${changeNumberUnit(font.view)}. ${font.license}.`}
-        openGraph={{
-          title: font.name + " | 폰트 아카이브",
-          description: `폰트명 ${font.name}. 제작 ${font.source}. 형태 ${
+      <Head>
+        <title>{font.name + " | 폰트 아카이브"}</title>
+        <meta
+          name="description"
+          content={`폰트명 ${font.name}. 제작 ${font.source}. 형태 ${
             font.font_type
-          }. 조회수 ${changeNumberUnit(font.view)}. ${font.license}.`,
-          url: `https://fonts.taedonn.com/post/${font.font_family.replaceAll(
+          }. 조회수 ${changeNumberUnit(font.view)}. ${font.license}.`}
+        />
+
+        {/* openGraph */}
+        <meta property="og:type" content="article" />
+        <meta property="og:title" content={font.name + " | 폰트 아카이브"} />
+        <meta
+          property="og:description"
+          content={`폰트명 ${font.name}. 제작 ${font.source}. 형태 ${
+            font.font_type
+          }. 조회수 ${changeNumberUnit(font.view)}. ${font.license}.`}
+        />
+        <meta
+          property="og:url"
+          content={`https://fonts.taedonn.com/post/${font.font_family.replaceAll(
             " ",
-            "+"
-          )}`,
-          images: [
-            {
-              url: `https://fonts-archive-meta-image.s3.ap-northeast-2.amazonaws.com/${font.font_family.replaceAll(
-                " ",
-                ""
-              )}.png`,
-              width: 500,
-              height: 500,
-              alt: `${font.name} 메타 이미지`,
-            },
-          ],
-          type: "article",
-          article: {
-            publishedTime: font.created_at,
-            modifiedTime: font.updated_at,
-            authors: ["태돈(taedonn)"],
-            tags: [
-              font.name,
-              font.font_family,
-              font.font_type,
-              font.source,
-              "폰트 아카이브",
-              "폰트",
-              "한글 폰트",
-              "웹 폰트",
-              "한글 웹 폰트",
-              "상업용 무료 폰트",
-              "상업용 무료 한글 폰트",
-              "CDN",
-              "CDN 링크",
-              "link",
-              "import",
-              "font-face",
-            ],
-          },
-        }}
-      />
+            "+",
+          )}`}
+        />
+        <meta
+          property="og:image"
+          content={`https://fonts-archive-meta-image.s3.ap-northeast-2.amazonaws.com/${font.font_family.replaceAll(
+            " ",
+            "",
+          )}.png`}
+        />
+        <meta property="article:published_time" content={font.created_at} />
+        <meta property="article:modified_time" content={font.updated_at} />
+        <meta property="article:author" content="태돈(taedonn)" />
+        <meta property="article:tag" content={font.name} />
+        <meta property="article:tag" content={font.font_family} />
+        <meta property="article:tag" content={font.font_type} />
+        <meta property="article:tag" content={font.source} />
+        <meta property="article:tag" content="폰트 아카이브" />
+        <meta property="article:tag" content="폰트" />
+        <meta property="article:tag" content="한글 폰트" />
+        <meta property="article:tag" content="웹 폰트" />
+        <meta property="article:tag" content="한글 웹 폰트" />
+        <meta property="article:tag" content="상업용 무료 폰트" />
+        <meta property="article:tag" content="상업용 무료 한글 폰트" />
+        <meta property="article:tag" content="CDN" />
+        <meta property="article:tag" content="CDN 링크" />
+        <meta property="article:tag" content="link" />
+        <meta property="article:tag" content="import" />
+        <meta property="article:tag" content="font-face" />
+      </Head>
 
       {/* 헤더 */}
       <Header
@@ -582,8 +583,8 @@ function DetailPage({ params }: any) {
                     {lineHeightUnit === "em"
                       ? 1
                       : lineHeightUnit === "px"
-                      ? 12
-                      : 50}
+                        ? 12
+                        : 50}
                     {lineHeightUnit}
                   </div>
                   <Slider
@@ -593,8 +594,8 @@ function DetailPage({ params }: any) {
                       lineHeightUnit === "em"
                         ? 0.1
                         : lineHeightUnit === "px"
-                        ? 1
-                        : 10
+                          ? 1
+                          : 10
                     }
                     valueLabelDisplay="auto"
                     valueLabelFormat={lineHeight + lineHeightUnit}
@@ -605,23 +606,23 @@ function DetailPage({ params }: any) {
                       lineHeightUnit === "em"
                         ? 1
                         : lineHeightUnit === "px"
-                        ? 12
-                        : 50
+                          ? 12
+                          : 50
                     }
                     max={
                       lineHeightUnit === "em"
                         ? 3
                         : lineHeightUnit === "px"
-                        ? 64
-                        : 200
+                          ? 64
+                          : 200
                     }
                   />
                   <div className="text-center text-sm">
                     {lineHeightUnit === "em"
                       ? 3
                       : lineHeightUnit === "px"
-                      ? 64
-                      : 200}
+                        ? 64
+                        : 200}
                     {lineHeightUnit}
                   </div>
                 </div>
@@ -813,12 +814,12 @@ function DetailPage({ params }: any) {
                     {font.font_type === "Sans Serif"
                       ? "고딕"
                       : font.font_type === "Serif"
-                      ? "명조"
-                      : font.font_type === "Hand Writing"
-                      ? "손글씨"
-                      : font.font_type === "Display"
-                      ? "장식체"
-                      : "픽셀체"}
+                        ? "명조"
+                        : font.font_type === "Hand Writing"
+                          ? "손글씨"
+                          : font.font_type === "Display"
+                            ? "장식체"
+                            : "픽셀체"}
                   </span>
                 </div>
                 <div
@@ -895,7 +896,7 @@ function DetailPage({ params }: any) {
           {font.license_embed === "N" || font.license_ofl === "N" ? (
             <></>
           ) : (
-            <div className="w-full max-w-[58rem] flex flex-col mb-16 lg:mb-20">
+            <div className="w-full max-w-232 flex flex-col mb-16 lg:mb-20">
               <h2 className="text-2xl font-medium mb-6">웹 폰트</h2>
               <div className="w-full mb-4 gap-2 flex flex-wrap items-center text-sm">
                 <input
@@ -912,7 +913,7 @@ function DetailPage({ params }: any) {
                   onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                   onMouseUp={onMouseUp}
                   onMouseOut={onMouseOut}
-                  className="w-[6.5rem] h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/css:bg-h-1 peer-checked/css:dark:bg-f-8 peer-checked/css:text-white peer-checked/css:dark:text-d-2 bg-l-f hover:bg-l-e dark:bg-d-3 dark:hover:bg-d-4"
+                  className="w-26 h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/css:bg-h-1 peer-checked/css:dark:bg-f-8 peer-checked/css:text-white peer-checked/css:dark:text-d-2 bg-l-f hover:bg-l-e dark:bg-d-3 dark:hover:bg-d-4"
                 >
                   CSS
                 </label>
@@ -929,7 +930,7 @@ function DetailPage({ params }: any) {
                   onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                   onMouseUp={onMouseUp}
                   onMouseOut={onMouseOut}
-                  className="w-[6.5rem] h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/link:bg-h-1 peer-checked/link:dark:bg-f-8 peer-checked/link:text-white peer-checked/link:dark:text-d-2 bg-l-f hover:bg-l-e dark:bg-d-3 dark:hover:bg-d-4"
+                  className="w-26 h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/link:bg-h-1 peer-checked/link:dark:bg-f-8 peer-checked/link:text-white peer-checked/link:dark:text-d-2 bg-l-f hover:bg-l-e dark:bg-d-3 dark:hover:bg-d-4"
                 >
                   &#60;link/&#62;
                 </label>
@@ -946,7 +947,7 @@ function DetailPage({ params }: any) {
                   onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                   onMouseUp={onMouseUp}
                   onMouseOut={onMouseOut}
-                  className="w-[6.5rem] h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/import:bg-h-1 peer-checked/import:dark:bg-f-8 peer-checked/import:text-white peer-checked/import:dark:text-d-2 bg-l-f hover:bg-l-e dark:bg-d-3 dark:hover:bg-d-4"
+                  className="w-26 h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/import:bg-h-1 peer-checked/import:dark:bg-f-8 peer-checked/import:text-white peer-checked/import:dark:text-d-2 bg-l-f hover:bg-l-e dark:bg-d-3 dark:hover:bg-d-4"
                 >
                   @import
                 </label>
@@ -963,14 +964,14 @@ function DetailPage({ params }: any) {
                   onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                   onMouseUp={onMouseUp}
                   onMouseOut={onMouseOut}
-                  className="w-[6.5rem] h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/font-face:bg-h-1 peer-checked/font-face:dark:bg-f-8 peer-checked/font-face:text-white peer-checked/font-face:dark:text-d-2 bg-l-f hover:bg-l-e dark:bg-d-3 dark:hover:bg-d-4"
+                  className="w-26 h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/font-face:bg-h-1 peer-checked/font-face:dark:bg-f-8 peer-checked/font-face:text-white peer-checked/font-face:dark:text-d-2 bg-l-f hover:bg-l-e dark:bg-d-3 dark:hover:bg-d-4"
                 >
                   @font-face
                 </label>
               </div>
               <div className="w-full tlg:text-sm rounded-lg bg-l-f dark:bg-d-3">
                 {webFont === "CSS" ? (
-                  <div className="w-full relative pl-6 lg:pl-8 pr-[3.75rem] lg:pr-16 overflow-hidden">
+                  <div className="w-full relative pl-6 lg:pl-8 pr-15 lg:pr-16 overflow-hidden">
                     <div className="cdn-pre no-scrollbar w-full h-16 flex items-center overflow-x-auto">
                       <pre className="font-sans">{font.cdn_css}</pre>
                     </div>
@@ -987,7 +988,7 @@ function DetailPage({ params }: any) {
                     </div>
                   </div>
                 ) : webFont === "link" ? (
-                  <div className="w-full relative pl-6 lg:pl-8 pr-[3.75rem] lg:pr-16 overflow-hidden">
+                  <div className="w-full relative pl-6 lg:pl-8 pr-15 lg:pr-16 overflow-hidden">
                     <div className="cdn-pre no-scrollbar w-full h-16 flex items-center overflow-x-auto">
                       <pre className="font-sans">{font.cdn_link}</pre>
                     </div>
@@ -1004,7 +1005,7 @@ function DetailPage({ params }: any) {
                     </div>
                   </div>
                 ) : webFont === "import" ? (
-                  <div className="w-full relative pl-6 lg:pl-8 pr-[3.75rem] lg:pr-16 overflow-hidden">
+                  <div className="w-full relative pl-6 lg:pl-8 pr-15 lg:pr-16 overflow-hidden">
                     <div className="cdn-pre no-scrollbar w-full h-16 flex items-center overflow-x-auto">
                       <pre className="font-sans">{font.cdn_import}</pre>
                     </div>
@@ -1021,8 +1022,8 @@ function DetailPage({ params }: any) {
                     </div>
                   </div>
                 ) : (
-                  <div className="w-full relative pl-6 lg:pl-8 pr-[3.75rem] lg:pr-16 overflow-hidden">
-                    <div className="cdn-pre no-scrollbar w-full h-auto py-[1.375rem] flex items-center overflow-auto whitespace-nowrap">
+                  <div className="w-full relative pl-6 lg:pl-8 pr-15 lg:pr-16 overflow-hidden">
+                    <div className="cdn-pre no-scrollbar w-full h-auto py-5.5 flex items-center overflow-auto whitespace-nowrap">
                       <pre
                         id="cdn-font-face"
                         style={{ tabSize: 8 }}
@@ -1047,7 +1048,7 @@ function DetailPage({ params }: any) {
               </div>
             </div>
           )}
-          <div className="w-full max-w-[58rem] flex flex-col mb-16 lg:mb-20">
+          <div className="w-full max-w-232 flex flex-col mb-16 lg:mb-20">
             <h2 className="text-2xl font-medium mb-6">폰트 미리보기</h2>
             <div className="w-full px-4 py-2 mb-4 border-b border-l-b dark:border-d-6">
               <textarea
@@ -1055,7 +1056,7 @@ function DetailPage({ params }: any) {
                 onChange={handleFontChange}
                 value={text}
                 placeholder="원하는 문구를 적어보세요."
-                className="w-full h-[1.5rem] resize-none placeholder-l-5 dark:placeholder-d-c bg-transparent"
+                className="w-full h-6 resize-none placeholder-l-5 dark:placeholder-d-c bg-transparent"
               />
             </div>
             <div
@@ -1340,7 +1341,7 @@ function DetailPage({ params }: any) {
             <h2 className="text-2xl font-medium mb-6">라이센스 사용 범위</h2>
             <div className="mb-16 lg:mb-20">
               <div className="w-full flex flex-col gap-4 items-start lg:items-stretch">
-                <div className="w-full max-w-[58rem] rounded-lg bg-l-f dark:bg-d-3">
+                <div className="w-full max-w-232 rounded-lg bg-l-f dark:bg-d-3">
                   <div className="w-full p-6 tlg:px-0 pb-3 flex flex-col gap-4 text-sm">
                     <div className="w-full flex items-center font-medium">
                       <div className="w-28 lg:w-32 shrink-0 text-center">
@@ -1350,7 +1351,7 @@ function DetailPage({ params }: any) {
                       <div className="w-28 shrink-0 text-center">허용 여부</div>
                     </div>
                     <div className="w-full">
-                      <div className="w-full h-[4.5rem] flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-print"></i>
                           <div>인쇄물</div>
@@ -1379,7 +1380,7 @@ function DetailPage({ params }: any) {
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-[4.5rem] flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-laptop"></i>
                           <div>웹 서비스</div>
@@ -1409,7 +1410,7 @@ function DetailPage({ params }: any) {
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-[4.5rem] flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-film"></i>
                           <div>영상물</div>
@@ -1439,7 +1440,7 @@ function DetailPage({ params }: any) {
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-[4.5rem] flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-cube"></i>
                           <div>포장지</div>
@@ -1467,7 +1468,7 @@ function DetailPage({ params }: any) {
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-[4.5rem] flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-code"></i>
                           <div>임베딩</div>
@@ -1493,7 +1494,7 @@ function DetailPage({ params }: any) {
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-[4.5rem] flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-regular fa-building"></i>
                           <div>BI/CI</div>
@@ -1523,7 +1524,7 @@ function DetailPage({ params }: any) {
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-[4.5rem] flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-lock-open"></i>
                           <div>OFL</div>
@@ -1554,7 +1555,7 @@ function DetailPage({ params }: any) {
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-[4.5rem] flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-user-check"></i>
                           <div>용도</div>
@@ -1578,7 +1579,7 @@ function DetailPage({ params }: any) {
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-[4.5rem] flex items-center">
+                      <div className="w-full h-18 flex items-center">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-share-nodes"></i>
                           <div>출처</div>
@@ -1595,7 +1596,7 @@ function DetailPage({ params }: any) {
                     </div>
                   </div>
                 </div>
-                <div className="w-full max-w-[58rem] flex flex-col rounded-lg overflow-hidden bg-l-f dark:bg-d-3">
+                <div className="w-full max-w-232 flex flex-col rounded-lg overflow-hidden bg-l-f dark:bg-d-3">
                   <input
                     id="license-text"
                     type="checkbox"

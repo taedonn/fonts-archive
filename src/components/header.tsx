@@ -1,7 +1,6 @@
 // next
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/router";
 
 // next-auth
 import { signOut } from "next-auth/react";
@@ -10,9 +9,9 @@ import { signOut } from "next-auth/react";
 import React, { useEffect, useRef, useState } from "react";
 
 // libraries
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { throttle } from "lodash";
 import { useCookies } from "react-cookie";
-import { useInfiniteQuery } from "react-query";
 
 // components
 import Button from "@/components/button";
@@ -58,9 +57,6 @@ export default function Header({
   handleSearch = defaultHeader.handleSearch,
   handleThemeChange = defaultHeader.handleThemeChange,
 }: Header) {
-  // router
-  const router = useRouter();
-
   // states
   const [, setCookie] = useCookies<string>([]);
   const [alertsDisplay, setAlertsDisplay] = useState<boolean>(false);
@@ -125,7 +121,7 @@ export default function Header({
   /** 계정 선택창 팝업 */
   const handleAccount = (e: React.ChangeEvent<HTMLInputElement>) => {
     const accountSelect = document.getElementById(
-      "account-select"
+      "account-select",
     ) as HTMLDivElement;
     if (e.target.checked) {
       accountSelect.classList.add("animate-fade-in-account");
@@ -137,15 +133,18 @@ export default function Header({
 
   /** useInfiniteQuery로 알럿 불러오기 */
   const { isLoading, data, hasNextPage, fetchNextPage, refetch } =
-    useInfiniteQuery(
-      ["alerts", { keepPreviousData: true }],
-      async ({ pageParam = "" }) => {
+    useInfiniteQuery({
+      queryKey: ["alerts"],
+      queryFn: async ({ pageParam }) => {
         await new Promise((res) => setTimeout(res, 100));
+
         const url = "/api/user/alerts?";
+
         const options = {
           method: "GET",
           headers: { "Content-Type": "application/json" },
         };
+
         const params = {
           user_id: user ? user.id : null,
           id: pageParam,
@@ -154,19 +153,19 @@ export default function Header({
           user_email: user.email,
           user_auth: user.auth,
         };
+
         const query = new URLSearchParams(params).toString();
 
         const res = await fetch(url + query, options);
-        const data = res.json();
-        return data;
+
+        return res.json();
       },
-      {
-        getNextPageParam: (lastPage) => lastPage.nextId ?? false,
-        enabled: !!user, // user가 undefined면 쿼리 실행 안함
-        refetchOnWindowFocus: false, // 탭 이동, 창 이동 시 stale 상태가 아니면 refetch 할지 안할지 정하는 옵션. default: always
-        staleTime: 15 * 1000, // stale(fresh) 상태일 때는 refetch 안함. 얼마동안 stale 상태로 보낼 지 정하는 옵션. default: 0
-      }
-    );
+      initialPageParam: "",
+      getNextPageParam: (lastPage) => lastPage.nextId ?? undefined,
+      enabled: !!user,
+      refetchOnWindowFocus: false,
+      staleTime: 15 * 1000,
+    });
 
   /** "알림 더 보기" 버튼 클릭 */
   const fetchNextAlerts = () => {
@@ -278,7 +277,7 @@ export default function Header({
       <header className="w-full h-16 text-l-2 dark:text-white">
         {/* 메인 페이지가 아닐 때 헤더 아래 그라데이션 */}
         {page !== "index" && page !== "post" && (
-          <div className="w-full h-4 fixed z-20 left-0 top-16 bg-gradient-to-b from-white dark:from-d-2"></div>
+          <div className="w-full h-4 fixed z-20 left-0 top-16 bg-linear-to-b from-white dark:from-d-2"></div>
         )}
 
         <div className="w-full h-16 px-4 lg:px-8 fixed right-0 top-0 z-20 flex justify-between items-center bg-white dark:bg-d-2">
@@ -293,7 +292,6 @@ export default function Header({
               className="relative flex items-center gap-3 shrink-0 text-lg"
             >
               <div className="h-6 relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/logo.svg"
                   alt="로고"
@@ -302,7 +300,7 @@ export default function Header({
                 />
               </div>
               <div className="font-bold tlg:hidden">폰트 아카이브</div>
-              <div className="lg:hidden w-4 h-12 absolute z-10 -right-4 top-1/2 -translate-y-1/2 bg-gradient-to-r from-white from-50% dark:from-d-2"></div>
+              <div className="lg:hidden w-4 h-12 absolute z-10 -right-4 top-1/2 -translate-y-1/2 bg-linear-to-r from-white from-50% dark:from-d-2"></div>
             </Link>
             <div className="w-full overflow-x-auto no-scrollbar">
               <div className="w-max mx-6 tlg:mx-4">
@@ -352,7 +350,7 @@ export default function Header({
             </div>
           </div>
           <div className="relative flex shrink-0 items-center">
-            <div className="lg:hidden w-4 h-12 absolute z-10 -left-4 top-1/2 -translate-y-1/2 bg-gradient-to-l from-white dark:from-d-2"></div>
+            <div className="lg:hidden w-4 h-12 absolute z-10 -left-4 top-1/2 -translate-y-1/2 bg-linear-to-l from-white dark:from-d-2"></div>
             <button
               onClick={handleFontSearch}
               onMouseDown={(e) => onMouseDown(e, 0.95, true)}
@@ -395,7 +393,7 @@ export default function Header({
                 <i className="bi bi-pin-angle"></i>
                 {data &&
                   data.pages[0].alerts.some(
-                    (alert: alerts) => alert.alert_read === false
+                    (alert: alerts) => alert.alert_read === false,
                   ) && (
                     <div className="w-1.5 h-1.5 absolute left-1 top-2 rounded-full bg-h-r animate-pulse"></div>
                   )}
@@ -407,7 +405,7 @@ export default function Header({
                 <div
                   ref={refAlertDiv}
                   id="alert-popup"
-                  className="animate-fade-in-account w-80 min-h-20 absolute -right-[4.75rem] lg:-right-[5.5rem] top-12 py-3 pb-12 rounded-lg drop-shadow-default dark:drop-shadow-dark cursor-default bg-white dark:bg-d-3"
+                  className="animate-fade-in-account w-80 min-h-20 absolute -right-19 lg:-right-22 top-12 py-3 pb-12 rounded-lg drop-shadow-default dark:drop-shadow-dark cursor-default bg-white dark:bg-d-3"
                 >
                   <div className="mb-3 px-4 w-full flex justify-between text-xs">
                     <h2 className="text-base font-medium text-l-2 dark:text-white">
@@ -478,7 +476,7 @@ export default function Header({
                                         onClick={() =>
                                           handleReadAlerts(
                                             alert.alert_id,
-                                            alert.alert_read
+                                            alert.alert_read,
                                           )
                                         }
                                         className={`${

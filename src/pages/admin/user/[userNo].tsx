@@ -14,7 +14,6 @@ import { FetchUser } from "@/pages/api/admin/user";
 
 // libraries
 import { Switch } from "@mui/material";
-import { NextSeo } from "next-seo";
 
 // components
 import Button from "@/components/button";
@@ -24,6 +23,7 @@ import TextInput from "@/components/textinput";
 
 // common
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import Head from "next/head";
 
 const UserDetailPage = ({ params }: any) => {
   const { theme, userAgent, userDetail } = params;
@@ -40,7 +40,7 @@ const UserDetailPage = ({ params }: any) => {
   const [userNameReportAlert, setUserNameReportAlert] = useState<string>("");
   const [userPwAlert, setUserPwAlert] = useState<string>("");
   const [emailConfirmed, setEmailConfirmed] = useState<boolean>(
-    user.user_email_confirm
+    user.user_email_confirm,
   );
   const [userEmailTokenAlert, setUserEmailTokenAlert] =
     useState<boolean>(false);
@@ -67,7 +67,7 @@ const UserDetailPage = ({ params }: any) => {
 
     // 닉네임 신고 수 0으로 초기화
     const report = document.getElementById(
-      "user-name-reported"
+      "user-name-reported",
     ) as HTMLInputElement;
     report.value = "0";
   };
@@ -80,7 +80,7 @@ const UserDetailPage = ({ params }: any) => {
   /** 예시 복사하기 버튼 클릭 이벤트 */
   const copyOnClick = (e: React.MouseEvent) => {
     const btn = document.getElementById(
-      e.currentTarget.id
+      e.currentTarget.id,
     ) as HTMLButtonElement;
     const copyBtn = btn.getElementsByClassName("copy_btn")[0] as HTMLLIElement;
 
@@ -99,7 +99,7 @@ const UserDetailPage = ({ params }: any) => {
 
     // input value값 변경
     const input = document.getElementById(
-      "user-email-token"
+      "user-email-token",
     ) as HTMLInputElement;
     input.value = newToken;
 
@@ -121,11 +121,11 @@ const UserDetailPage = ({ params }: any) => {
     const userNo = document.getElementById("user-no") as HTMLInputElement;
     const userName = document.getElementById("user-name") as HTMLInputElement;
     const userNameReported = document.getElementById(
-      "user-name-reported"
+      "user-name-reported",
     ) as HTMLInputElement;
     const userPw = document.getElementById("user-pw") as HTMLInputElement;
     const userEmailToken = document.getElementById(
-      "user-email-token"
+      "user-email-token",
     ) as HTMLInputElement;
 
     // 빈 값 유효성 체크
@@ -217,14 +217,16 @@ const UserDetailPage = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title={`${user.user_name}님의 정보 | 폰트 아카이브`} />
+      <Head>
+        <title>{`${user.user_name}님의 정보 | 폰트 아카이브`}</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={params.user} />
 
       {/* 메인 */}
       <div className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white">
-        <div className="relative max-w-[45rem] w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="relative max-w-180 w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
           <Link
             href="/admin/user/list"
             className="absolute left-0 -top-10 hidden lg:block border-b border-transparent text-sm text-l-5 dark:text-d-c hover:text-l-2 hover:dark:text-white hover:border-b-l-2 hover:dark:border-b-white"

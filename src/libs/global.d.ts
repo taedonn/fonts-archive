@@ -1,3 +1,5 @@
+declare module '*.css';
+
 export type fonts = {
     code: number
     name: string

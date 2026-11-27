@@ -11,7 +11,6 @@ import { FetchFonts, FetchFontsLength } from "@/pages/api/admin/font";
 
 // libraries
 import { Pagination } from "@mui/material";
-import { NextSeo } from "next-seo";
 
 // components
 import Footer from "@/components/footer";
@@ -20,6 +19,7 @@ import SearchInput from "@/components/searchinput";
 
 // common
 import { dateFormat, onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import Head from "next/head";
 
 const FontsList = ({ params }: any) => {
   const { theme, userAgent, user, page, filter, search, count, fonts } = params;
@@ -39,7 +39,7 @@ const FontsList = ({ params }: any) => {
         search === ""
           ? ""
           : `${value === 1 && filter === "date" ? "?" : "&"}search=${search}`
-      }`
+      }`,
     );
   };
 
@@ -56,7 +56,7 @@ const FontsList = ({ params }: any) => {
           : `${
               page === 1 && e.currentTarget.value === "date" ? "?" : "&"
             }search=${search}`
-      }`
+      }`,
     );
   };
 
@@ -70,14 +70,16 @@ const FontsList = ({ params }: any) => {
           : `${page === 1 && filter === "date" ? "?" : "&"}search=${
               input.value
             }`
-      }`
+      }`,
     );
   };
 
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="폰트 목록 | 폰트 아카이브" />
+      <Head>
+        <title>폰트 목록 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} />
@@ -87,7 +89,7 @@ const FontsList = ({ params }: any) => {
         onSubmit={(e) => e.preventDefault()}
         className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white"
       >
-        <div className="w-full md:w-[45rem] flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="w-full md:w-180 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl font-bold mb-6">폰트 목록</h2>
           <div className="flex items-center mb-10">
             <SearchInput
@@ -191,12 +193,12 @@ const FontsList = ({ params }: any) => {
                               {font.font_type === "Sans Serif"
                                 ? "고딕체"
                                 : font.font_type === "Serif"
-                                ? "명조체"
-                                : font.font_type === "Hand Writing"
-                                ? "손글씨체"
-                                : font.font_type === "Display"
-                                ? "장식체"
-                                : "픽셀체"}
+                                  ? "명조체"
+                                  : font.font_type === "Hand Writing"
+                                    ? "손글씨체"
+                                    : font.font_type === "Display"
+                                      ? "장식체"
+                                      : "픽셀체"}
                               ]
                             </div>
                             <div>조회수: {font.view}</div>

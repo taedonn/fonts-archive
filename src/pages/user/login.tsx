@@ -1,5 +1,4 @@
 // next
-import { NextSeo } from "next-seo";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
@@ -20,6 +19,7 @@ import TextInput from "@/components/textinput";
 
 // common
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import Head from "next/head";
 
 const Login = ({ params }: any) => {
   const { theme, userAgent } = params;
@@ -55,7 +55,7 @@ const Login = ({ params }: any) => {
     setHistory(
       sessionStorage.getItem("login_history")
         ? (sessionStorage.getItem("login_history") as string)
-        : "/"
+        : "/",
     );
   }, []);
 
@@ -140,7 +140,9 @@ const Login = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="로그인 | 폰트 아카이브" />
+      <Head>
+        <title>로그인 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={null} />
@@ -180,7 +182,7 @@ const Login = ({ params }: any) => {
             marginRight={2}
           />
         </div>
-        <div className="w-[22.5rem] flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16 text-l-2 dark:text-white">
+        <div className="w-90 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16 text-l-2 dark:text-white">
           <h2 className="text-2xl font-bold mb-6">로그인</h2>
           {alertDisplay && (
             <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-h-r text-xs bg-h-r/20">

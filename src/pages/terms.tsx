@@ -1,5 +1,4 @@
 // next
-import { NextSeo } from "next-seo";
 import Link from "next/link";
 
 // api
@@ -10,6 +9,7 @@ import { authOptions } from "./api/auth/[...nextauth]";
 import AdSense from "@/components/adSense";
 import Footer from "@/components/footer";
 import Header from "@/components/header";
+import Head from "next/head";
 
 const Terms = ({ params }: any) => {
   const { theme, userAgent, user } = params;
@@ -20,14 +20,16 @@ const Terms = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="서비스 이용약관 | 폰트 아카이브" />
+      <Head>
+        <title>서비스 이용약관 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} />
 
       {/* 메인 */}
       <div className="w-full px-4 flex flex-col justify-center items-center">
-        <div className="w-[45.5rem] tmd:w-full flex flex-col justify-center items-start mt-8 lg:mt-16 mb-24 lg:mb-32">
+        <div className="w-182 tmd:w-full flex flex-col justify-center items-start mt-8 lg:mt-16 mb-24 lg:mb-32">
           {/* Google AdSense */}
           <div className="w-full flex">
             <AdSense

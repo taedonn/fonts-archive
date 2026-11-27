@@ -2,7 +2,6 @@
 import { useState } from "react";
 
 // next
-import { NextSeo } from "next-seo";
 
 // next-auth
 import { authOptions } from "@/pages/api/auth/[...nextauth]";
@@ -15,6 +14,7 @@ import Header from "@/components/header";
 import SelectBox from "@/components/selectbox";
 import TextArea from "@/components/textarea";
 import TextInput from "@/components/textinput";
+import Head from "next/head";
 
 const NoticesAdd = ({ params }: any) => {
   const { theme, userAgent, user } = params;
@@ -115,14 +115,16 @@ const NoticesAdd = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="공지 추가 | 폰트 아카이브" />
+      <Head>
+        <title>공지 추가 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} />
 
       {/* 메인 */}
       <div className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white">
-        <div className="max-w-[45rem] w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="max-w-180 w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl font-bold mb-6">공지 추가</h2>
           <div id="is-issued" className="w-full">
             {isAlerted === "success" ? (

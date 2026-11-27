@@ -14,7 +14,6 @@ import { FetchIssue } from "@/pages/api/admin/issue";
 
 // libraries
 import { Switch } from "@mui/material";
-import { NextSeo } from "next-seo";
 
 // components
 import Button from "@/components/button";
@@ -25,6 +24,7 @@ import TextInput from "@/components/textinput";
 
 // common
 import { onMouseDown, onMouseOut, onMouseUp, timeFormat } from "@/libs/common";
+import Head from "next/head";
 
 const IssuePage = ({ params }: any) => {
   const { theme, userAgent, user, issue } = params;
@@ -227,14 +227,16 @@ const IssuePage = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="폰트 티켓 | 폰트 아카이브" />
+      <Head>
+        <title>폰트 티켓 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} />
 
       {/* 메인 */}
       <div className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white">
-        <div className="relative max-w-[45rem] w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="relative max-w-180 w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
           <Link
             href="/admin/issue/list"
             className="absolute left-0 -top-10 hidden lg:block border-b border-transparent text-sm text-l-5 dark:text-d-c hover:text-l-2 hover:dark:text-white hover:border-b-l-2 hover:dark:border-b-white"
@@ -283,8 +285,8 @@ const IssuePage = ({ params }: any) => {
                 issue.issue_type === "font"
                   ? "폰트 관련 제보"
                   : issue.issue_type === "bug"
-                  ? "버그 관련 제보"
-                  : "기타 문의 사항"
+                    ? "버그 관련 제보"
+                    : "기타 문의 사항"
               }
               disabled
               id="type"
@@ -479,7 +481,7 @@ const IssuePage = ({ params }: any) => {
               onMouseDown={(e) => onMouseDown(e, 0.9, true)}
               onMouseUp={onMouseUp}
               onMouseOut={onMouseOut}
-              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-l-d hover:dark:bg-d-4 absolute right-[5.75rem] tlg:right-16 tsm:right-10 -top-12 tlg:-top-10 flex justify-center items-center"
+              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-l-d hover:dark:bg-d-4 absolute right-23 tlg:right-16 tsm:right-10 -top-12 tlg:-top-10 flex justify-center items-center"
             >
               <i className="text-2xl fa-solid fa-xmark"></i>
             </button>
@@ -488,7 +490,7 @@ const IssuePage = ({ params }: any) => {
               onMouseDown={(e) => onMouseDown(e, 0.9, true)}
               onMouseUp={onMouseUp}
               onMouseOut={onMouseOut}
-              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-l-d hover:dark:bg-d-4 mr-[3.75rem] tlg:mr-10 tsm:mr-4 flex justify-center items-center"
+              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-l-d hover:dark:bg-d-4 mr-15 tlg:mr-10 tsm:mr-4 flex justify-center items-center"
             >
               <i className="text-2xl -translate-x-px fa-solid fa-angle-left"></i>
             </button>
@@ -496,14 +498,14 @@ const IssuePage = ({ params }: any) => {
             <img
               src={focusedImg}
               alt="이미지 미리보기"
-              className="w-[37.5rem] tlg:w-[26.25rem] tsm:w-[18.75rem] rounded-lg animate-zoom-in"
+              className="w-150 tlg:w-[26.25rem] tsm:w-[18.75rem] rounded-lg animate-zoom-in"
             />
             <button
               onClick={handleImgNext}
               onMouseDown={(e) => onMouseDown(e, 0.9, true)}
               onMouseUp={onMouseUp}
               onMouseOut={onMouseOut}
-              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-l-d hover:dark:bg-d-4 ml-[3.75rem] tlg:ml-10 tsm:ml-4 flex justify-center items-center"
+              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-l-d hover:dark:bg-d-4 ml-15 tlg:ml-10 tsm:ml-4 flex justify-center items-center"
             >
               <i className="text-2xl translate-x-px fa-solid fa-angle-right"></i>
             </button>

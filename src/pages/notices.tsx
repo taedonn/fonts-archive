@@ -2,7 +2,6 @@
 import { useState } from "react";
 
 // next
-import { NextSeo } from "next-seo";
 
 // api
 import { getServerSession } from "next-auth";
@@ -20,6 +19,7 @@ import { dateFormat, onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 
 // type
 import { notices } from "@/libs/global";
+import Head from "next/head";
 
 const Notices = ({ params }: any) => {
   const { theme, userAgent, user, notices } = params;
@@ -35,12 +35,12 @@ const Notices = ({ params }: any) => {
 
   // 공지 - 서비스
   const [services, setServices] = useState(
-    notices.filter((notice: notices) => notice.notice_type === "service")
+    notices.filter((notice: notices) => notice.notice_type === "service"),
   );
 
   // 공지 - 폰트
   const [fonts, setFonts] = useState(
-    notices.filter((notice: notices) => notice.notice_type === "font")
+    notices.filter((notice: notices) => notice.notice_type === "font"),
   );
 
   // 공지 타입 저장
@@ -80,13 +80,13 @@ const Notices = ({ params }: any) => {
           setAll(data.notices);
           setServices(
             data.notices.filter(
-              (notice: notices) => notice.notice_type === "service"
-            )
+              (notice: notices) => notice.notice_type === "service",
+            ),
           );
           setFonts(
             data.notices.filter(
-              (notice: notices) => notice.notice_type === "font"
-            )
+              (notice: notices) => notice.notice_type === "font",
+            ),
           );
 
           if (type === "all") {
@@ -94,14 +94,14 @@ const Notices = ({ params }: any) => {
           } else if (type === "service") {
             setNoticesList(
               data.notices.filter(
-                (notice: notices) => notice.notice_type === "service"
-              )
+                (notice: notices) => notice.notice_type === "service",
+              ),
             );
           } else {
             setNoticesList(
               data.notices.filter(
-                (notice: notices) => notice.notice_type === "font"
-              )
+                (notice: notices) => notice.notice_type === "font",
+              ),
             );
           }
         })
@@ -112,14 +112,16 @@ const Notices = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="공지사항 | 폰트 아카이브" />
+      <Head>
+        <title>공지사항 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} page="notices" />
 
       {/* 메인 */}
       <div className="w-full px-4 flex flex-col justify-center items-center my-16 lg:my-24 mt-8 lg:mt-16 text-l-2 dark:text-white">
-        <div className="notices w-full md:w-[45.5rem] flex flex-col justify-center">
+        <div className="notices w-full md:w-182 flex flex-col justify-center">
           <div className="flex items-center mb-6">
             <h2 className="text-2xl text-h-2 dark:text-white font-bold">
               공지사항
@@ -228,7 +230,7 @@ const Notices = ({ params }: any) => {
                   >
                     <div className="w-full h-14 text-sm flex justify-between items-center">
                       <div className="flex items-center">
-                        <div className="lg:w-20 w-[6.25rem] shrink-0 flex justify-center items-center">
+                        <div className="lg:w-20 w-25 shrink-0 flex justify-center items-center">
                           <div className="px-1 border-b-2 border-h-1 dark:border-f-8 selection:bg-transparent">
                             {notice.notice_type === "service"
                               ? "서비스"
@@ -249,7 +251,7 @@ const Notices = ({ params }: any) => {
                       </div>
                     </div>
                   </label>
-                  <pre className="font-sans w-full h-0 whitespace-pre-wrap peer-checked/expand:h-[auto] px-8 peer-checked/expand:py-6 peer-checked/expand:mb-3 text-sm leading-6 duration-100 flex items-center rounded-lg overflow-hidden bg-l-f dark:bg-d-3">
+                  <pre className="font-sans w-full h-0 whitespace-pre-wrap peer-checked/expand:h-auto px-8 peer-checked/expand:py-6 peer-checked/expand:mb-3 text-sm leading-6 duration-100 flex items-center rounded-lg overflow-hidden bg-l-f dark:bg-d-3">
                     {notice.notice_content}
                   </pre>
                 </div>

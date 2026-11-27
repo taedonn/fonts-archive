@@ -10,7 +10,6 @@ import { authOptions } from "./api/auth/[...nextauth]";
 
 // libraries
 import imageCompression from "browser-image-compression";
-import { NextSeo } from "next-seo";
 
 // components
 import AdSense from "@/components/adSense";
@@ -20,6 +19,7 @@ import Header from "@/components/header";
 import SelectBox from "@/components/selectbox";
 import TextArea from "@/components/textarea";
 import TextInput from "@/components/textinput";
+import Head from "next/head";
 
 const IssueFont = ({ params }: any) => {
   const { theme, userAgent, user } = params;
@@ -293,7 +293,7 @@ const IssueFont = ({ params }: any) => {
                   })
                   .catch(() => {
                     console.log(
-                      `이미지 ${imgNo + imgs.length + i} 리사이징 실패`
+                      `이미지 ${imgNo + imgs.length + i} 리사이징 실패`,
                     );
                     uploadOnFail();
                   });
@@ -400,7 +400,7 @@ const IssueFont = ({ params }: any) => {
                   })
                   .catch(() => {
                     console.log(
-                      `이미지 ${imgNo + imgs.length + i} 리사이징 실패`
+                      `이미지 ${imgNo + imgs.length + i} 리사이징 실패`,
                     );
                     uploadOnFail();
                   });
@@ -422,7 +422,9 @@ const IssueFont = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="문의하기 | 폰트 아카이브" />
+      <Head>
+        <title>문의하기 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} page="issue" />
@@ -435,7 +437,7 @@ const IssueFont = ({ params }: any) => {
 
       {/* 메인 */}
       <div className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white">
-        <div className="max-w-[45.5rem] w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="max-w-182 w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl mb-6 font-bold">문의하기</h2>
           <h3 className="tlg:text-sm mb-3">
             제보 사항(버그, 새 폰트)이나 문의 사항 있으시면 연락 부탁드립니다.

@@ -13,7 +13,6 @@ import { FetchNotice } from "@/pages/api/admin/notices";
 
 // libraries
 import { Switch } from "@mui/material";
-import { NextSeo } from "next-seo";
 
 // components
 import Button from "@/components/button";
@@ -24,6 +23,7 @@ import TextInput from "@/components/textinput";
 
 // common
 import { dateFormat } from "@/libs/common";
+import Head from "next/head";
 
 const NoticePage = ({ params }: any) => {
   const { theme, userAgent, user, notice } = params;
@@ -38,7 +38,7 @@ const NoticePage = ({ params }: any) => {
   const [titleAlert, setTitleAlert] = useState<string>("");
   const [contentAlert, setContentAlert] = useState<string>("");
   const [noticeShow, setNoticeShow] = useState<boolean>(
-    notice.notice_show_type
+    notice.notice_show_type,
   );
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -62,10 +62,10 @@ const NoticePage = ({ params }: any) => {
   /** 수정하기 버튼 클릭 */
   const handleBtnClick = async () => {
     const createdDate = document.getElementById(
-      "created_date"
+      "created_date",
     ) as HTMLInputElement;
     const updatedDate = document.getElementById(
-      "updated_date"
+      "updated_date",
     ) as HTMLInputElement;
     const title = document.getElementById("title") as HTMLInputElement;
     const content = document.getElementById("content") as HTMLTextAreaElement;
@@ -121,14 +121,16 @@ const NoticePage = ({ params }: any) => {
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="공지 수정 | 폰트 아카이브" />
+      <Head>
+        <title>공지 수정 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} />
 
       {/* 메인 */}
       <div className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white">
-        <div className="relative max-w-[45rem] w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="relative max-w-180 w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
           <Link
             href="/admin/notices/list"
             className="absolute left-0 -top-10 hidden lg:block border-b border-transparent text-sm text-l-5 dark:text-d-c hover:text-l-2 hover:dark:text-white hover:border-b-l-2 hover:dark:border-b-white"

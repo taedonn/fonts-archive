@@ -1,6 +1,6 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
 import prisma from '@/libs/prisma';
-  
+import type { NextApiRequest, NextApiResponse } from 'next';
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (req.method === 'GET') {
         if (req.query.action === "user") {
@@ -22,10 +22,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                     ],
                     show_type: true
                 },
-                cacheStrategy: {
-                    ttl: 30,
-                    swr: 60,
-                }
             });
             return res.json({ fonts, id: fonts.length });
         }
@@ -47,10 +43,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                         { font_family: { contains: thisKeyword } },
                     ]
                 },
-                cacheStrategy: {
-                    ttl: 30,
-                    swr: 60,
-                }
             });
             return res.json({ fonts, id: fonts.length });
         } else if (req.query.action === "post") {

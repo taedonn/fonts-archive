@@ -14,7 +14,6 @@ import { FetchComments, FetchCommentsLength } from "../api/user/fetchcomments";
 
 // libraries
 import { Pagination } from "@mui/material";
-import { NextSeo } from "next-seo";
 
 // components
 import AdSense from "@/components/adSense";
@@ -25,6 +24,7 @@ import SearchInput from "@/components/searchinput";
 
 // common
 import { onMouseDown, onMouseOut, onMouseUp, timeFormat } from "@/libs/common";
+import Head from "next/head";
 
 const Comments = ({ params }: any) => {
   const { theme, userAgent, user, page, filter, search, count, comments } =
@@ -51,7 +51,7 @@ const Comments = ({ params }: any) => {
         search === ""
           ? ""
           : `${value === 1 && filter === "date" ? "?" : "&"}search=${search}`
-      }`
+      }`,
     );
   };
 
@@ -68,7 +68,7 @@ const Comments = ({ params }: any) => {
           : `${
               page === 1 && e.currentTarget.value === "date" ? "?" : "&"
             }search=${search}`
-      }`
+      }`,
     );
   };
 
@@ -82,7 +82,7 @@ const Comments = ({ params }: any) => {
           : `${page === 1 && filter === "date" ? "?" : "&"}search=${
               input.value
             }`
-      }`
+      }`,
     );
   };
 
@@ -99,15 +99,12 @@ const Comments = ({ params }: any) => {
     setDeleteModalDisplay(false);
   };
 
-  /** 댓글 삭제 시 댓글 업데이트 */
-  const updateComments = () => {
-    router.reload();
-  };
-
   return (
     <>
       {/* Head 부분*/}
-      <NextSeo title="댓글 목록 | 폰트 아카이브" />
+      <Head>
+        <title>댓글 목록 | 폰트 아카이브</title>
+      </Head>
 
       {/* 헤더 */}
       <Header isMac={isMac} theme={theme} user={user} />
@@ -126,7 +123,7 @@ const Comments = ({ params }: any) => {
         onSubmit={(e) => e.preventDefault()}
         className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white"
       >
-        <div className="w-full md:w-[45.5rem] flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
+        <div className="w-full md:w-182 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl font-bold mb-6">내 댓글 목록</h2>
           <div className="flex items-center mb-10">
             <SearchInput
@@ -199,7 +196,7 @@ const Comments = ({ params }: any) => {
                             <Link
                               href={`/post/${comment.font_family.replaceAll(
                                 " ",
-                                "+"
+                                "+",
                               )}`}
                               className="block text-h-1 dark:text-f-8 hover:underline"
                             >
@@ -221,7 +218,7 @@ const Comments = ({ params }: any) => {
                             <Link
                               href={`/post/${comment.font_family.replaceAll(
                                 " ",
-                                "+"
+                                "+",
                               )}#c${comment.comment_id}`}
                               className="ellipsed-text w-full hover:underline"
                             >
