@@ -9,7 +9,7 @@ import { getServerSession } from "next-auth";
 import { useState } from "react";
 
 // api
-import { FetchNotice } from "@/pages/api/admin/notices";
+import { FetchAdminNotice } from "@/fn/fnNotice";
 
 // libraries
 import { Switch } from "@mui/material";
@@ -292,7 +292,7 @@ export async function getServerSideProps(ctx: any) {
       };
     } else {
       // 유저 상세정보 불러오기
-      const notice = await FetchNotice(ctx.params.noticeId);
+      const notice = await FetchAdminNotice(ctx.params.noticeId);
 
       return {
         props: {

@@ -12,7 +12,7 @@ import { useState } from "react";
 // libraries
 import { Pagination } from "@mui/material";
 
-import { FetchComments, FetchCommentsLength } from "@/pages/api/admin/comment";
+import { FetchAdminComments, FetchAdminCommentsLength } from "@/fn/fnComment";
 
 // components
 import DeleteCommentModal from "@/components/deletecommentmodal";
@@ -286,10 +286,10 @@ export async function getServerSideProps(ctx: any) {
       };
     } else {
       // 유저 목록 페이지 수
-      const count = await FetchCommentsLength(search);
+      const count = await FetchAdminCommentsLength(search);
 
       // 첫 유저 목록 가져오기
-      const comments = await FetchComments(page, filter, search);
+      const comments = await FetchAdminComments(page, filter, search);
 
       return {
         props: {

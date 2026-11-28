@@ -1,6 +1,6 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+import { FetchComments } from '@/fn/fnComment';
 import prisma from '@/libs/prisma';
-import { FetchComments } from './fetchcomments';
+import type { NextApiRequest, NextApiResponse } from 'next';
   
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (req.method === 'POST') {

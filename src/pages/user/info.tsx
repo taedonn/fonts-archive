@@ -2,9 +2,9 @@
 import Image from "next/image";
 
 // next-auth
+import { FetchUserInfo } from "@/fn/fnAuth";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../api/auth/[...nextauth]";
-import { FetchUserInfo } from "../api/auth/auth";
 
 // react
 import React, { ChangeEvent, useEffect, useRef, useState } from "react";

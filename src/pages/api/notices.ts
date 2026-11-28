@@ -1,48 +1,6 @@
+import { countLimit } from '@/libs/constants';
 import prisma from '@/libs/prisma';
 import type { NextApiRequest, NextApiResponse } from 'next';
-
-const limit = 10;
-
-// 페이지 수
-export async function FetchNoticesLength() {
-    const notices = await prisma.fontsNotice.findMany({
-        select: { notice_id: true },
-    });
-    const count = Number(notices.length) % limit > 0 ? Math.floor(Number(notices.length)/limit) + 1 : Math.floor(Number(notices.length)/limit);
-
-    return count;
-}
-
-// 목록
-export async function FetchNotices(lastId: number | undefined) {
-    const list = await prisma.fontsNotice.findMany({
-        orderBy: [{notice_id: 'desc'}], // 정렬순
-        take: limit, // 가져오는 데이터 수
-        skip: lastId ? 1 : 0,
-        ...(lastId && { cursor: {notice_id: lastId} })
-    });
-
-    return list;
-}
-
-// 특정 공지 불러오기
-export async function FetchNotice(noticeId: number) {
-    const notice = await prisma.fontsNotice.findUnique({
-        where: { notice_id: Number(noticeId) }
-    });
-
-    return notice;
-}
-
-// 공지 전체 불러오기
-export async function FetchAllNotices() {
-    const notices = await prisma.fontsNotice.findMany({
-        where: { notice_show_type: true },
-        orderBy: { notice_id: "desc" },
-    });
-
-    return notices;
-}
 
 // API
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -107,7 +65,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                         notice_type: filter === "all" ? {} : filter,
                     }
                 });
-                const count = Number(length.length) % limit > 0 ? Math.floor(Number(length.length)/limit) + 1 : Math.floor(Number(length.length)/limit);
+                const count = Number(length.length) % countLimit > 0 ? Math.floor(Number(length.length)/countLimit) + 1 : Math.floor(Number(length.length)/countLimit);
 
                 // 공지 목록 불러오기
                 const list = await prisma.fontsNotice.findMany({
@@ -116,8 +74,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                         notice_type: filter === "all" ? {} : filter,
                     },
                     orderBy: [{notice_id: 'desc'}],
-                    take: limit, // 가져오는 데이터 수
-                    skip: Number(req.query.page) === 1 ? 0 : (Number(req.query.page) - 1) * limit
+                    take: countLimit, // 가져오는 데이터 수
+                    skip: Number(req.query.page) === 1 ? 0 : (Number(req.query.page) - 1) * countLimit
                 });
 
                 return res.status(200).json({

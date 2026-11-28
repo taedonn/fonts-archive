@@ -1,13 +1,7 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
 import prisma from '@/libs/prisma';
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-
-export const config = {
-    api: {
-        externalResolver: true,
-    },
-};
+import type { NextApiRequest, NextApiResponse } from 'next';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (req.method === 'GET') {

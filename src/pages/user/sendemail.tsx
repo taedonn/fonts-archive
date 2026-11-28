@@ -1,5 +1,5 @@
 // api
-import { FetchUserInfoFromToken } from "../api/auth/auth";
+import { FetchUserInfoFromToken } from "@/fn/fnAuth";
 
 // components
 import Footer from "@/components/footer";

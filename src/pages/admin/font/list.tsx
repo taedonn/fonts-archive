@@ -7,7 +7,7 @@ import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { getServerSession } from "next-auth";
 
 // api
-import { FetchFonts, FetchFontsLength } from "@/pages/api/admin/font";
+import { FetchFonts, FetchFontsLength } from "@/fn/fnFont";
 
 // libraries
 import { Pagination } from "@mui/material";

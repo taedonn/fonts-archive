@@ -10,7 +10,7 @@ import { getServerSession } from "next-auth";
 import { useEffect, useRef, useState } from "react";
 
 // api
-import { FetchIssue } from "@/pages/api/admin/issue";
+import { FetchIssue } from "@/fn/fnIssue";
 
 // libraries
 import { Switch } from "@mui/material";
@@ -498,7 +498,7 @@ const IssuePage = ({ params }: any) => {
             <img
               src={focusedImg}
               alt="이미지 미리보기"
-              className="w-150 tlg:w-[26.25rem] tsm:w-[18.75rem] rounded-lg animate-zoom-in"
+              className="w-150 tlg:w-105 tsm:w-75 rounded-lg animate-zoom-in"
             />
             <button
               onClick={handleImgNext}

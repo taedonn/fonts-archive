@@ -7,7 +7,7 @@ import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { getServerSession } from "next-auth";
 
 // api
-import { FetchNotices, FetchNoticesLength } from "@/pages/api/admin/notices";
+import { FetchAdminNotices, FetchAdminNoticesLength } from "@/fn/fnNotice";
 
 // libraries
 import { Pagination } from "@mui/material";
@@ -233,10 +233,10 @@ export async function getServerSideProps(ctx: any) {
       };
     } else {
       // 유저 목록 페이지 수
-      const count = await FetchNoticesLength(search);
+      const count = await FetchAdminNoticesLength(search);
 
       // 유저 목록 가져오기
-      const list = await FetchNotices(page, filter, search);
+      const list = await FetchAdminNotices(page, filter, search);
 
       return {
         props: {

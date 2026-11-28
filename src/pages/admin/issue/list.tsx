@@ -7,7 +7,7 @@ import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { getServerSession } from "next-auth";
 
 // api
-import { FetchIssues, FetchIssuesLength } from "@/pages/api/admin/issue";
+import { FetchIssues, FetchIssuesLength } from "@/fn/fnIssue";
 
 // libraries
 import { Pagination } from "@mui/material";

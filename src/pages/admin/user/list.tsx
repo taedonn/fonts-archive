@@ -7,7 +7,7 @@ import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { getServerSession } from "next-auth";
 
 // api
-import { FetchUsers, FetchUsersLength } from "@/pages/api/admin/user";
+import { FetchUsers, FetchUsersLength } from "@/fn/fnUser";
 
 // libraries
 import { Pagination } from "@mui/material";

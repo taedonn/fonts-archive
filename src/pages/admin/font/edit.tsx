@@ -12,7 +12,7 @@ import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { getServerSession } from "next-auth";
 
 // api
-import { FetchFont } from "@/pages/api/admin/font";
+import { FetchFont } from "@/fn/fnFont";
 
 // libraries
 

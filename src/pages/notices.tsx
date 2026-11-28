@@ -4,9 +4,9 @@ import { useState } from "react";
 // next
 
 // api
+import { FetchAllNotices } from "@/fn/fnNotice";
 import { getServerSession } from "next-auth";
 import { authOptions } from "./api/auth/[...nextauth]";
-import { FetchAllNotices } from "./api/notices";
 
 // components
 import AdSense from "@/components/adSense";

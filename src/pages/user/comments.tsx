@@ -10,7 +10,7 @@ import { authOptions } from "../api/auth/[...nextauth]";
 import { useState } from "react";
 
 // api
-import { FetchComments, FetchCommentsLength } from "../api/user/fetchcomments";
+import { FetchCommentsByUser, FetchCommentsLengthByUser } from "@/fn/fnComment";
 
 // libraries
 import { Pagination } from "@mui/material";
@@ -305,10 +305,15 @@ export async function getServerSideProps(ctx: any) {
       };
     } else {
       // 댓글 페이지 수
-      const count = await FetchCommentsLength(session.user, search);
+      const count = await FetchCommentsLengthByUser(session.user, search);
 
       // 첫 댓글 목록 가져오기
-      const comments = await FetchComments(session.user, page, filter, search);
+      const comments = await FetchCommentsByUser(
+        session.user,
+        page,
+        filter,
+        search,
+      );
 
       return {
         props: {

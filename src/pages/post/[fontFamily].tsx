@@ -9,7 +9,7 @@ import { authOptions } from "../api/auth/[...nextauth]";
 import React, { useEffect, useRef, useState } from "react";
 
 // api
-import { FetchFontDetail } from "../api/post/fetchfontdetail";
+import { FetchFontDetail } from "@/fn/fnFont";
 
 // libraries
 import { Slider } from "@mui/material";
@@ -1665,40 +1665,6 @@ function DetailPage({ params }: any) {
     </>
   );
 }
-
-// getStaticProps
-// export async function getStaticPaths() {
-//     try {
-//         const fonts = await FetchFont();
-
-//         const paths = fonts.map((font: any) => ({
-//             params: { fontId: font.code.toString() },
-//         }));
-
-//         return { paths, fallback: false }
-//     } catch (error) {
-//         console.log(error);
-//     }
-// }
-
-// export async function getStaticProps(ctx: any) {
-//     try {
-//         const fonts = await FetchFontDetail(ctx.params.fontFamily);
-//         const randomNum: number = Math.floor(Math.random() * 19);
-
-//         return {
-//             props: {
-//                 fonts: fonts,
-//                 randomNum: randomNum,
-//                 initFontSize: 20,
-//                 initLineHeight: 1.2,
-//                 initLetterSpacing: 0
-//             }
-//         }
-//     } catch (error) {
-//         console.log(error);
-//     }
-// }
 
 export async function getServerSideProps(ctx: any) {
   try {

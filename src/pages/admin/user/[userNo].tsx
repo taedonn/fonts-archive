@@ -10,7 +10,7 @@ import { getServerSession } from "next-auth";
 import { useEffect, useState } from "react";
 
 // api
-import { FetchUser } from "@/pages/api/admin/user";
+import { FetchUser } from "@/fn/fnUser";
 
 // libraries
 import { Switch } from "@mui/material";

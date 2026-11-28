@@ -174,7 +174,7 @@ export default function Comments({
     // 아이디 추출
     const id = getIntFromString(e.target.id);
     const button = document.getElementById(
-      "comment-edit-btn-" + id
+      "comment-edit-btn-" + id,
     ) as HTMLButtonElement;
 
     // Textarea 높이 변경
@@ -195,7 +195,7 @@ export default function Comments({
     // 아이디 추출
     const id = getIntFromString(e.target.id);
     const edit = document.getElementById(
-      "comment-edit-" + id
+      "comment-edit-" + id,
     ) as HTMLInputElement;
 
     // 수정 체크 해제
@@ -211,13 +211,13 @@ export default function Comments({
     const id = getIntFromString(e.target.id);
     const comment = document.getElementById("comment-" + id) as HTMLDivElement;
     const commentWrap = document.getElementById(
-      "comment-btn-wrap-" + id
+      "comment-btn-wrap-" + id,
     ) as HTMLDivElement;
     const editor = document.getElementById(
-      "comment-editor-" + id
+      "comment-editor-" + id,
     ) as HTMLDivElement;
     const editBtn = document.getElementById(
-      "comment-edit-btn-" + id
+      "comment-edit-btn-" + id,
     ) as HTMLButtonElement;
 
     // 보임/숨김 처리
@@ -243,10 +243,10 @@ export default function Comments({
       // 아이디 추출
       const id = getIntFromString(e.target.id);
       const textarea = document.getElementById(
-        "comment-edit-textarea-" + id
+        "comment-edit-textarea-" + id,
       ) as HTMLTextAreaElement;
       const input = document.getElementById(
-        "comment-edit-" + id
+        "comment-edit-" + id,
       ) as HTMLInputElement;
 
       const url = "/api/post/comments";
@@ -286,10 +286,10 @@ export default function Comments({
     // 아이디 추출
     const id = getIntFromString(e.target.id);
     const reply = document.getElementById(
-      "comment-reply-content-" + id
+      "comment-reply-content-" + id,
     ) as HTMLDivElement;
     const replyTextArea = document.getElementById(
-      "comment-reply-textarea-" + id
+      "comment-reply-textarea-" + id,
     ) as HTMLTextAreaElement;
 
     // 보임/숨김 처리
@@ -305,7 +305,7 @@ export default function Comments({
     // 아이디 추출
     const id = getIntFromString(e.target.id);
     const button = document.getElementById(
-      "comment-reply-btn-" + id
+      "comment-reply-btn-" + id,
     ) as HTMLButtonElement;
 
     // Textarea 높이 변경
@@ -328,10 +328,10 @@ export default function Comments({
     // 아이디 추출
     const id = getIntFromString(e.target.id);
     const replyBtn = document.getElementById(
-      "comment-reply-" + id
+      "comment-reply-" + id,
     ) as HTMLInputElement;
     const reply = document.getElementById(
-      "comment-reply-textarea-" + id
+      "comment-reply-textarea-" + id,
     ) as HTMLTextAreaElement;
 
     // 수정 체크 해제
@@ -354,10 +354,10 @@ export default function Comments({
       const commentId = Number(e.currentTarget.dataset.comment);
       const bundle = Number(e.currentTarget.dataset.bundle);
       const textarea = document.getElementById(
-        "comment-reply-textarea-" + id
+        "comment-reply-textarea-" + id,
       ) as HTMLTextAreaElement;
       const input = document.getElementById(
-        "comment-reply-" + id
+        "comment-reply-" + id,
       ) as HTMLInputElement;
 
       const url = "/api/post/comments";
@@ -418,7 +418,7 @@ export default function Comments({
       reports.length === 0
         ? false
         : reports.some(
-            (report: reports) => report.reported_user_id === Number(user.id)
+            (report: reports) => report.reported_user_id === Number(user.id),
           );
     return isReported;
   };
@@ -464,10 +464,10 @@ export default function Comments({
   const copyUrl = () => {
     const input = document.getElementById("url") as HTMLInputElement;
     const copyBtn = document.getElementsByClassName(
-      "url_copy_btn"
+      "url_copy_btn",
     )[0] as HTMLDivElement;
     const copyChkBtn = document.getElementsByClassName(
-      "url_copy_chk_btn"
+      "url_copy_chk_btn",
     )[0] as SVGSVGElement;
 
     window.navigator.clipboard.writeText(input.value);
@@ -502,7 +502,7 @@ export default function Comments({
         description: "상업용 무료 한글 폰트 저장소",
         imageUrl: `https://fonts-archive-meta-image.s3.ap-northeast-2.amazonaws.com/${font.font_family.replaceAll(
           " ",
-          ""
+          "",
         )}.png`,
         link: {
           mobileWebUrl: url,
@@ -529,10 +529,10 @@ export default function Comments({
   const shareLine = () => {
     window.open(
       `https://social-plugins.line.me/lineit/share?url=${decodeURI(
-        urlEncoded
+        urlEncoded,
       )}`,
       "line",
-      "menubar=no,toolbar=no,resizable=yes,scrollbars=yes,width=520,height=700"
+      "menubar=no,toolbar=no,resizable=yes,scrollbars=yes,width=520,height=700",
     );
   };
 
@@ -541,7 +541,7 @@ export default function Comments({
     window.open(
       `https://facebook.com/sharer.php?u=${url}`,
       "facebook",
-      "menubar=no,toolbar=no,resizable=yes,scrollbars=yes,width=520,height=700"
+      "menubar=no,toolbar=no,resizable=yes,scrollbars=yes,width=520,height=700",
     );
   };
 
@@ -550,10 +550,10 @@ export default function Comments({
     const text = font.name + " · 폰트 아카이브";
     window.open(
       `https://twitter.com/intent/tweet?text=${text}&url=${decodeURI(
-        urlEncoded
+        urlEncoded,
       )}`,
       "x",
-      "menubar=no,toolbar=no,resizable=yes,scrollbars=yes,width=520,height=700"
+      "menubar=no,toolbar=no,resizable=yes,scrollbars=yes,width=520,height=700",
     );
   };
 
@@ -637,7 +637,7 @@ export default function Comments({
                   id="url"
                   defaultValue={`https://fonts.taedonn.com/post/${font.font_family.replaceAll(
                     " ",
-                    "+"
+                    "+",
                   )}`}
                   className="w-full h-12 px-3 pr-10 py-2 rounded-r-lg text-sm placeholder-l-5 dark:placeholder-d-c bg-l-d/60 dark:bg-d-6/60"
                 />
@@ -682,7 +682,7 @@ export default function Comments({
                   className="group flex flex-col justify-center items-center"
                 >
                   <div className="w-8 h-8 rounded-full flex justify-center items-center bg-theme-naver">
-                    <div className="w-[1.125rem] h-[1.125rem] relative">
+                    <div className="w-4.5 h-4.5 relative">
                       <Image
                         src="/logo-line.svg"
                         alt="라인 로고"
@@ -745,7 +745,7 @@ export default function Comments({
       </div>
       <div className="w-full h-px bg-l-b dark:bg-d-6 mb-5"></div>
       <h2 className="font-medium mb-4">
-        댓글 {comments === null ? 0 : comments.length}개
+        댓글 {!comments ? 0 : comments.length}개
       </h2>
       <div className="w-full mb-8 lg:mb-10">
         <div className="w-full flex">
@@ -817,8 +817,8 @@ export default function Comments({
           )}
         </div>
       </div>
-      <div className="w-full min-h-[7.5rem] mb-36 lg:mb-40 lg:pl-10">
-        {comments === null || comments.length === 0 ? (
+      <div className="w-full min-h-30 mb-36 lg:mb-40 lg:pl-10">
+        {!comments || comments.length === 0 ? (
           <div className="w-full mt-4 text-center text-l-5 dark:text-d-c">
             아직 댓글이 없습니다.
           </div>
@@ -974,10 +974,10 @@ export default function Comments({
                                 e,
                                 0.9,
                                 e.currentTarget.classList.contains(
-                                  "edit-btn-enabled"
+                                  "edit-btn-enabled",
                                 )
                                   ? true
-                                  : false
+                                  : false,
                               )
                             }
                             onMouseUp={onMouseUp}
@@ -1044,10 +1044,10 @@ export default function Comments({
                                       e,
                                       0.9,
                                       e.currentTarget.classList.contains(
-                                        "edit-btn-enabled"
+                                        "edit-btn-enabled",
                                       )
                                         ? true
-                                        : false
+                                        : false,
                                     )
                                   }
                                   onMouseUp={onMouseUp}
