@@ -1,5 +1,5 @@
 // react
-import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
 
@@ -91,8 +91,6 @@ export default function FontBox({
       },
       initialPageParam: "",
       getNextPageParam: (lastPage) => lastPage.nextId ?? undefined,
-      placeholderData: keepPreviousData,
-      refetchOnMount: false,
       refetchOnWindowFocus: false,
       staleTime: 60 * 1000,
     });
@@ -333,8 +331,8 @@ export default function FontBox({
                                 onMouseOut={onMouseOut}
                                 className="block group cursor-pointer"
                               >
-                                <i className="block peer-checked:group-[]:hidden text-lg lg:text-xl bi bi-heart"></i>
-                                <i className="hidden peer-checked:group-[]:block text-lg lg:text-xl text-h-r bi bi-heart-fill"></i>
+                                <i className="block group-peer-checked:hidden text-lg lg:text-xl bi bi-heart"></i>
+                                <i className="hidden group-peer-checked:block text-lg lg:text-xl text-h-r bi bi-heart-fill"></i>
                               </label>
                               <div
                                 className={`${
