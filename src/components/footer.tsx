@@ -1,9 +1,7 @@
-// next
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-
-// components
-import ToTop from "@/components/totop";
 
 export default function Footer() {
   return (
@@ -61,9 +59,6 @@ export default function Footer() {
           </div>
         </div>
       </footer>
-
-      {/* 툴팁 */}
-      <ToTop />
     </>
   );
 }

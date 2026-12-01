@@ -72,29 +72,3 @@ export async function FetchAllFonts(): Promise<{ font_family: string }[]> {
   });
   return fonts;
 }
-
-/**
- * 폰트 정보 상세 조회
- * @param {string} font_family
- * @returns {Promise<any>}
- */
-export async function FetchFontDetail(font_family: string): Promise<any> {
-  const fonts = await prisma.fonts.findMany({
-    where: {
-      font_family: font_family,
-      show_type: true,
-    },
-    include: {
-      liked_user: true,
-      comments: {
-        include: { reports: true },
-        orderBy: [
-          { bundle_id: "desc" },
-          { bundle_order: "asc" },
-          { comment_id: "desc" }
-        ]
-      },
-    },
-  })
-  return fonts;
-}

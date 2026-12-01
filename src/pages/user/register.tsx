@@ -430,8 +430,8 @@ const Register = ({ params }: any) => {
                     htmlFor="terms-check"
                     className="group w-5 h-5 text-lg flex justify-center items-center cursor-pointer"
                   >
-                    <i className="block peer-checked:group-[]:hidden text-h-1 dark:text-f-8 fa-regular fa-square-check"></i>
-                    <i className="hidden peer-checked:group-[]:block text-h-1 dark:text-f-8 fa-solid fa-square-check"></i>
+                    <i className="block group-peer-checked:hidden text-h-1 dark:text-f-8 fa-regular fa-square-check"></i>
+                    <i className="hidden group-peer-checked:block text-h-1 dark:text-f-8 fa-solid fa-square-check"></i>
                   </label>
                   <p className="text-sm ml-1.5">서비스 이용약관 (필수)</p>
                 </div>
@@ -456,8 +456,8 @@ const Register = ({ params }: any) => {
                     htmlFor="privacy-check"
                     className="group w-5 h-5 text-lg flex justify-center items-center cursor-pointer"
                   >
-                    <i className="block peer-checked:group-[]:hidden text-h-1 dark:text-f-8 fa-regular fa-square-check"></i>
-                    <i className="hidden peer-checked:group-[]:block text-h-1 dark:text-f-8 fa-solid fa-square-check"></i>
+                    <i className="block group-peer-checked:hidden text-h-1 dark:text-f-8 fa-regular fa-square-check"></i>
+                    <i className="hidden group-peer-checked:block text-h-1 dark:text-f-8 fa-solid fa-square-check"></i>
                   </label>
                   <p className="text-sm ml-1.5">개인정보 처리방침 (필수)</p>
                 </div>

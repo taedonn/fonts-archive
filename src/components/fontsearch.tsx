@@ -1,3 +1,5 @@
+"use client";
+
 // react
 import { useQuery } from "@tanstack/react-query";
 import { debounce } from "lodash";
@@ -5,37 +7,134 @@ import React, { useEffect, useRef, useState } from "react";
 
 // next
 import Link from "next/link";
-import { useRouter } from "next/router";
+import { usePathname, useRouter } from "next/navigation";
 
 // common
+import { searchFontsByKeyword } from "@/components/fn/fnApiFont";
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 
-export default function FontSearch({
-  isMac,
-  display,
-  closeBtn,
-  showBtn,
-}: {
-  isMac: boolean;
-  display: string;
-  closeBtn: any;
-  showBtn: any;
-}) {
+interface IProps {
+  deviceType: "WINDOWS" | "MAC" | "IOS" | "AOS" | null;
+  isSearchActive: boolean;
+  handleOpen: () => void;
+  handleClose: () => void;
+}
+
+export default function FontSearch(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // props
+  const { deviceType, isSearchActive, handleOpen, handleClose } = props;
+  // router
   const router = useRouter();
+  // pathname
+  const pathname = usePathname();
 
-  // states
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
+  // 검색 키워드
   const [keyword, setKeyword] = useState<string>("");
+  // 활성화된 폰트
   const [activeEl, setActiveEl] = useState<number>(0);
+  // 전체 폰트
   const [totalEl, setTotalEl] = useState<number>(0);
+  // 키보드 다운 여부
   const [isKeyDown, setIsKeyDown] = useState<boolean>(false);
-  const [isEnabled, setIsEnabled] = useState<boolean>(true);
 
-  // refs
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
   const parentRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLAnchorElement>(null);
-  const refSearchOutside = useRef<HTMLDivElement>(null);
+  const outsideRef = useRef<HTMLDivElement>(null);
 
-  // 키 다운 이벤트
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 검색 결과 마우스 오버 시 폰트 활성화
+   * @param {number} idx
+   * @returns {void}
+   */
+  const handleLinkMouseOver = (idx: number): void => {
+    if (!isKeyDown) setActiveEl(idx);
+  };
+
+  /** 폰트 검색어 변경 디바운스로 메모리 최적화 */
+  const debouncedSearch = debounce((e) => {
+    setKeyword(e.target.value);
+  }, 500);
+
+  /**
+   * 폰트 검색어 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    debouncedSearch(e);
+  };
+
+  /**
+   * 검색 영역 외 클릭 이벤트 핸들러
+   * @param {Event} e
+   * @returns {void}
+   */
+  const handleOutsideClick = (e: Event): void => {
+    if (outsideRef?.current && !outsideRef.current.contains(e.target as Node)) {
+      handleClose();
+    }
+  };
+
+  /**
+   * =====================================================================
+   *  useQuery 선언부
+   * =====================================================================
+   */
+  const { isLoading, isRefetching, data } = useQuery({
+    queryKey: ["searchFontsByKeyword", keyword],
+    queryFn: async () => {
+      console.log("keyword", keyword);
+      if (keyword === "") {
+        setActiveEl(0);
+        setTotalEl(0);
+        return null;
+      }
+
+      try {
+        const res = await searchFontsByKeyword({
+          keyword,
+        });
+        if (res.ok) {
+          setActiveEl(0);
+          setTotalEl(res.fonts.length);
+          return res.fonts || [];
+        }
+      } catch {}
+
+      setActiveEl(0);
+      setTotalEl(0);
+      return null;
+    },
+    refetchOnWindowFocus: false,
+    enabled: !!isSearchActive,
+  });
+
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
+  // 초기 로딩 감지
   useEffect(() => {
     const keys: any = [];
     const handleKeydown = (e: KeyboardEvent) => {
@@ -44,26 +143,26 @@ export default function FontSearch({
 
       keys[e.key] = true;
       // PC 환경 체크
-      if (isMac) {
+      if (deviceType === "MAC") {
         if (keys["Meta"] && keys["k"]) {
-          showBtn();
+          handleOpen();
           e.preventDefault();
         }
         if (keys["Escape"]) {
-          closeBtn();
+          handleClose();
         }
       } else {
         if (keys["Control"] && keys["k"]) {
-          showBtn();
+          handleOpen();
           e.preventDefault();
         }
         if (keys["Escape"]) {
-          closeBtn();
+          handleClose();
         }
       }
 
       // 검색창 보임/숨김 체크
-      if (keys["ArrowUp"] && display === "show") {
+      if (keys["ArrowUp"] && isSearchActive) {
         // 키다운 시 isKeyDown state를 true로 변경
         setIsKeyDown(true);
 
@@ -72,7 +171,7 @@ export default function FontSearch({
         }
         e.preventDefault();
       }
-      if (keys["ArrowDown"] && display === "show") {
+      if (keys["ArrowDown"] && isSearchActive) {
         // 키다운 시 isKeyDown state를 true로 변경
         setIsKeyDown(true);
 
@@ -98,102 +197,22 @@ export default function FontSearch({
 
     window.addEventListener("keydown", handleKeydown, false);
     window.addEventListener("keyup", handleKeyup, false);
-
+    document.addEventListener("mouseup", handleOutsideClick);
     return () => {
       window.removeEventListener("keydown", handleKeydown);
       window.removeEventListener("keyup", handleKeyup);
+      document.removeEventListener("mouseup", handleOutsideClick);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showBtn, closeBtn, activeEl, totalEl]);
-
-  /** esc 버튼 클릭 */
-  const handleCloseBtn = () => {
-    closeBtn();
-  };
-
-  // showBtn, closeBtn 함수가 실행될 때 keyword를 빈칸으로 변경
+  }, []);
+  // 페이지 이동 감지
+  useEffect(() => {
+    handleClose();
+  }, [pathname]);
+  // 팝업 활성화 감지
   useEffect(() => {
     setKeyword("");
-  }, [showBtn, closeBtn]);
-
-  // 셀렉트 박스 - "검색 선택" 외 영역 클릭
-  useEffect(() => {
-    function handleSearchOutside(e: Event) {
-      if (
-        refSearchOutside?.current &&
-        !refSearchOutside.current.contains(e.target as Node)
-      ) {
-        closeBtn();
-      }
-    }
-    document.addEventListener("mouseup", handleSearchOutside);
-    return () => document.removeEventListener("mouseup", handleSearchOutside);
-  }, [closeBtn, refSearchOutside]);
-
-  // useQuery를 이용한 데이터 파싱
-  const { isLoading, isRefetching, isSuccess, data, refetch } = useQuery({
-    queryKey: ["font-search"],
-    queryFn: async () => {
-      const url = "/api/fontsearch?";
-      const options = {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      };
-      const params = {
-        keyword: keyword,
-        action: "user",
-      };
-      const query = new URLSearchParams(params).toString();
-
-      const res = await fetch(url + query, options);
-      const data = res.json();
-      return data;
-    },
-    enabled: isEnabled,
-  });
-
-  // display가 show 상태가 아닐 시 useQuery 실행 중지
-  useEffect(() => {
-    if (display !== "show") {
-      setIsEnabled(false);
-    } else {
-      setIsEnabled(true);
-    }
-  }, [display]);
-
-  // lodash/debounce가 적용된 검색 기능
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    debouncedSearch(e);
-  };
-  const debouncedSearch = debounce((e) => {
-    setKeyword(e.target.value);
-  }, 500);
-
-  // 검색 키워드가 변경되면 refetch
-  useEffect(() => {
     setActiveEl(0);
-    refetch();
-  }, [keyword, refetch]);
-
-  // 검색창 닫을 때 active 링크를 0으로 리셋
-  useEffect(() => {
-    setActiveEl(0);
-  }, [closeBtn]);
-
-  // 검색 결과 마우스 오버 시 active
-  const handleLinkMouseOver = (idx: number) => {
-    if (!isKeyDown) {
-      setActiveEl(idx);
-    }
-  };
-
-  // 검색 결과 총 개수
-  useEffect(() => {
-    if (data !== undefined) {
-      setTotalEl(data.fonts.length);
-    }
-  }, [data]);
-
+  }, [isSearchActive]);
   // active 링크가 targetElement보다 스크롤이 아래에 있을 때
   useEffect(() => {
     if (parentRef.current && activeRef.current) {
@@ -212,23 +231,12 @@ export default function FontSearch({
     }
   }, [activeEl]);
 
-  // 라우팅 끝날 때 검색창 닫기
-  useEffect(() => {
-    const end = () => {
-      closeBtn();
-    };
-    router.events.on("routeChangeComplete", end);
-    return () => {
-      router.events.off("routeChangeComplete", end);
-    };
-  }, [router, closeBtn]);
-
   return (
     <>
-      {display === "show" ? (
+      {isSearchActive ? (
         <div className="w-full h-full fixed left-0 top-0 z-40 pt-16 lg:pt-24 tlg:px-4 flex flex-col items-center backdrop-blur text-l-2 dark:text-white">
           <div
-            ref={refSearchOutside}
+            ref={outsideRef}
             className="w-full lg:w-180 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-white dark:bg-d-2"
           >
             <div className="w-full flex flex-col">
@@ -242,7 +250,7 @@ export default function FontSearch({
                   className="w-full h-full leading-none placeholder-l-5 dark:placeholder-d-c bg-transparent"
                 />
                 <button
-                  onClick={handleCloseBtn}
+                  onClick={handleClose}
                   className="w-8 h-8 absolute right-3 top-1/2 -translate-y-1/2 rounded-full hover:bg-l-e hover:dark:bg-d-3"
                 >
                   <i className="fa-solid fa-xmark"></i>
@@ -253,90 +261,76 @@ export default function FontSearch({
                 ref={parentRef}
                 className="custom-sm-scrollbar w-full min-h-30 lg:min-h-37.5 max-h-125 relative overflow-auto"
               >
-                {/* 로딩 바 */}
-                {isLoading && (
+                {isLoading || isRefetching ? (
                   <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center">
                     <span className="loader w-9 h-9 border-2 border-h-e dark:border-d-9 border-b-h-1 dark:border-b-f-8"></span>
                   </div>
-                )}
-                {isRefetching && (
-                  <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center">
-                    <span className="loader w-9 h-9 border-2 border-h-e dark:border-d-9 border-b-h-1 dark:border-b-f-8"></span>
+                ) : !data ? (
+                  <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center tlg:text-sm text-l-5 dark:text-d-c">
+                    <span className="text-l-2 dark:text-white font-medium mr-2">
+                      영문/한글 폰트 이름,
+                    </span>{" "}
+                    또는{" "}
+                    <span className="text-l-2 dark:text-white font-medium ml-2">
+                      회사 이름
+                    </span>
+                    을 검색해 주세요.
                   </div>
-                )}
-
-                {/* 검색 결과 */}
-                {isSuccess && !isLoading && !isRefetching ? (
-                  data.fonts.length !== 0 ? (
-                    <div className="w-full p-6">
-                      <div className="text-lg mb-4 font-bold">검색 결과</div>
-                      {data &&
-                        data.fonts.map(
-                          (
-                            font: {
-                              code: number;
-                              name: string;
-                              source: string;
-                              font_family: string;
-                            },
-                            idx: number,
-                          ) => {
-                            return (
-                              <Link
-                                aria-label="search-result-link"
-                                onMouseOver={() => handleLinkMouseOver(idx)}
-                                id={activeEl === idx ? "active" : ""}
-                                ref={activeEl === idx ? activeRef : null}
-                                href={`/post/${font.font_family.replaceAll(
-                                  " ",
-                                  "+",
-                                )}`}
-                                key={font.code}
-                                onMouseDown={(e) => onMouseDown(e, 0.95, true)}
-                                onMouseUp={onMouseUp}
-                                onMouseOut={onMouseOut}
-                                className="px-4 mt-2.5 first:mt-0 w-full h-12 lg:h-16 gap-3 relative flex items-center rounded-lg bg-l-f dark:bg-d-3 cursor-pointer"
-                              >
-                                <div className="when-active-1 w-6 h-6 rounded-md flex justify-center items-center bg-l-e dark:bg-d-4">
-                                  <i className="when-active-2 text-sm fa-solid fa-hashtag"></i>
-                                </div>
-                                <div className="when-active-3 font-medium">
-                                  {font.name}
-                                </div>
-                                <div className="when-active-4 text-sm text-l-5 dark:text-d-c font-normal tlg:hidden">
-                                  {font.font_family}
-                                </div>
-                                <div className="when-active-5 text-sm text-l-5 dark:text-d-c font-normal tlg:hidden">
-                                  {font.source}
-                                </div>
-                                <i className="when-active-6 text-sm absolute right-4 fa-solid fa-angle-right"></i>
-                              </Link>
-                            );
-                          },
-                        )}
-                    </div>
-                  ) : data.fonts.length === 0 && keyword !== "" ? (
-                    <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center tlg:text-sm text-l-5 dark:text-d-c">
-                      &quot;
-                      <span className="text-l-2 dark:text-white font-medium">
-                        {keyword}
-                      </span>
-                      &quot; 에 대한 검색 결과가 없습니다.
-                    </div>
-                  ) : (
-                    <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center tlg:text-sm text-l-5 dark:text-d-c">
-                      <span className="text-l-2 dark:text-white font-medium mr-2">
-                        영문/한글 폰트 이름,
-                      </span>{" "}
-                      또는{" "}
-                      <span className="text-l-2 dark:text-white font-medium ml-2">
-                        회사 이름
-                      </span>
-                      을 검색해 주세요.
-                    </div>
-                  )
+                ) : data.length === 0 ? (
+                  <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center tlg:text-sm text-l-5 dark:text-d-c">
+                    &quot;
+                    <span className="text-l-2 dark:text-white font-medium">
+                      {keyword}
+                    </span>
+                    &quot; 에 대한 검색 결과가 없습니다.
+                  </div>
                 ) : (
-                  <></>
+                  <div className="w-full p-6">
+                    <div className="text-lg mb-4 font-bold">검색 결과</div>
+                    {data?.map(
+                      (
+                        font: {
+                          code: number;
+                          name: string;
+                          source: string;
+                          font_family: string;
+                        },
+                        idx: number,
+                      ) => {
+                        return (
+                          <Link
+                            aria-label="search-result-link"
+                            onMouseOver={() => handleLinkMouseOver(idx)}
+                            id={activeEl === idx ? "active" : ""}
+                            ref={activeEl === idx ? activeRef : null}
+                            href={`/post/${font.font_family.replaceAll(
+                              " ",
+                              "+",
+                            )}`}
+                            key={font.code}
+                            onMouseDown={(e) => onMouseDown(e, 0.95, true)}
+                            onMouseUp={onMouseUp}
+                            onMouseOut={onMouseOut}
+                            className="px-4 mt-2.5 first:mt-0 w-full h-12 lg:h-16 gap-3 relative flex items-center rounded-lg bg-l-f dark:bg-d-3 cursor-pointer"
+                          >
+                            <div className="when-active-1 w-6 h-6 rounded-md flex justify-center items-center bg-l-e dark:bg-d-4">
+                              <i className="when-active-2 text-sm fa-solid fa-hashtag"></i>
+                            </div>
+                            <div className="when-active-3 font-medium">
+                              {font.name}
+                            </div>
+                            <div className="when-active-4 text-sm text-l-5 dark:text-d-c font-normal tlg:hidden">
+                              {font.font_family}
+                            </div>
+                            <div className="when-active-5 text-sm text-l-5 dark:text-d-c font-normal tlg:hidden">
+                              {font.source}
+                            </div>
+                            <i className="when-active-6 text-sm absolute right-4 fa-solid fa-angle-right"></i>
+                          </Link>
+                        );
+                      },
+                    )}
+                  </div>
                 )}
               </div>
               <div className="w-full h-12 lg:h-14 text-xs relative flex justify-end items-center px-6 border-t text-l-9 dark:text-d-9 border-l-b dark:border-d-6">

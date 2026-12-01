@@ -1,14 +1,9 @@
-// next
-import { useRouter } from "next/router";
+"use client";
 
-// react
-import { useEffect, useRef } from "react";
-
-// components
 import Button from "@/components/button";
-
-// common
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 const defaultDeleteCommentModal = {
   admin: false,
@@ -91,7 +86,7 @@ export default function DeleteCommentModal({
       await fetch(adminUrl, adminOptions)
         .then((res) => res.json())
         .then(async (data) => {
-          router.reload();
+          router.refresh();
           console.log(data.msg);
         })
         .catch((err) => console.log(err));
@@ -111,7 +106,7 @@ export default function DeleteCommentModal({
       await fetch(url, options)
         .then((res) => res.json())
         .then(async (data) => {
-          router.reload();
+          router.refresh();
           console.log(data.msg);
         })
         .catch((err) => console.log(err));

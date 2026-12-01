@@ -8,10 +8,10 @@ import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { getServerSession } from "next-auth";
 
 // components
-import Button from "@/components/button";
+import SelectBox from "@/app/components/selectbox";
+import Button from "@/c@/components/selectbox
 import Footer from "@/components/footer";
 import Header from "@/components/header";
-import SelectBox from "@/components/selectbox";
 import TextArea from "@/components/textarea";
 import TextInput from "@/components/textinput";
 import Head from "next/head";

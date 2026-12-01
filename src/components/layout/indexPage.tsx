@@ -1,63 +1,93 @@
-// react
-import { useEffect, useState } from "react";
+"use client";
 
-// next
-import Link from "next/link";
-
-// next-auth
-import { getServerSession } from "next-auth";
-import { authOptions } from "./api/auth/[...nextauth]";
-
-// libraries
+import {
+  getDeviceTypeClient,
+  onSideMenuMouseDown,
+  onSideMenuMouseUp,
+} from "@/libs/common";
+import { ISessionUser } from "@/types/commTypes";
 import { debounce } from "lodash";
+import { useSession } from "next-auth/react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useCookies } from "react-cookie";
+import FontBox from "../fontbox";
+import SelectBox from "../selectbox";
+import Sidemenu from "../sidemenu";
+import ToTop from "../totop";
 
-// components
-import FontBox from "@/components/fontbox";
-import Header from "@/components/header";
-import SelectBox from "@/components/selectbox";
-import Sidemenu from "@/components/sidemenu";
-import ToTop from "@/components/totop";
+// 쿠키 유효기간: 1달
+const expires = new Date();
+expires.setMonth(expires.getMonth() + 1);
+// 경과된 쿠키 유효기간: -1달
+const expired = new Date();
+expired.setMonth(expired.getMonth() - 1);
 
-// common
-import { onSideMenuMouseDown, onSideMenuMouseUp } from "@/libs/common";
+export default function IndexPage() {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // 쿼리스트링
+  const searchParams = useSearchParams();
+  // 검색 키워드
+  const search = searchParams?.get("search") || "";
+  // 검색 필터링
+  const filter = searchParams?.get("filter") || "";
+  // 세션
+  const { data } = useSession();
+  // 유저
+  const user = data?.user as ISessionUser;
+  // 기기
+  const deviceType = getDeviceTypeClient();
+  // 쿠키
+  const [cookies, setCookie] = useCookies(["license", "lang", "type", "sort"]);
+  // 디폴트 검색 키워드
+  const defaultSearchword = search ? search.toString() : "";
 
-const Index = ({ params }: any) => {
-  const { license, lang, type, sort, theme, search, filter, userAgent, user } =
-    params;
-
-  // 디바이스 체크
-  const isMac: boolean = userAgent.includes("Mac OS") ? true : false;
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(userAgent);
-
-  // states
-  const [, setCookie] = useCookies<string>([]);
-  const [thisLicense, setLicense] = useState<string>(license);
-  const [thisLang, setLang] = useState<string>(lang);
-  const [thisType, setType] = useState<string>(type);
-  const [thisSort, setSort] = useState<string>(sort);
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
+  // 라이센스
+  const [license, setLicense] = useState<string>("all");
+  // 언어
+  const [lang, setLang] = useState<string>("all");
+  // 폰트 유형
+  const [type, setType] = useState<string>("all");
+  // 정렬순
+  const [sort, setSort] = useState<string>("date");
+  // 입력된 텍스트
   const [text, setText] = useState<string>("");
-  const [searchword, setSearchword] = useState<string>(search);
-  const [expand, setExpand] = useState<boolean>(isMobile ? false : true);
+  // 폰트 검색 키워드
+  const [searchword, setSearchword] = useState<string>(defaultSearchword);
+  //  필터링 페이지 확장 여부
+  const [expand, setExpand] = useState<boolean>(
+    deviceType && ["IOS", "AOS"].includes(deviceType) ? false : true,
+  );
+  // 필터링 리셋 여부
   const [enableReset, setEnableReset] = useState<boolean>(
-    thisLicense === "all" &&
-      thisLang === "all" &&
-      thisType === "all" &&
-      thisSort === "date" &&
+    license === "all" &&
+      lang === "all" &&
+      type === "all" &&
+      sort === "date" &&
       text === "" &&
       searchword === ""
       ? false
-      : true
+      : true,
   );
 
-  /** 옵션 - "허용 범위" 클릭 */
+  /**
+   * 옵션 - "허용 범위" 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
   const handleLicenseOptionChange = (
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
-    // 쿠키 유효 기간 1달
-    const expires = new Date();
-    expires.setMonth(expires.getMonth() + 1);
-
     if (e.target.checked) {
       setCookie("license", e.target.value, {
         path: "/",
@@ -69,12 +99,14 @@ const Index = ({ params }: any) => {
     }
   };
 
-  /** 옵션 - "언어 선택" 클릭 */
-  const handleLangOptionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // 쿠키 유효 기간 1달
-    const expires = new Date();
-    expires.setMonth(expires.getMonth() + 1);
-
+  /**
+   * 옵션 - "언어 선택" 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleLangOptionChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): void => {
     if (e.target.checked) {
       setCookie("lang", e.target.value, {
         path: "/",
@@ -86,12 +118,14 @@ const Index = ({ params }: any) => {
     }
   };
 
-  /** 옵션 - "폰트 형태" 클릭 */
-  const handleTypeOptionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // 쿠키 유효 기간 1달
-    const expires = new Date();
-    expires.setMonth(expires.getMonth() + 1);
-
+  /**
+   * 옵션 - "폰트 형태" 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleTypeOptionChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): void => {
     if (e.target.checked) {
       setCookie("type", e.target.value, {
         path: "/",
@@ -103,12 +137,14 @@ const Index = ({ params }: any) => {
     }
   };
 
-  /** 옵션 - "정렬순" 클릭 */
-  const handleSortOptionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // 쿠키 유효 기간 1달
-    const expires = new Date();
-    expires.setMonth(expires.getMonth() + 1);
-
+  /**
+   * 옵션 - "정렬순" 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleSortOptionChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): void => {
     if (e.target.checked) {
       setCookie("sort", e.target.value, {
         path: "/",
@@ -120,26 +156,37 @@ const Index = ({ params }: any) => {
     }
   };
 
-  /** 텍스트 입력칸 */
-  const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  /**
+   * 텍스트 입력 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLTextAreaElement>} e
+   * @returns {void}
+   */
+  const handleTextChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement>,
+  ): void => {
     setText(e.target.value);
   };
 
-  /** 폰트 검색 기능 */
+  /** 폰트 검색어 변경 디바운스로 메모리 최적화 */
   const debouncedSearch = debounce((e) => {
     if (e.target) setSearchword(e.target.value);
     else setSearchword("");
   }, 500);
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+
+  /**
+   * 폰트 검색어 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>): void => {
     debouncedSearch(e);
   };
 
-  /** 필터 초기화하기 */
-  const handleReset = () => {
-    // 쿠키 유효 기간 삭제
-    const expires = new Date();
-    expires.setMonth(expires.getMonth() - 1);
-
+  /**
+   * 검색 조건 초기화 이벤트 핸들러
+   * @returns {void}
+   */
+  const handleReset = (): void => {
     // 상태 리셋
     setLicense("all");
     setLang("all");
@@ -151,25 +198,25 @@ const Index = ({ params }: any) => {
     // 쿠키 리셋
     setCookie("license", "all", {
       path: "/",
-      expires: expires,
+      expires: expired,
       secure: true,
       sameSite: "strict",
     });
     setCookie("lang", "all", {
       path: "/",
-      expires: expires,
+      expires: expired,
       secure: true,
       sameSite: "strict",
     });
     setCookie("type", "all", {
       path: "/",
-      expires: expires,
+      expires: expired,
       secure: true,
       sameSite: "strict",
     });
     setCookie("sort", "date", {
       path: "/",
-      expires: expires,
+      expires: expired,
       secure: true,
       sameSite: "strict",
     });
@@ -181,13 +228,33 @@ const Index = ({ params }: any) => {
     textS.value = "";
   };
 
-  /** 사이드 메뉴 필터 초기화 활성화/비활성화 */
+  /**
+   * 사이드 메뉴 확대/축소 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleExpand = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    setExpand(e.target.checked);
+  };
+
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
+  // 선택값 변경
+  useEffect(() => {
+    setLicense(cookies.license || "all");
+    setLang(cookies.lang || "all");
+    setType(cookies.type || "all");
+    setSort(cookies.sort || "date");
+  }, [cookies.license, cookies.lang, cookies.type, cookies.sort]);
   useEffect(() => {
     if (
-      thisLicense !== "all" ||
-      thisLang !== "all" ||
-      thisType !== "all" ||
-      thisSort !== "date" ||
+      license !== "all" ||
+      lang !== "all" ||
+      type !== "all" ||
+      sort !== "date" ||
       text !== "" ||
       searchword !== ""
     ) {
@@ -195,33 +262,10 @@ const Index = ({ params }: any) => {
     } else {
       setEnableReset(false);
     }
-  }, [
-    thisLicense,
-    thisLang,
-    thisType,
-    thisSort,
-    text,
-    searchword,
-    enableReset,
-  ]);
-
-  /** 사이드 메뉴 펼치기/접기 */
-  const handleExpand = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setExpand(e.target.checked);
-  };
+  }, [license, lang, type, sort, text, searchword, enableReset]);
 
   return (
     <>
-      {/* 헤더 */}
-      <Header
-        isMac={isMac}
-        theme={theme}
-        user={user}
-        page={"index"}
-        handleSearch={handleSearch}
-      />
-
-      {/* 메인 */}
       <div className="w-full flex">
         <Sidemenu
           expand={expand}
@@ -252,7 +296,7 @@ const Index = ({ params }: any) => {
             title="언어 선택"
             icon="bi-globe2"
             value="lang"
-            select={thisLang}
+            select={lang}
             options={[
               { value: "all", name: "전체" },
               { value: "kr", name: "한국어" },
@@ -264,7 +308,7 @@ const Index = ({ params }: any) => {
             title="허용 범위"
             icon="bi-shield-shaded"
             value="license"
-            select={thisLicense}
+            select={license}
             options={[
               { value: "all", name: "전체" },
               { value: "print", name: "인쇄물" },
@@ -281,7 +325,7 @@ const Index = ({ params }: any) => {
             title="폰트 타입"
             icon="bi-type"
             value="type"
-            select={thisType}
+            select={type}
             options={[
               { value: "all", name: "전체" },
               { value: "sans-serif", name: "고딕" },
@@ -296,7 +340,7 @@ const Index = ({ params }: any) => {
             title="정렬 기준"
             icon="bi-sort-down"
             value="sort"
-            select={thisSort}
+            select={sort}
             options={[
               { value: "date", name: "최신순" },
               { value: "view", name: "조회순" },
@@ -339,58 +383,19 @@ const Index = ({ params }: any) => {
         </Sidemenu>
         <FontBox
           expand={expand}
-          license={thisLicense}
-          lang={thisLang}
-          type={thisType}
-          sort={thisSort}
+          license={license}
+          lang={lang}
+          type={type}
+          sort={sort}
           user={user}
-          filter={filter}
+          filter={filter ? filter.toString() : ""}
           searchword={searchword}
           text={text}
-          num={999}
         />
       </div>
 
-      {/* 툴팁 */}
+      {/* 맨위로 */}
       <ToTop />
     </>
   );
-};
-
-export async function getServerSideProps(ctx: any) {
-  try {
-    // 쿠키 가져오기
-    const { license, lang, type, sort, theme } = ctx.req.cookies;
-
-    // 파라미터 가져오기
-    const { search, filter } = ctx.query;
-
-    // 디바이스 체크
-    const userAgent = ctx.req
-      ? ctx.req.headers["user-agent"]
-      : navigator.userAgent;
-
-    // 유저 정보 불러오기
-    const session = await getServerSession(ctx.req, ctx.res, authOptions);
-
-    return {
-      props: {
-        params: {
-          license: license ? license : "all",
-          lang: lang ? lang : "all",
-          type: type ? type : "all",
-          sort: sort ? sort : "date",
-          theme: theme ? theme : "light",
-          search: search ? search : "",
-          filter: filter ? filter : "",
-          userAgent: userAgent,
-          user: session === null ? null : session.user,
-        },
-      },
-    };
-  } catch (error) {
-    console.log(error);
-  }
 }
-
-export default Index;

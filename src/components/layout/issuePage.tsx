@@ -1,33 +1,16 @@
-// react
-import { useState } from "react";
+"use client";
 
-// next
-import Image from "next/image";
-
-// next-auth
-import { getServerSession } from "next-auth";
-import { authOptions } from "./api/auth/[...nextauth]";
-
-// libraries
-import imageCompression from "browser-image-compression";
-
-// components
-import AdSense from "@/components/adSense";
 import Button from "@/components/button";
-import Footer from "@/components/footer";
-import Header from "@/components/header";
-import SelectBox from "@/components/selectbox";
 import TextArea from "@/components/textarea";
 import TextInput from "@/components/textinput";
+import imageCompression from "browser-image-compression";
 import Head from "next/head";
+import Image from "next/image";
+import { useState } from "react";
+import AdSense from "../adSense";
+import SelectBox from "../selectbox";
 
-const IssueFont = ({ params }: any) => {
-  const { theme, userAgent, user } = params;
-
-  // 디바이스 체크
-  const isMac: boolean = userAgent.includes("Mac OS") ? true : false;
-
-  // states
+export default function IssuePage() {
   const [titleAlert, setTitleAlert] = useState<string>("");
   const [emailAlert, setEmailAlert] = useState<string>("");
   const [contentAlert, setContentAlert] = useState<string>("");
@@ -426,9 +409,6 @@ const IssueFont = ({ params }: any) => {
         <title>문의하기 | 폰트 아카이브</title>
       </Head>
 
-      {/* 헤더 */}
-      <Header isMac={isMac} theme={theme} user={user} page="issue" />
-
       {/* Progress Bar */}
       <div
         style={{ width: `${progress}%` }}
@@ -672,38 +652,6 @@ const IssueFont = ({ params }: any) => {
           </div>
         </div>
       </div>
-
-      {/* 풋터 */}
-      <Footer />
     </>
   );
-};
-
-export async function getServerSideProps(ctx: any) {
-  try {
-    // 쿠키 체크
-    const { theme } = ctx.req.cookies;
-
-    // 디바이스 체크
-    const userAgent = ctx.req
-      ? ctx.req.headers["user-agent"]
-      : navigator.userAgent;
-
-    // 유저 정보 불러오기
-    const session = await getServerSession(ctx.req, ctx.res, authOptions);
-
-    return {
-      props: {
-        params: {
-          theme: theme ? theme : "light",
-          userAgent: userAgent,
-          user: session === null ? null : session.user,
-        },
-      },
-    };
-  } catch (error) {
-    console.log(error);
-  }
 }
-
-export default IssueFont;

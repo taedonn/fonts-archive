@@ -1,21 +1,43 @@
-// react
+"use client";
+
+import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-// common
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
-
 export default function ToTop() {
-  // refs
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
   const tooltip = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLDivElement>(null);
 
-  /** 맨 위로 버튼 클릭 이벤트 */
-  const goUp = () => {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const pathname = usePathname();
+
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 맨 위로 버튼 클릭 이벤트 핸들러
+   * @returns {void}
+   */
+  const goUp = (): void => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  /** 스크롤이 풋터와 만났을 때 위치 변경 */
-  const handleScroll = () => {
+  /**
+   * 스크롤이 풋터와 만났을 때 위치 변경 이벤트 핸들러
+   * @returns {void}
+   */
+  const handleScroll = (): void => {
     const body = document.body as HTMLBodyElement;
     const footer = document.getElementsByTagName("footer")[0] as HTMLElement;
 
@@ -37,21 +59,26 @@ export default function ToTop() {
       // 첫 화면(100vh) 벗어나면
       if (window.scrollY >= window.innerHeight) {
         button.current.classList.remove("invisible", "opacity-0", "right-0");
-        button.current.classList.add("visible", "opacity-1", "right-4");
+        button.current.classList.add("visible", "opacity-100", "right-4");
       } else {
-        button.current.classList.remove("visible", "opacity-1", "right-4");
+        button.current.classList.remove("visible", "opacity-100", "right-4");
         button.current.classList.add("invisible", "opacity-0", "right-0");
       }
     }
   };
 
-  // 스크롤 이벤트 적용
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
   useEffect(() => {
     window.addEventListener("scroll", handleScroll);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+  useEffect(() => {
+    handleScroll();
+  }, [pathname]);
 
   return (
     <div

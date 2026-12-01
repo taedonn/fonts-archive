@@ -1,15 +1,7 @@
-// react
-import { useEffect, useRef, useState } from "react";
+"use client";
 
-// next
-import Image from "next/image";
-import Script from "next/script";
-
-// components
 import DeleteCommentModal from "@/components/deletecommentmodal";
 import ReportCommentModal from "@/components/reportcommentmodal";
-
-// common
 import {
   getIntFromString,
   hideUserName,
@@ -18,9 +10,11 @@ import {
   onMouseUp,
   timeFormat,
 } from "@/libs/common";
-
-// global
 import { comments, reports } from "@/libs/global";
+import { ISessionUser } from "@/types/commTypes";
+import Image from "next/image";
+import Script from "next/script";
+import { useEffect, useRef, useState } from "react";
 
 declare global {
   interface Window {
@@ -36,7 +30,7 @@ export default function Comments({
   likedNum,
 }: {
   font: any;
-  user: any;
+  user: ISessionUser;
   comment: any;
   likedInput: boolean;
   likedNum: number;
@@ -749,7 +743,7 @@ export default function Comments({
       </h2>
       <div className="w-full mb-8 lg:mb-10">
         <div className="w-full flex">
-          {user === null ? (
+          {!user ? (
             <div className="w-full flex items-center gap-4 text-l-5 dark:text-d-c">
               <i className="text-3xl lg:text-4xl text-l-2 dark:text-white bi bi-person-circle"></i>
               <div className="w-full text-sm">

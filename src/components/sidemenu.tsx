@@ -1,21 +1,22 @@
-// components
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 
-interface Sidemenu {
+interface IProps {
   children: React.ReactNode;
   expand: boolean;
-  handleExpand: any;
   enableReset: boolean;
-  handleReset: any;
+  handleExpand: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleReset: () => void;
 }
 
-export default function Sidemenu({
-  children,
-  expand,
-  handleExpand,
-  enableReset,
-  handleReset,
-}: Sidemenu) {
+export default function Sidemenu(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // props
+  const { children, expand, handleExpand, enableReset, handleReset } = props;
+
   return (
     <div className={`${expand ? "w-80" : "w-0"} tlg:w-0 shrink-0 duration-200`}>
       <div
@@ -55,7 +56,7 @@ export default function Sidemenu({
             <i className="mr-2 fa-solid fa-rotate-right"></i>
             필터 초기화
           </button>
-          <div className="w-full h-4 absolute left-0 -bottom-4 bg-gradient-to-b from-white dark:from-d-2"></div>
+          <div className="w-full h-4 absolute left-0 -bottom-4 bg-linear-to-b from-white dark:from-d-2"></div>
         </div>
       </div>
       <div

@@ -1,68 +1,100 @@
-// next
-import Link from "next/link";
+"use client";
 
-// next-auth
-import { getServerSession } from "next-auth";
-import { authOptions } from "../api/auth/[...nextauth]";
-
-// react
-import React, { useEffect, useRef, useState } from "react";
-
-// api
-import { FetchFontDetail } from "@/fn/fnFont";
-
-// libraries
-import { Slider } from "@mui/material";
-import { throttle } from "lodash";
-import { ColorPicker, useColor } from "react-color-palette";
-import "react-color-palette/css";
-
-// components
-import AdSense from "@/components/adSense";
-import Button from "@/components/button";
-import Comments from "@/components/comments";
-import DummyText from "@/components/dummytext";
-import Footer from "@/components/footer";
-import Header from "@/components/header";
-import SelectBox from "@/components/selectbox";
-import Sidemenu from "@/components/sidemenu";
-
-// common
 import {
   changeNumberUnit,
+  getDeviceTypeClient,
   onMouseDown,
   onMouseOut,
   onMouseUp,
 } from "@/libs/common";
+import { likes } from "@/libs/global";
+import { ISessionUser } from "@/types/commTypes";
+import { ISearchFontDetailFonts } from "@/types/fontTypes";
+import { Slider } from "@mui/material";
+import { useQuery } from "@tanstack/react-query";
+import { throttle } from "lodash";
+import { useSession } from "next-auth/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ColorPicker, useColor } from "react-color-palette";
+import "react-color-palette/css";
+import { useCookies } from "react-cookie";
+import AdSense from "../adSense";
+import Button from "../button";
+import Comments from "../comments";
+import DummyText from "../dummytext";
+import { searchFontsByGroup, updateView } from "../fn/fnApiFont";
+import { updateLikes } from "../fn/fnApiUser";
+import SelectBox from "../selectbox";
+import Sidemenu from "../sidemenu";
 
-// global
-import { comments, likes } from "@/libs/global";
-import Head from "next/head";
-
-// types
-interface SourceFont {
-  name: string;
-  font_family: string;
+interface IProps {
+  fonts: ISearchFontDetailFonts[];
 }
 
-function DetailPage({ params }: any) {
-  const { theme, userAgent, randomNum, user } = params;
-  const font = params.font[0];
-  const fontLiked = user
-    ? font.liked_user.some((obj: likes) => obj.user_id === user.id)
-    : false;
-  const fontComments = font.comments.filter(
-    (obj: comments) => obj.is_deleted === false,
-  );
+export default function PostPage(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // props
+  const { fonts } = props;
+  // 폰트
+  const font = fonts[0];
+  // 경로
+  const pathname = usePathname();
+  // 세션
+  const { data } = useSession();
+  // 유저
+  const user = data?.user as ISessionUser;
+  // 기기
+  const deviceType = getDeviceTypeClient();
+  // 쿠키
+  const [cookies] = useCookies(["theme"]);
+  // 기본 폰트 색상
+  const defaultTextColor = cookies.theme === "dark" ? "#FFFFFF" : "#202124";
+  // 기본 배경 색상
+  const defaultBgColor = cookies.theme === "dark" ? "#2E3134" : "#F2F1F6";
+  // 폰트 색상
+  const [textColor, setTextColor] = useColor(defaultTextColor);
+  // 배경 색상
+  const [bgColor, setBgColor] = useColor(defaultBgColor);
 
-  // 디바이스 체크
-  const isMac: boolean = userAgent.includes("Mac OS") ? true : false;
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(userAgent);
+  /**
+   * =====================================================================
+   *  useMemo 상단 선언부
+   * =====================================================================
+   */
+  // 랜덤 넘버
+  const randomNum = useMemo(() => {
+    return Math.floor(Math.random() * 19);
+  }, [pathname]);
+  // 좋아요 여부
+  const fontLiked = useMemo(() => {
+    if (user && font) {
+      if (font.liked_user.some((obj: likes) => obj.user_id === user.id)) {
+        return true;
+      }
+    }
+    return false;
+  }, [user, font]);
+  // 댓글 목록
+  const fontComments = useMemo(() => {
+    if (font) {
+      return font.comments.filter((comment) => comment.is_deleted === false);
+    }
+    return [];
+  }, [font]);
 
-  // states
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
   const [alertDisplay, setAlertDisplay] = useState<boolean>(false);
   const [hoverDisplay, setHoverDisplay] = useState<boolean>(true);
-  const [sourceFonts, setSourceFonts] = useState<any>(null);
   const [likedInput, setLikedInput] = useState<boolean>(
     fontLiked ? true : false,
   );
@@ -75,54 +107,29 @@ function DetailPage({ params }: any) {
   const [fontUnit, setFontUnit] = useState<string>("px");
   const [lineHeightUnit, setLineHeightUnit] = useState<string>("em");
   const [letterSpacingUnit, setLetterSpacingUnit] = useState<string>("em");
-  const [textColor, setTextColor] = useColor(
-    theme === "dark" ? "#FFFFFF" : "#202124",
+  const [expand, setExpand] = useState<boolean>(
+    deviceType && ["IOS", "AOS"].includes(deviceType) ? false : true,
   );
-  const [bgColor, setBgColor] = useColor(
-    theme === "dark" ? "#2E3134" : "#F2F1F6",
-  );
-  const [expand, setExpand] = useState<boolean>(isMobile ? false : true);
   const [enableReset, setEnableReset] = useState<boolean>(false);
 
-  // refs
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  /** 조회수 업데이트 */
-  useEffect(() => {
-    const viewUpdate = async () => {
-      await fetch("/api/post/updateview", {
-        method: "POST",
-        body: JSON.stringify(font),
-      });
-    };
-    if (
-      !window.location.href.includes("localhost") &&
-      !window.location.href.includes("127.0.0.1")
-    ) {
-      viewUpdate();
-    }
-  }, [font]);
-
-  // 제작사의 다른 폰트 가져오기
-  useEffect(() => {
-    const fetchFonts = async () => {
-      const fetchFontsUrl = `/api/fontsearch?action=post&name=${font.name}&source=${font.source}`;
-      const fetchFontsOptions = {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      };
-      await fetch(fetchFontsUrl, fetchFontsOptions)
-        .then((res) => res.json())
-        .then(async (data) => {
-          setSourceFonts(data.fonts);
-        })
-        .catch((err) => console.log(err));
-    };
-    fetchFonts();
-  }, [font.name, font.source]);
-
-  /** 헤더 테마 변경 시 color picker 리셋 */
-  const resetColor = (theme: string) => {
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 컬러 테마 변경 시 color picker 리셋
+   * @param {string} theme
+   * @returns {void}
+   */
+  const resetColor = (theme: string): void => {
     if (theme === "dark") {
       setTextColor({
         hex: "#FFFFFF",
@@ -148,79 +155,62 @@ function DetailPage({ params }: any) {
     }
   };
 
-  /** 로그인 중이 아닐 때 좋아요 클릭 방지 */
-  const handleLikeClick = (e: React.MouseEvent<HTMLInputElement>) => {
-    if (user === null) {
+  /**
+   * 로그인 중이 아닐 때 좋아요 클릭 방지 이벤트 핸들러
+   * @param {React.MouseEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleLikeClick = (e: React.MouseEvent<HTMLInputElement>): void => {
+    if (!user) {
       setAlertDisplay(true);
       e.preventDefault();
     }
   };
 
-  /** 좋아요 버튼 체인지 이벤트 */
-  const handleLikeChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  /**
+   * 좋아요 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {Promise<void>}
+   */
+  const handleLikeChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): Promise<void> => {
     if (user !== null) {
       // 좋아요 버튼 눌렀을 때 호버창 지우기
       setHoverDisplay(false);
 
       // 좋아요/좋아요 해제 여부 체크
-      if (e.target.checked) {
-        setLikedInput(true);
-      } else {
-        setLikedInput(false);
-      }
+      if (e.target.checked) setLikedInput(true);
+      else setLikedInput(false);
 
       // 댓글창 위 좋아요 버튼의 아이디 규칙에 맞게 변경
       const thisId = e.target.id.includes("like-bottom-")
         ? e.target.id.replace("like-bottom-", "")
         : e.target.id;
 
-      const url = "/api/post/updatelike";
-      const options = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: e.target.checked ? "increase" : "decrease",
+      try {
+        const params = {
           code: thisId,
-          id: user.id,
+          id: String(user.id),
           email: user.email,
           provider: user.provider,
-        }),
-      };
-
-      await fetch(url, options)
-        .then((res) => res.json())
-        .then((data) => {
-          // 좋아요 시 좋아요 수 변경
-          setLikedNum(data.num);
-
-          // 좋아요 버튼 눌렀을 때 호버창 다시 띄우기
-          setHoverDisplay(true);
-        })
-        .catch((err) => console.log(err));
+        };
+        const res = await updateLikes(params);
+        if (res.ok) setLikedNum(res.num);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setHoverDisplay(true);
+      }
     }
   };
 
-  /** 알럿창 닫기 */
-  const handleAlertClose = () => {
-    setAlertDisplay(false);
-  };
-
-  /** 스크롤 시 알럿창 닫기 */
-  const handleScroll = () => {
-    setAlertDisplay(false);
-  };
-  const throttledScroll = throttle(handleScroll, 500);
-
-  // lodash/throttle을 이용해 스크롤 제어
-  useEffect(() => {
-    window.addEventListener("scroll", throttledScroll);
-    return () => {
-      window.removeEventListener("scroll", throttledScroll);
-    };
-  });
-
-  /** 웹 폰트 클릭 시 코드 변경 */
-  const handleWebFont = (e: React.ChangeEvent<HTMLInputElement>) => {
+  /**
+   * 웹폰트 유형 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleWebFont = (e: React.ChangeEvent<HTMLInputElement>): void => {
     if (e.target.value === "CSS") {
       setWebFont("CSS");
     } else if (e.target.value === "link") {
@@ -232,18 +222,11 @@ function DetailPage({ params }: any) {
     }
   };
 
-  useEffect(() => {
-    const cdnFontFace = document.getElementById(
-      "cdn-font-face",
-    ) as HTMLDivElement;
-    if (webFont === "font-face") {
-      cdnFontFace.innerHTML = font.cdn_font_face;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [webFont]);
-
-  /** 웹 폰트 적용하기 복사 버튼 클릭 이벤트 */
-  const copyOnClick = () => {
+  /**
+   * 웹폰트 복사 버튼 클릭 이벤트 핸들러
+   * @returns {void}
+   */
+  const copyOnClick = (): void => {
     const pre = document.getElementsByClassName("cdn-pre")[0] as HTMLPreElement;
     const copyBtn = document.getElementsByClassName(
       "copy_btn",
@@ -262,26 +245,23 @@ function DetailPage({ params }: any) {
     }, 1000);
   };
 
-  /** 폰트 미리보기 텍스트 체인지 이벤트 */
-  const handleFontChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  /**
+   * 폰트 미리보기 문구 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLTextAreaElement>} e
+   * @returns {void}
+   */
+  const handleFontChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement>,
+  ): void => {
     setText(e.target.value);
   };
 
-  useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.setAttribute("style", "height: 0");
-      textareaRef.current.setAttribute(
-        "style",
-        `height: ${textareaRef.current.scrollHeight}px`,
-      );
-    }
-  }, [text]);
-
-  // 단위 변경
-  const convertedFontSize = fontUnit === "px" ? fontSize : fontSize * 0.75;
-
-  /** 폰트 단위 변경 */
-  const handleFontUnit = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  /**
+   * 폰트 단위 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLSelectElement>} e
+   * @returns {void}
+   */
+  const handleFontUnit = (e: React.ChangeEvent<HTMLSelectElement>): void => {
     setFontUnit(e.target.value);
     if (fontUnit === "px") {
       setFontSize(Math.round(fontSize * 1.33));
@@ -290,8 +270,14 @@ function DetailPage({ params }: any) {
     }
   };
 
-  /** 행간 단위 변경 */
-  const handleLineHeightUnit = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  /**
+   * 행간 단위 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLSelectElement>} e
+   * @returns {void}
+   */
+  const handleLineHeightUnit = (
+    e: React.ChangeEvent<HTMLSelectElement>,
+  ): void => {
     setLineHeightUnit(e.target.value);
     if (e.target.value === "em") {
       setLineHeight(1.5);
@@ -302,14 +288,23 @@ function DetailPage({ params }: any) {
     }
   };
 
-  /** 자간 단위 변경 */
-  const handleLetterSpacingUnit = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  /**
+   * 자간 단위 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLSelectElement>} e
+   * @returns {void}
+   */
+  const handleLetterSpacingUnit = (
+    e: React.ChangeEvent<HTMLSelectElement>,
+  ): void => {
     setLetterSpacingUnit(e.target.value);
     setLetterSpacing(0);
   };
 
-  /** 사이드 메뉴 필터 초기화 */
-  const handleReset = () => {
+  /**
+   * 사이드 메뉴 필터 초기화 이벤트 핸들러
+   * @returns {void}
+   */
+  const handleReset = (): void => {
     // 문구 리셋
     setText("");
 
@@ -328,36 +323,84 @@ function DetailPage({ params }: any) {
     rcpBg.checked = false;
 
     // 컬러 리셋
-    const html = document.getElementsByTagName("html")[0];
-    if (html.classList.contains("dark")) {
-      setTextColor({
-        hex: "#FFFFFF",
-        rgb: { r: 233, g: 234, b: 238, a: 1 },
-        hsv: { h: 228, s: 2.1, v: 93.3, a: 1 },
-      });
-      setBgColor({
-        hex: "#2E3134",
-        rgb: { r: 23, g: 24, b: 27, a: 1 },
-        hsv: { h: 225, s: 14.8, v: 10.6, a: 1 },
-      });
-    } else {
-      setTextColor({
-        hex: "#202124",
-        rgb: { r: 233, g: 234, b: 238, a: 1 },
-        hsv: { h: 228, s: 2.1, v: 93.3, a: 1 },
-      });
-      setBgColor({
-        hex: "#F2F1F6",
-        rgb: { r: 53, g: 54, b: 58, a: 1 },
-        hsv: { h: 228, s: 8.6, v: 22.7, a: 1 },
-      });
-    }
+    resetColor(cookies.theme);
   };
 
-  /** 사이드 메뉴 필터 초기화 활성화/비활성화 */
+  /**
+   * 사이드 메뉴 펼치기/접기
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleExpand = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    setExpand(e.target.checked);
+  };
+
+  /**
+   * =====================================================================
+   *  useQuery 선언부
+   * =====================================================================
+   */
+  const { data: groupedFonts } = useQuery({
+    queryKey: ["searchFontsByGroup"],
+    queryFn: async () => {
+      try {
+        const res = await searchFontsByGroup({
+          name: font.name,
+          source: font.source,
+        });
+        if (res.ok) return res.fonts;
+      } catch {}
+      return [];
+    },
+    refetchOnWindowFocus: false,
+  });
+
+  /**
+   * =====================================================================
+   *  useMemo 하단 선언부
+   * =====================================================================
+   */
+  // 단위 변경
+  const convertedFontSize = useMemo(() => {
+    return fontUnit === "px" ? fontSize : fontSize * 0.75;
+  }, [fontUnit, fontSize]);
+
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
+  // 조회수 업데이트
   useEffect(() => {
-    const html = document.getElementsByTagName("html")[0];
-    if (html.classList.contains("dark")) {
+    const hostname = window.location.hostname;
+    if (hostname === "localhost" || hostname === "127.0.0.1") return;
+    updateView({ code: font.code });
+  }, []);
+  // lodash/throttle을 이용해 스크롤 제어
+  useEffect(() => {
+    // 스크롤 시 알럿창 닫기
+    const handleScroll = () => setAlertDisplay(false);
+    const throttledScroll = throttle(handleScroll, 500);
+    window.addEventListener("scroll", throttledScroll);
+    return () => window.removeEventListener("scroll", throttledScroll);
+  }, []);
+  // 컬러 테마 변경
+  useEffect(() => {
+    resetColor(cookies.theme);
+  }, [cookies.theme]);
+  // 텍스트에리어 높이 변경
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.setAttribute("style", "height: 0");
+      textareaRef.current.setAttribute(
+        "style",
+        `height: ${textareaRef.current.scrollHeight}px`,
+      );
+    }
+  }, [text]);
+  // 사이드 메뉴 필터 초기화 활성화/비활성화
+  useEffect(() => {
+    if (cookies.theme === "dark") {
       if (
         text !== "" ||
         fontSize !== 28 ||
@@ -399,87 +442,12 @@ function DetailPage({ params }: any) {
     lineHeightUnit,
     letterSpacingUnit,
     enableReset,
-    theme,
     textColor.hex,
     bgColor.hex,
   ]);
 
-  /** 사이드 메뉴 펼치기/접기 */
-  const handleExpand = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setExpand(e.target.checked);
-  };
-
-  // 라이센스 본문
-  useEffect(() => {
-    const license = document.getElementById("license") as HTMLDivElement;
-    license.innerHTML = font.license;
-  }, [font.license]);
-
   return (
     <>
-      {/* Head 부분*/}
-      <Head>
-        <title>{font.name + " | 폰트 아카이브"}</title>
-        <meta
-          name="description"
-          content={`폰트명 ${font.name}. 제작 ${font.source}. 형태 ${
-            font.font_type
-          }. 조회수 ${changeNumberUnit(font.view)}. ${font.license}.`}
-        />
-
-        {/* openGraph */}
-        <meta property="og:type" content="article" />
-        <meta property="og:title" content={font.name + " | 폰트 아카이브"} />
-        <meta
-          property="og:description"
-          content={`폰트명 ${font.name}. 제작 ${font.source}. 형태 ${
-            font.font_type
-          }. 조회수 ${changeNumberUnit(font.view)}. ${font.license}.`}
-        />
-        <meta
-          property="og:url"
-          content={`https://fonts.taedonn.com/post/${font.font_family.replaceAll(
-            " ",
-            "+",
-          )}`}
-        />
-        <meta
-          property="og:image"
-          content={`https://fonts-archive-meta-image.s3.ap-northeast-2.amazonaws.com/${font.font_family.replaceAll(
-            " ",
-            "",
-          )}.png`}
-        />
-        <meta property="article:published_time" content={font.created_at} />
-        <meta property="article:modified_time" content={font.updated_at} />
-        <meta property="article:author" content="태돈(taedonn)" />
-        <meta property="article:tag" content={font.name} />
-        <meta property="article:tag" content={font.font_family} />
-        <meta property="article:tag" content={font.font_type} />
-        <meta property="article:tag" content={font.source} />
-        <meta property="article:tag" content="폰트 아카이브" />
-        <meta property="article:tag" content="폰트" />
-        <meta property="article:tag" content="한글 폰트" />
-        <meta property="article:tag" content="웹 폰트" />
-        <meta property="article:tag" content="한글 웹 폰트" />
-        <meta property="article:tag" content="상업용 무료 폰트" />
-        <meta property="article:tag" content="상업용 무료 한글 폰트" />
-        <meta property="article:tag" content="CDN" />
-        <meta property="article:tag" content="CDN 링크" />
-        <meta property="article:tag" content="link" />
-        <meta property="article:tag" content="import" />
-        <meta property="article:tag" content="font-face" />
-      </Head>
-
-      {/* 헤더 */}
-      <Header
-        isMac={isMac}
-        theme={theme}
-        user={user}
-        page={"post"}
-        handleThemeChange={resetColor}
-      />
-
       {/* 로그인 중이 아닐 때 좋아요 alert창 팝업 */}
       {alertDisplay && (
         <div className="fixed z-20 top-6 right-8 tlg:right-4 w-max h-16 px-4 flex justify-between items-center rounded-lg text-sm text-l-2 dark:text-white bg-l-e dark:bg-d-4">
@@ -496,7 +464,7 @@ function DetailPage({ params }: any) {
             </div>
           </div>
           <div
-            onClick={handleAlertClose}
+            onClick={() => setAlertDisplay(false)}
             onMouseDown={(e) => onMouseDown(e, 0.85, true)}
             onMouseUp={onMouseUp}
             onMouseOut={onMouseOut}
@@ -674,14 +642,14 @@ function DetailPage({ params }: any) {
               >
                 <div className="font-medium selection:bg-transparent">
                   폰트색
-                  <span className="inline peer-checked:group-[]:hidden ml-1 font-medium text-h-1 dark:text-f-8">
+                  <span className="inline group-peer-checked:hidden ml-1 font-medium text-h-1 dark:text-f-8">
                     [펼치기]
                   </span>
-                  <span className="hidden peer-checked:group-[]:inline ml-1 font-medium text-h-1 dark:text-f-8">
+                  <span className="hidden group-peer-checked:inline ml-1 font-medium text-h-1 dark:text-f-8">
                     [접기]
                   </span>
                 </div>
-                <i className="peer-checked:group-[]:rotate-180 duration-100 fa-solid fa-angle-down"></i>
+                <i className="group-peer-checked:rotate-180 duration-100 fa-solid fa-angle-down"></i>
               </label>
               <div className="color-picker w-full pt-3 hidden peer-checked:block">
                 <ColorPicker
@@ -700,14 +668,14 @@ function DetailPage({ params }: any) {
               >
                 <div className="font-medium selection:bg-transparent">
                   배경색
-                  <span className="inline peer-checked:group-[]:hidden ml-1 font-medium text-h-1 dark:text-f-8">
+                  <span className="inline group-peer-checked:hidden ml-1 font-medium text-h-1 dark:text-f-8">
                     [펼치기]
                   </span>
-                  <span className="hidden peer-checked:group-[]:inline ml-1 font-medium text-h-1 dark:text-f-8">
+                  <span className="hidden group-peer-checked:inline ml-1 font-medium text-h-1 dark:text-f-8">
                     [접기]
                   </span>
                 </div>
-                <i className="peer-checked:group-[]:rotate-180 duration-100 fa-solid fa-angle-down"></i>
+                <i className="group-peer-checked:rotate-180 duration-100 fa-solid fa-angle-down"></i>
               </label>
               <div className="color-picker w-full pt-3 hidden peer-checked:block">
                 <ColorPicker
@@ -721,9 +689,9 @@ function DetailPage({ params }: any) {
             <div className="w-full h-px mt-4 mb-8 bg-l-b dark:bg-d-6"></div>
             <h2 className="font-bold mb-4">제작사의 다른 폰트</h2>
             <div className="w-full text-sm">
-              {sourceFonts && sourceFonts.length !== 0 ? (
+              {groupedFonts && groupedFonts.length > 0 ? (
                 <div className="flex flex-col pt-2">
-                  {sourceFonts.map((font: SourceFont) => {
+                  {groupedFonts.map((font) => {
                     return (
                       <Link
                         key={font.name}
@@ -776,8 +744,8 @@ function DetailPage({ params }: any) {
                   onMouseOut={onMouseOut}
                   className="group block cursor-pointer"
                 >
-                  <i className="block peer-checked:group-[]:hidden text-xl bi bi-heart"></i>
-                  <i className="hidden peer-checked:group-[]:block text-xl text-h-r bi bi-heart-fill"></i>
+                  <i className="block group-peer-checked:hidden text-xl bi bi-heart"></i>
+                  <i className="hidden group-peer-checked:block text-xl text-h-r bi bi-heart-fill"></i>
                 </label>
                 <div
                   className={`${
@@ -1024,11 +992,7 @@ function DetailPage({ params }: any) {
                 ) : (
                   <div className="w-full relative pl-6 lg:pl-8 pr-15 lg:pr-16 overflow-hidden">
                     <div className="cdn-pre no-scrollbar w-full h-auto py-5.5 flex items-center overflow-auto whitespace-nowrap">
-                      <pre
-                        id="cdn-font-face"
-                        style={{ tabSize: 8 }}
-                        className="font-sans"
-                      >
+                      <pre style={{ tabSize: 8 }} className="font-sans">
                         {font.cdn_font_face}
                       </pre>
                     </div>
@@ -1601,7 +1565,11 @@ function DetailPage({ params }: any) {
                     id="license-text"
                     type="checkbox"
                     className="peer hidden"
-                    defaultChecked={isMobile ? false : true}
+                    defaultChecked={
+                      deviceType && ["IOS", "AOS"].includes(deviceType)
+                        ? false
+                        : true
+                    }
                   />
                   <label
                     htmlFor="license-text"
@@ -1609,21 +1577,20 @@ function DetailPage({ params }: any) {
                   >
                     <div className="flex gap-2 selection:bg-transparent">
                       라이센스 본문
-                      <span className="block peer-checked:group-[]:hidden text-h-1 dark:text-f-8">
+                      <span className="block group-peer-checked:hidden text-h-1 dark:text-f-8">
                         [펼치기]
                       </span>
-                      <span className="hidden peer-checked:group-[]:block text-h-1 dark:text-f-8">
+                      <span className="hidden group-peer-checked:block text-h-1 dark:text-f-8">
                         [접기]
                       </span>
                     </div>
-                    <i className="peer-checked:group-[]:rotate-180 fa-solid fa-angle-down duration-200"></i>
+                    <i className="group-peer-checked:rotate-180 fa-solid fa-angle-down duration-200"></i>
                   </label>
                   <div className="h-0 peer-checked:h-fit w-full overflow-hidden">
                     <div className="w-full p-8 pt-4">
-                      <pre
-                        id="license"
-                        className="w-full text-sm font-sans leading-loose whitespace-pre-wrap"
-                      ></pre>
+                      <pre className="w-full text-sm font-sans leading-loose whitespace-pre-wrap">
+                        {font.license}
+                      </pre>
                     </div>
                   </div>
                 </div>
@@ -1656,59 +1623,9 @@ function DetailPage({ params }: any) {
               likedInput={likedInput}
               likedNum={likedNum}
             />
-
-            {/* 풋터 */}
-            <Footer />
           </div>
         </div>
       </div>
     </>
   );
 }
-
-export async function getServerSideProps(ctx: any) {
-  try {
-    // 쿠키 체크
-    const { theme } = ctx.req.cookies;
-
-    // 디바이스 체크
-    const userAgent = ctx.req
-      ? ctx.req.headers["user-agent"]
-      : navigator.userAgent;
-
-    // 랜덤 넘버
-    const randomNum: number = Math.floor(Math.random() * 19);
-
-    // 폰트 정보 불러오기
-    const fontFamily = ctx.params.fontFamily.replaceAll("+", " ");
-    const font = await FetchFontDetail(fontFamily);
-
-    // 유저 정보 불러오기
-    const session = await getServerSession(ctx.req, ctx.res, authOptions);
-
-    if (font.length === 0) {
-      return {
-        redirect: {
-          destination: "/404",
-          permanent: false,
-        },
-      };
-    } else {
-      return {
-        props: {
-          params: {
-            theme: theme ? theme : "light",
-            userAgent: userAgent,
-            randomNum: randomNum,
-            font: JSON.parse(JSON.stringify(font)), // typescript에서 createdAt은 JSON.parse를 통해 serialized object로 변환 후 params로 보낼 수 있다.
-            user: session === null ? null : session.user,
-          },
-        },
-      };
-    }
-  } catch (error) {
-    console.log(error);
-  }
-}
-
-export default DetailPage;

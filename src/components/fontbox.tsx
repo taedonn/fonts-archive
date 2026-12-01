@@ -1,33 +1,28 @@
-// react
-import { useInfiniteQuery } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
-import { useInView } from "react-intersection-observer";
+"use client";
 
-// next
-import Link from "next/link";
-
-// libraries
-import { throttle } from "lodash";
-
-// components
 import AdSense from "@/components/adSense";
 import DummyText from "@/components/dummytext";
+import { updateLikes } from "@/components/fn/fnApiUser";
 import SkeletonBox from "@/components/skeletonbox";
-
-// common
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { ISessionUser } from "@/types/commTypes";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { throttle } from "lodash";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import React, { useEffect, useMemo, useState } from "react";
+import { useInView } from "react-intersection-observer";
 
-interface FontBox {
+interface IProps {
   expand: boolean;
   license: string;
   lang: string;
   type: string;
   sort: string;
-  user: any;
+  user: ISessionUser;
   filter: string;
   searchword: string;
   text: string;
-  num: number;
 }
 
 interface LikedUser {
@@ -37,34 +32,140 @@ interface LikedUser {
   user_id: string;
 }
 
-export default function FontBox({
-  expand,
-  license,
-  lang,
-  type,
-  sort,
-  user,
-  filter,
-  searchword,
-  text,
-  num,
-}: FontBox) {
-  // states
+export default function FontBox(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // props
+  const { expand, license, lang, type, sort, user, filter, searchword, text } =
+    props;
+  // 경로
+  const pathname = usePathname();
+  // react-intersection-observer 훅
+  const { ref, inView } = useInView();
+  // 폰트 로딩 콜백 - hook
+  const FontFaceObserver = require("fontfaceobserver");
+
+  /**
+   * =====================================================================
+   *  useMemo 선언부
+   * =====================================================================
+   */
+  // 랜덤 넘버
+  const randomNum = useMemo(() => {
+    return Math.floor(Math.random() * 19);
+  }, [pathname]);
+
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
+  // 알림 팝업 활성화 여부
   const [alertDisplay, setAlertDisplay] = useState<boolean>(false);
+  // 좋아요 버튼 눌렀을 때 플로팅 영역 활성화 여부
   const [hoverDisplay, setHoverDisplay] = useState<boolean>(true);
 
-  /** 스켈레톤 박스 반복문 */
-  const skeletonLoop = () => {
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 스켈레톤 박스 반복문
+   * @returns {React.JSX.Element[]}
+   */
+  const skeletonLoop = (): React.JSX.Element[] => {
     const limit = 20;
     const arr = [];
     for (let i = 0; i < limit; i++) arr.push(<SkeletonBox key={i} />);
     return arr;
   };
 
-  // react-intersection-observer 훅
-  const { ref, inView } = useInView();
+  /**
+   * 로그인 중이 아닐 때 좋아요 클릭 방지 이벤트 핸들러
+   * @param {React.MouseEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleLikeClick = (e: React.MouseEvent<HTMLInputElement>): void => {
+    if (!user) {
+      setAlertDisplay(true);
+      e.preventDefault();
+    }
+  };
 
-  // useInfiniteQuery 사용해 다음에 불러올 데이터 업데이트
+  /**
+   * 좋아요 여부 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {Promise<void>}
+   */
+  const handleLikeChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): Promise<void> => {
+    if (!user) return;
+
+    setHoverDisplay(false);
+
+    try {
+      const params = {
+        code: e.target.id,
+        id: String(user.id),
+        email: user.email,
+        provider: user.provider,
+      };
+
+      let hoverEl = e.target.nextSibling?.nextSibling as HTMLDivElement;
+
+      const res = await updateLikes(params);
+      if (res.ok) {
+        if (res.like) hoverEl.innerText = "좋아요 해제";
+        else hoverEl.innerText = "좋아요";
+      }
+    } finally {
+      setHoverDisplay(true);
+    }
+  };
+
+  /**
+   * 렌더링 시 좋아요 되어있는 폰트들은 체크된 상태로 변경
+   * @param {number} fontId
+   * @param {any} liked_user
+   * @returns {boolean}
+   */
+  const handleDefaultLike = (fontId: number, liked_user: any): boolean => {
+    if (!user) return false;
+    else {
+      const liked = liked_user.some(
+        (obj: LikedUser) =>
+          obj.user_id === String(user.id) && obj.font_id === fontId,
+      );
+      return liked ? true : false;
+    }
+  };
+
+  /**
+   * 알럿창 닫기
+   * @returns {void}
+   */
+  const handleAlertClose = (): void => {
+    setAlertDisplay(false);
+  };
+
+  /**
+   * 스크롤 시 알럿창 닫기
+   * @returns {void}
+   */
+  const handleScroll = (): void => {
+    setAlertDisplay(false);
+  };
+
+  /**
+   * =====================================================================
+   *  useQuery 선언부
+   * =====================================================================
+   */
   const { isLoading, data, refetch, fetchNextPage, hasNextPage } =
     useInfiniteQuery({
       queryKey: ["fonts", { license, lang, type, sort, searchword, filter }],
@@ -76,7 +177,7 @@ export default function FontBox({
           headers: { "Content-Type": "application/json" },
         };
         const params = {
-          user_id: user ? user.id : null,
+          user_id: user ? String(user.id) : "",
           id: pageParam,
           license: license,
           lang: lang,
@@ -95,95 +196,29 @@ export default function FontBox({
       staleTime: 60 * 1000,
     });
 
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
   // react-intersection-observer 사용해 ref를 지정한 요소가 viewport에 있을 때 fetchNextPage 함수 실행
   useEffect(() => {
     if (inView && hasNextPage) {
       fetchNextPage();
     }
   }, [inView, hasNextPage, fetchNextPage]);
-
   // 폰트 검색 필터링 값 변경 시 기존 데이터 지우고 useInfiniteQuery 재실행
   useEffect(() => {
     refetch();
   }, [license, lang, type, sort, searchword, filter, refetch]);
-
-  /** 로그인 중이 아닐 때 좋아요 클릭 방지 */
-  const handleLikeClick = (e: React.MouseEvent<HTMLInputElement>) => {
-    if (user === null) {
-      setAlertDisplay(true);
-      e.preventDefault();
-    }
-  };
-
-  /** 좋아요 버튼 체인지 이벤트 */
-  const handleLikeChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (user !== null) {
-      // 좋아요 버튼 눌렀을 때 호버창 지우기
-      setHoverDisplay(false);
-
-      const url = "/api/post/updatelike?";
-      const options = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: e.target.checked ? "increase" : "decrease",
-          code: e.target.id,
-          id: user.id,
-          email: user.email,
-          provider: user.provider,
-        }),
-      };
-
-      await fetch(url, options)
-        .then((res) => res.json())
-        .then((data) => {
-          let hoverEl = e.target.nextSibling?.nextSibling as HTMLDivElement;
-          if (data.like) {
-            hoverEl.innerText = "좋아요 해제";
-          } else {
-            hoverEl.innerText = "좋아요";
-          }
-
-          // 좋아요 버튼 눌렀을 때 호버창 다시 띄우기
-          setHoverDisplay(true);
-        })
-        .catch((err) => console.log(err));
-    }
-  };
-
-  /** 렌더링 시 좋아요 되어있는 폰트들은 체크된 상태로 변경 */
-  const handleDefaultLike = (fontId: number, liked_user: any) => {
-    if (!user) return false;
-    else {
-      const liked = liked_user.some(
-        (obj: LikedUser) => obj.user_id === user.id && obj.font_id === fontId,
-      );
-      return liked ? true : false;
-    }
-  };
-
-  /** 알럿창 닫기 */
-  const handleAlertClose = () => {
-    setAlertDisplay(false);
-  };
-
-  /** 스크롤 시 알럿창 닫기 */
-  const handleScroll = () => {
-    setAlertDisplay(false);
-  };
-  const throttledScroll = throttle(handleScroll, 500);
-
   // lodash/throttle을 이용해 스크롤 제어
   useEffect(() => {
+    const throttledScroll = throttle(handleScroll, 500);
     window.addEventListener("scroll", throttledScroll);
     return () => {
       window.removeEventListener("scroll", throttledScroll);
     };
-  });
-
-  // 폰트 로딩 콜백 - hook
-  const FontFaceObserver = require("fontfaceobserver");
-
+  }, []);
   // 폰트 로딩 콜백 - 투명도 변경
   useEffect(() => {
     if (data) {
@@ -365,7 +400,7 @@ export default function FontBox({
                                 <DummyText
                                   lang={font.lang}
                                   text={text}
-                                  num={num}
+                                  num={randomNum}
                                 />
                               </p>
                             </div>

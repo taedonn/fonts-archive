@@ -1,14 +1,9 @@
-// react
+"use client";
+
+import { throttle } from "lodash";
 import { useEffect, useRef } from "react";
 
-// libraries
-import { throttle } from "lodash";
-
-const defaultSelectBox = {
-  height: 4,
-};
-
-interface SelectBox {
+interface IProps {
   height?: number;
   title: string;
   icon: string;
@@ -18,47 +13,50 @@ interface SelectBox {
   optionChange: any;
 }
 
-interface Option {
+interface IOption {
   value: string;
   name: string;
 }
 
-export default function SelectBox({
-  height = defaultSelectBox.height,
-  title,
-  icon,
-  value,
-  select,
-  options,
-  optionChange,
-}: SelectBox) {
+export default function SelectBox(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // props
+  const {
+    height = 4,
+    title,
+    icon,
+    value,
+    select,
+    options,
+    optionChange,
+  } = props;
+
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
   const refSelect = useRef<HTMLLabelElement>(null);
   const refOption = useRef<HTMLDivElement>(null);
 
-  // 셀렉트 박스 외 영역 클릭
-  useEffect(() => {
-    function handleClickOutside(e: Event) {
-      const selectInput = document.getElementById(
-        `select-${value}`
-      ) as HTMLInputElement;
-      if (
-        refSelect?.current &&
-        !refSelect.current.contains(e.target as Node) &&
-        refOption.current &&
-        !refOption.current.contains(e.target as Node)
-      ) {
-        selectInput.checked = false;
-      }
-    }
-    document.addEventListener("mouseup", handleClickOutside);
-    return () => document.removeEventListener("mouseup", handleClickOutside);
-  }, [value, refOption]);
-
-  /** 셀렉트 박스 클릭 */
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 셀렉트 박스 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const label = document.getElementById(`label-${value}`) as HTMLLabelElement;
     const option = document.getElementById(
-      `option-${value}-wrap`
+      `option-${value}-wrap`,
     ) as HTMLDivElement;
 
     // 넓이 계산 후 팝업 펼치기/접기
@@ -84,29 +82,57 @@ export default function SelectBox({
     }
   };
 
-  /** 선택된 영역 이름 */
-  const fetchOptionName = (select: string) => {
-    const fetchedOption = options.find(
-      (option: any) => option.value === select
-    );
-    return fetchedOption.name;
-  };
-
-  /** 옵션 선택 시 셀렉트 박스 해제 */
-  const optionClose = () => {
+  /**
+   * 셀렉트 박스 선택 해제 이벤트 핸들러
+   * @returns {void}
+   */
+  const handleChangeClose = (): void => {
     const input = document.getElementById(
-      `select-${value}`
+      `select-${value}`,
     ) as HTMLInputElement;
     if (input) input.checked = false;
   };
 
-  /** lodash/throttle을 이용해 스크롤 제어 */
-  const throttledScroll = throttle(optionClose, 500);
+  /**
+   * 선택된 옵션명 추출
+   * @param {string} select
+   * @returns {string}
+   */
+  const fetchOptionName = (select: string): string => {
+    const fetchedOption = options.find(
+      (option: IOption) => option.value === select,
+    );
+    return fetchedOption.name;
+  };
+
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
+  // 셀렉트 박스 외 영역 클릭
   useEffect(() => {
+    function handleClickOutside(e: Event) {
+      const selectInput = document.getElementById(
+        `select-${value}`,
+      ) as HTMLInputElement;
+      if (
+        refSelect?.current &&
+        !refSelect.current.contains(e.target as Node) &&
+        refOption.current &&
+        !refOption.current.contains(e.target as Node)
+      ) {
+        selectInput.checked = false;
+      }
+    }
+    document.addEventListener("mouseup", handleClickOutside);
+    return () => document.removeEventListener("mouseup", handleClickOutside);
+  }, [value, refOption]);
+  // 스크롤 제어
+  useEffect(() => {
+    const throttledScroll = throttle(handleChangeClose, 500);
     window.addEventListener("scroll", throttledScroll);
-    return () => {
-      window.removeEventListener("scroll", throttledScroll);
-    };
+    return () => window.removeEventListener("scroll", throttledScroll);
   });
 
   return (
@@ -133,7 +159,7 @@ export default function SelectBox({
             </span>
           </span>
         </div>
-        <i className="peer-checked:group-[]:rotate-180 duration-100 fa-solid fa-angle-down"></i>
+        <i className="group-peer-checked:rotate-180 duration-100 fa-solid fa-angle-down"></i>
       </label>
       <div
         ref={refOption}
@@ -145,7 +171,7 @@ export default function SelectBox({
         className="custom-sm-scrollbar hidden peer-checked:block h-0 peer-checked:h-max w-full absolute z-20 left-0 mt-1 py-2 rounded-lg overflow-y-auto duration-100 bg-white dark:bg-d-4 drop-shadow-default dark:drop-shadow-dark"
       >
         {options &&
-          options.map((option: Option) => {
+          options.map((option: IOption) => {
             return (
               <div key={option.value} className="w-full text-sm">
                 <input
@@ -156,7 +182,7 @@ export default function SelectBox({
                   checked={select === option.value ? true : false}
                   onChange={(e) => {
                     optionChange(e);
-                    optionClose();
+                    handleChangeClose();
                   }}
                   className="peer hidden"
                 />

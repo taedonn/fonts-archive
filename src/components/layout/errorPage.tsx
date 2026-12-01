@@ -1,32 +1,32 @@
-// react
-import { useEffect } from "react";
+"use client";
 
-// next
+import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import Link from "next/link";
 
-// common
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+interface IProps {
+  msg: string;
+  code: string;
+}
 
-export default function Custom500() {
-  // 로딩 시 폰트 다운로드
-  useEffect(() => {
-    const head = document.head as HTMLHeadElement;
-    head.innerHTML +=
-      '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/IntelOneMono/IntelOneMono.css" type="text/css"/>';
-  }, []);
+export default function ErrorPage(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const { msg, code } = props;
 
   return (
     <>
       <div className="w-full h-full absolute left-0 top-0 flex flex-col justify-center items-center text-center text-l-2 dark:text-white">
-        <div className="text-3xl leading-normal font-medium">
-          권한이 없거나 <br />
-          존재하지 않는 페이지입니다.
+        <div className="text-3xl leading-normal font-medium whitespace-pre-line">
+          {msg}
         </div>
         <div
           style={{ fontFamily: "Intel One Mono" }}
-          className="w-[22.5rem] h-16 mt-4 flex justify-center items-center rounded-lg text-sm bg-h-1/20 dark:bg-f-8/20 border border-dashed border-h-1 dark:border-f-8"
+          className="w-90 h-16 mt-4 flex justify-center items-center rounded-lg text-sm bg-h-1/20 dark:bg-f-8/20 border border-dashed border-h-1 dark:border-f-8"
         >
-          500: Internal Server Error
+          {code}
         </div>
         <div className="flex items-center mt-10">
           <Link
