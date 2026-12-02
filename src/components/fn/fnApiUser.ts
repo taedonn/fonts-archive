@@ -1,6 +1,5 @@
 import { objectToQueryString } from "@/libs/common";
-import { IFetchRes } from "@/types/commTypes";
-import { IMarkAlertAsReadReq, IMarkAllAlertsAsReadReq, ISearchUserAlertsReq, ISearchUserAlertsRes, IUpdateLikesReq, IUpdateLikesRes } from "@/types/userTypes";
+import { IComparePwReq, IComparePwRes, ICreateCommentReq, ICreateCommentRes, ICreateReplyReq, ICreateReplyRes, IDeleteCommentByAdminReq, IDeleteCommentReq, IDeleteUserInfoReq, IMarkAlertAsReadReq, IMarkAllAlertsAsReadReq, IReportCommentReq, IReportCommentRes, ISearchUserAlertsReq, ISearchUserAlertsRes, IUpdateCommentReq, IUpdateCommentRes, IUpdateLikesReq, IUpdateLikesRes, IUpdatePwReq, IValidateEmailReq } from "@/types/userTypes";
 
 /**
  * 유저 알림 조회
@@ -51,6 +50,146 @@ export const markAlertAsRead = async (params: IMarkAlertAsReadReq): Promise<IFet
  */
 export const updateLikes = async (params: IUpdateLikesReq): Promise<IUpdateLikesRes> => {
   const res = await fetch("/api/user/updateLikes", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 댓글 신고 API
+ * @param {IReportCommentReq} params
+ * @returns {Promise<IReportCommentRes>}
+ */
+export const reportComment = async (params: IReportCommentReq): Promise<IReportCommentRes> => {
+  const res = await fetch("/api/user/reportComment", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 회원 탈퇴 API
+ * @param {IDeleteUserInfoReq} params
+ * @returns {Promise<IFetchRes>}
+ */
+export const deleteUserInfo = async (params: IDeleteUserInfoReq): Promise<IFetchRes> => {
+  const res = await fetch("/api/user/deleteUserInfo", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 관리자 권한으로 댓글 삭제 API
+ * @param {IDeleteCommentByAdminReq} params
+ * @returns {Promise<IFetchRes>}
+ */
+export const deleteCommentByAdmin = async (params: IDeleteCommentByAdminReq): Promise<IFetchRes> => {
+  const res = await fetch("/api/user/deleteCommentByAdmin", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 댓글 삭제 API
+ * @param {IDeleteCommentReq} params
+ * @returns {Promise<IFetchRes>}
+ */
+export const deleteComment = async (params: IDeleteCommentReq): Promise<IFetchRes> => {
+  const res = await fetch("/api/user/deleteComment", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 댓글 생성 API
+ * @param {IDeleteCommentReq} params
+ * @returns {Promise<ICreateCommentRes>}
+ */
+export const createComment = async (params: ICreateCommentReq): Promise<ICreateCommentRes> => {
+  const res = await fetch("/api/user/createComment", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 댓글 수정 API
+ * @param {IUpdateCommentReq} params
+ * @returns {Promise<IUpdateCommentRes>}
+ */
+export const updateComment = async (params: IUpdateCommentReq): Promise<IUpdateCommentRes> => {
+  const res = await fetch("/api/user/updateComment", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 답글 생성 API
+ * @param {ICreateReplyReq} params
+ * @returns {Promise<ICreateReplyRes>}
+ */
+export const createReply = async (params: ICreateReplyReq): Promise<ICreateReplyRes> => {
+  const res = await fetch("/api/user/createReply", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 비밀번호 비교 API
+ * @param {IComparePwReq} params
+ * @returns {Promise<IComparePwRes>}
+ */
+export const comparePw = async (params: IComparePwReq): Promise<IComparePwRes> => {
+  const res = await fetch("/api/user/comparePw", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 비밀번호 변경 API
+ * @param {IUpdatePwReq} params
+ * @returns {Promise<IFetchRes>}
+ */
+export const updatePw = async (params: IUpdatePwReq): Promise<IFetchRes> => {
+  const res = await fetch("/api/user/updatePw", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 이메일 검증 API
+ * @param {IValidateEmailReq} params
+ * @returns {Promise<IFetchRes>}
+ */
+export const validateEmail = async (params: IValidateEmailReq): Promise<IFetchRes> => {
+  const res = await fetch("/api/user/validateEmail", {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),

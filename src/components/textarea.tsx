@@ -1,31 +1,14 @@
 import { useEffect, useState } from "react";
 
-const defaultTextArea = {
-  onchange: (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    return;
-  },
-  stateMsg: [{ state: "", msg: "" }],
-  state: "",
-  value: "",
-  disabled: false,
-  tabindex: 1,
-  autocomplete: "on",
-  placeholder: "",
-  label: "",
-  isLabeled: true,
-  marginTop: 0,
-  color: "",
-};
-
-interface StateMsg {
+interface IStateMsg {
   state: string;
   msg: string;
 }
 
-interface TextArea {
+interface IProps {
   onchange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   id: string;
-  stateMsg?: Array<StateMsg>;
+  stateMsg?: Array<IStateMsg>;
   state?: string;
   value?: string;
   disabled?: boolean;
@@ -38,33 +21,52 @@ interface TextArea {
   color?: string;
 }
 
-export default function TextArea({
-  onchange = defaultTextArea.onchange,
-  id,
-  stateMsg = defaultTextArea.stateMsg,
-  state = defaultTextArea.state,
-  value = defaultTextArea.value,
-  disabled = defaultTextArea.disabled,
-  tabindex = defaultTextArea.tabindex,
-  autocomplete = defaultTextArea.autocomplete,
-  placeholder = defaultTextArea.placeholder,
-  label = defaultTextArea.label,
-  isLabeled = defaultTextArea.isLabeled,
-  marginTop = defaultTextArea.marginTop,
-  color = defaultTextArea.color,
-}: TextArea) {
-  const returnMsg = (states: Array<StateMsg>) => {
-    const obj = states.find((obj: StateMsg) => obj.state === state);
+export default function TextArea(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const {
+    onchange = () => {},
+    id,
+    stateMsg = [{ state: "", msg: "" }],
+    state = "",
+    value = "",
+    disabled = false,
+    tabindex = 1,
+    autocomplete = "on",
+    placeholder = "",
+    label = "",
+    isLabeled = true,
+    marginTop = 0,
+    color = "",
+  } = props;
+
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  const returnMsg = (states: Array<IStateMsg>) => {
+    const obj = states.find((obj: IStateMsg) => obj.state === state);
     return obj ? obj.msg : "";
   };
 
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
   const [thisState, setThisState] = useState<string>(state);
   const [thisStateMsg, setThisStateMsg] = useState<string>(returnMsg(stateMsg));
+
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
   useEffect(() => {
-    function returnMsg(states: Array<StateMsg>) {
-      const obj = states.find((obj: StateMsg) => obj.state === state);
-      return obj ? obj.msg : "";
-    }
     setThisState(state);
     setThisStateMsg(returnMsg(stateMsg));
   }, [state, stateMsg]);

@@ -1,5 +1,4 @@
 import prisma from "@/libs/prisma";
-import { IOAuthUser, IUser } from "@/types/commTypes";
 const bcrypt = require('bcrypt');
 
 /**

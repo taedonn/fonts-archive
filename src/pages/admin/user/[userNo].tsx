@@ -19,7 +19,7 @@ import { Switch } from "@mui/material";
 import Button from "@/components/button";
 import Footer from "@/components/footer";
 import Header from "@/components/header";
-import TextInput from "@/components/textinput";
+import TextInput from "@/components/textInput";
 
 // common
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";

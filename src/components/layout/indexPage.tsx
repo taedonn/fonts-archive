@@ -5,15 +5,14 @@ import {
   onSideMenuMouseDown,
   onSideMenuMouseUp,
 } from "@/libs/common";
-import { ISessionUser } from "@/types/commTypes";
 import { debounce } from "lodash";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCookies } from "react-cookie";
-import FontBox from "../fontbox";
-import SelectBox from "../selectbox";
+import FontBox from "../fontBox";
+import SelectBox from "../selectBox";
 import Sidemenu from "../sidemenu";
 import ToTop from "../totop";
 

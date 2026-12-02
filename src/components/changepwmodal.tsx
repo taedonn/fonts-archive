@@ -1,27 +1,39 @@
-// react
-import React, { useEffect, useRef, useState } from "react";
+"use client";
 
-// components
 import Button from "@/components/button";
-import TextInput from "@/components/textinput";
-
-// common
+import TextInput from "@/components/textInput";
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import React, { useEffect, useRef, useState } from "react";
+import { comparePw, updatePw } from "./fn/fnApiUser";
 
-export default function ChangePwModal({
-  display,
-  close,
-  success,
-  id,
-  auth,
-}: {
+interface IProps {
   display: boolean;
-  close: any;
-  success: any;
+  close: () => void;
+  success: () => void;
   id: string;
   auth: string;
-}) {
-  // states
+}
+
+export default function ChangePwModal(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const { display, close, success, id, auth } = props;
+
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
+  const refSearchOutside = useRef<HTMLDivElement>(null);
+
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [currentPwVal, setCurrentPwVal] = useState<string>("");
   const [currentPwChk, setCurrentPwChk] = useState<string>("");
@@ -30,12 +42,111 @@ export default function ChangePwModal({
   const [newPwConfirmVal, setNewPwConfirmVal] = useState<string>("");
   const [newPwConfirmChk, setNewPwConfirmChk] = useState<string>("");
 
-  // refs
-  const refSearchOutside = useRef<HTMLDivElement>(null);
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 현재 비밀번호 인풋 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleCurrentPwChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): void => {
+    setCurrentPwChk("");
+    setCurrentPwVal(e.target.value);
+  };
 
-  // 모달창 외 영역 클릭 시 모달창 닫기
+  /**
+   * 새 비밀번호 입력 인풋 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleNewPwChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    setNewPwChk("");
+    setNewPwVal(e.target.value);
+  };
+
+  /**
+   * 새 비밀번호 확인 인풋 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleNewPwConfirmChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): void => {
+    setNewPwConfirmChk("");
+    setNewPwConfirmVal(e.target.value);
+  };
+
+  /**
+   * 비밀번호 변경
+   * @returns {Promise<void>}
+   */
+  const handlePwChangeClick = async (): Promise<void> => {
+    // 비밀번호 패턴
+    const pwPattern = /^(?=.*?[a-zA-Z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,20}$/;
+
+    if (currentPwVal === "") setCurrentPwChk("empty");
+    else if (newPwVal === "") setNewPwChk("empty");
+    else if (newPwVal == currentPwVal) setNewPwChk("unchanged");
+    else if (!pwPattern.test(newPwVal)) setNewPwChk("invalid");
+    else if (newPwConfirmVal === "") setNewPwConfirmVal("empty");
+    else if (newPwConfirmVal !== newPwVal) setNewPwConfirmChk("invalid");
+    else {
+      setIsLoading(true);
+
+      try {
+        const compareRes = await comparePw({
+          id: id,
+          pw: currentPwVal,
+          auth: auth,
+        });
+
+        if (compareRes.ok && compareRes.compare) {
+          const updateRes = await updatePw({
+            id: id,
+            pw: newPwVal,
+            auth: auth,
+          });
+
+          if (updateRes.ok) {
+            success();
+            close();
+            setCurrentPwVal("");
+            setCurrentPwChk("");
+            setNewPwVal("");
+            setNewPwChk("");
+            setNewPwConfirmVal("");
+            setNewPwConfirmChk("");
+          } else {
+            setCurrentPwChk("invalid");
+          }
+        } else {
+          setCurrentPwChk("invalid");
+        }
+      } catch {
+        setCurrentPwChk("invalid");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  };
+
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
   useEffect(() => {
-    function handleSearchOutside(e: Event) {
+    /**
+     * 모달 영역 외 클릭 이벤트 핸들러
+     * @param {Event} e
+     * @returns {void}
+     */
+    const handleClickOutside = (e: Event): void => {
       if (
         refSearchOutside?.current &&
         !refSearchOutside.current.contains(e.target as Node)
@@ -48,13 +159,9 @@ export default function ChangePwModal({
         setNewPwConfirmChk("");
         close();
       }
-    }
-    document.addEventListener("mouseup", handleSearchOutside);
-    return () => document.removeEventListener("mouseup", handleSearchOutside);
-  }, [close, refSearchOutside]);
+    };
 
-  // ESC키 입력 시 모달창 닫기 / Enter 키 입력 시 비밀번호 변경
-  useEffect(() => {
+    // ESC 키 입력 시 모달창 닫기
     const keys: any = [];
     const handleKeydown = (e: KeyboardEvent) => {
       keys[e.key] = true;
@@ -76,97 +183,15 @@ export default function ChangePwModal({
       keys[e.key] = false;
     };
 
+    document.addEventListener("mouseup", handleClickOutside);
     window.addEventListener("keydown", handleKeydown, false);
     window.addEventListener("keyup", handleKeyup, false);
-
     return () => {
+      document.removeEventListener("mouseup", handleClickOutside);
       window.removeEventListener("keydown", handleKeydown);
       window.removeEventListener("keyup", handleKeyup);
     };
-  });
-
-  /** 현재 비밀번호 인풋 Change Event */
-  const handleCurrentPwChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCurrentPwChk("");
-    setCurrentPwVal(e.target.value);
-  };
-
-  /** 새 비밀번호 입력 인풋 Change Event */
-  const handleNewPwChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setNewPwChk("");
-    setNewPwVal(e.target.value);
-  };
-
-  /** 새 비밀번호 확인 인풋 Change Event */
-  const handleNewPwConfirmChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setNewPwConfirmChk("");
-    setNewPwConfirmVal(e.target.value);
-  };
-
-  /** 비밀번호 변경 버튼 클릭 */
-  const handlePwChangeClick = async () => {
-    // 비밀번호 패턴
-    const pwPattern = /^(?=.*?[a-zA-Z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,20}$/;
-
-    // 로딩 스피너 실행
-    setIsLoading(true);
-
-    if (currentPwVal === "") setCurrentPwChk("empty");
-    else if (newPwVal === "") setNewPwChk("empty");
-    else if (newPwVal == currentPwVal) setNewPwChk("unchanged");
-    else if (!pwPattern.test(newPwVal)) setNewPwChk("invalid");
-    else if (newPwConfirmVal === "") setNewPwConfirmVal("empty");
-    else if (newPwConfirmVal !== newPwVal) setNewPwConfirmChk("invalid");
-    else {
-      const comparePwUrl = "/api/user/updateuserinfo?";
-      const comparePwOptions = {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      };
-      const comparePwParams = {
-        action: "compare-pw",
-        id: id,
-        pw: currentPwVal,
-        auth: auth,
-      };
-      const comparePwQuery = new URLSearchParams(comparePwParams).toString();
-
-      await fetch(comparePwUrl + comparePwQuery, comparePwOptions)
-        .then((res) => res.json())
-        .then(async (data) => {
-          if (data.compare) {
-            const changePwUrl = "/api/user/updateuserinfo";
-            const changePwOptions = {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                action: "change-pw",
-                id: id,
-                pw: newPwVal,
-                auth: auth,
-              }),
-            };
-
-            await fetch(changePwUrl, changePwOptions)
-              .then(() => {
-                success();
-                close();
-                setCurrentPwVal("");
-                setCurrentPwChk("");
-                setNewPwVal("");
-                setNewPwChk("");
-                setNewPwConfirmVal("");
-                setNewPwConfirmChk("");
-              })
-              .catch((err) => console.log(err));
-          } else {
-            setCurrentPwChk("invalid");
-          }
-        })
-        .catch((err) => console.log(err));
-    }
-    setIsLoading(false);
-  };
+  }, []);
 
   return (
     <>

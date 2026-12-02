@@ -1,7 +1,7 @@
 "use client";
 
-import DeleteCommentModal from "@/components/deletecommentmodal";
-import ReportCommentModal from "@/components/reportcommentmodal";
+import DeleteCommentModal from "@/components/deleteCommentModal";
+import ReportCommentModal from "@/components/reportCommentModal";
 import {
   getIntFromString,
   hideUserName,
@@ -10,32 +10,48 @@ import {
   onMouseUp,
   timeFormat,
 } from "@/libs/common";
-import { comments, reports } from "@/libs/global";
-import { ISessionUser } from "@/types/commTypes";
+import { ISearchFontDetailComments } from "@/types/fontTypes";
 import Image from "next/image";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
+import { createComment, createReply, updateComment } from "./fn/fnApiUser";
 
-declare global {
-  interface Window {
-    Kakao: any;
-  }
-}
-
-export default function Comments({
-  font,
-  user,
-  comment,
-  likedInput,
-  likedNum,
-}: {
-  font: any;
+interface IProps {
+  font: IFont;
   user: ISessionUser;
-  comment: any;
+  comment: ISearchFontDetailComments[];
   likedInput: boolean;
   likedNum: number;
-}) {
-  // states
+}
+
+export default function Comments(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const { font, user, comment, likedInput, likedNum } = props;
+  // 공유할 url
+  const url =
+    "https://fonts.taedonn.com/post/" + font.font_family.replaceAll(" ", "+");
+  const urlEncoded =
+    "https://fonts.taedonn.com/post/" + font.font_family.replaceAll(" ", "%2B");
+
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
+  const commentRef = useRef<HTMLTextAreaElement>(null);
+  const commentBtnRef = useRef<HTMLButtonElement>(null);
+  const shareExpandBtn = useRef<HTMLLabelElement>(null);
+  const shareExpandContent = useRef<HTMLDivElement>(null);
+
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
   const [comments, setComments] = useState(comment);
   const [commentFocus, setCommentFocus] = useState<boolean>(false);
   const [commentBtn, setCommentBtn] = useState<boolean>(false);
@@ -46,20 +62,31 @@ export default function Comments({
   const [bundleId, setBundleId] = useState<number>(0);
   const [shareExpand, setShareExpand] = useState<boolean>(false);
 
-  // refs
-  const commentRef = useRef<HTMLTextAreaElement>(null);
-  const commentBtnRef = useRef<HTMLButtonElement>(null);
-  const shareExpandBtn = useRef<HTMLLabelElement>(null);
-  const shareExpandContent = useRef<HTMLDivElement>(null);
-
-  /** MUI TextArea 줄바꿈 시 높이 변경 */
-  const handleHeightChange = (e: any) => {
-    e.target.style.height = 0;
-    e.target.style.height = e.target.scrollHeight + 4 + "px";
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * MUI TextArea 줄바꿈 시 높이 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLTextAreaElement> | React.InputEvent<HTMLTextAreaElement>} e
+   * @returns {void}
+   */
+  const handleHeightChange = (
+    e:
+      | React.ChangeEvent<HTMLTextAreaElement>
+      | React.InputEvent<HTMLTextAreaElement>,
+  ): void => {
+    e.currentTarget.style.height = "0px";
+    e.currentTarget.style.height = e.currentTarget.scrollHeight + 4 + "px";
   };
 
-  /** 댓글 포커스 시 */
-  const commentOnFocus = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  /**
+   * 댓글 포커스 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLTextAreaElement>} e
+   * @returns {void}
+   */
+  const commentOnFocus = (e: React.ChangeEvent<HTMLTextAreaElement>): void => {
     setCommentFocus(true);
     if (e.target.value !== "") {
       setCommentBtn(true);
@@ -68,14 +95,20 @@ export default function Comments({
     }
   };
 
-  /** 댓글 포커스 아웃 시 */
-  const commentOnBlur = () => {
+  /**
+   * 댓글 포커스 아웃 이벤트 핸들러
+   * @returns {void}
+   */
+  const commentOnBlur = (): void => {
     setCommentFocus(false);
   };
 
-  /** 댓글 적었을 때 댓글 버튼 활성화 */
-  const commentOnChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    // 댓글 value값 판단
+  /**
+   * 댓글 적었을 때 댓글 버튼 활성화 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLTextAreaElement>} e
+   * @returns {void}
+   */
+  const commentOnChange = (e: React.ChangeEvent<HTMLTextAreaElement>): void => {
     if (e.target.value !== "") {
       setCommentBtn(true);
     } else {
@@ -83,8 +116,11 @@ export default function Comments({
     }
   };
 
-  /** 댓글 취소 버튼 눌렀을 때 댓글 지우고 포커스 아웃 (click 이벤트는 적용이 안돼서 mousedown으로 대체) */
-  const commentCancelBtnOnMouseDown: any = () => {
+  /**
+   * 댓글 취소 버튼 눌렀을 때 댓글 지우고 포커스 아웃 (click 이벤트는 적용이 안돼서 mousedown으로 대체)
+   * @returns {void}
+   */
+  const commentCancelBtnOnMouseDown = (): void => {
     if (commentRef.current) {
       commentRef.current.blur();
       commentRef.current.value = "";
@@ -92,8 +128,11 @@ export default function Comments({
     }
   };
 
-  /** 댓글 취소 버튼 눌렀을 때 TextArea 높이 변경 */
-  const handleHeightChangeOnClick = () => {
+  /**
+   * 댓글 취소 버튼 눌렀을 때 TextArea 높이 변경
+   * @returns {void}
+   */
+  const handleHeightChangeOnClick = (): void => {
     if (commentRef.current) {
       commentRef.current.style.height = "0";
       commentRef.current.style.height =
@@ -101,18 +140,20 @@ export default function Comments({
     }
   };
 
-  /** 새 댓글 쓰기 */
-  const newComment = async (e: React.MouseEvent<HTMLButtonElement>) => {
+  /**
+   * 새 댓글 생성
+   * @param {React.MouseEvent<HTMLButtonElement>} e
+   * @returns {Promise<void>}
+   */
+  const newComment = async (
+    e: React.MouseEvent<HTMLButtonElement>,
+  ): Promise<void> => {
     if (
       commentRef.current &&
       e.currentTarget.classList.contains("comment-enabled")
     ) {
-      const url = "/api/post/comments";
-      const options = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "new-comment",
+      try {
+        const res = await createComment({
           font_id: font.code,
           font_name: font.name,
           font_family: font.font_family,
@@ -126,45 +167,64 @@ export default function Comments({
               : user.image,
           user_privacy: user.protected,
           comment: commentRef.current.value,
-        }),
-      };
+        });
 
-      await fetch(url, options)
-        .then((res) => res.json())
-        .then(async (data) => {
-          console.log(data.msg);
-          setComments(data.comments);
-        })
-        .catch((err) => console.log(err));
-
-      // 댓글 지우기
-      commentCancelBtnOnMouseDown();
+        if (res.ok && res.comments) setComments(res.comments);
+      } finally {
+        commentCancelBtnOnMouseDown();
+      }
     }
   };
 
-  /** 댓글 삭제 모달창 열기 */
-  const deleteCommentModalOpen = (e: React.MouseEvent<HTMLButtonElement>) => {
+  /**
+   * 댓글 삭제 모달창 열기
+   * @param {React.MouseEvent<HTMLButtonElement>} e
+   * @returns {void}
+   */
+  const deleteCommentModalOpen = (
+    e: React.MouseEvent<HTMLButtonElement>,
+  ): void => {
     setDeleteModalDisplay(true);
     setCommentId(Number(e.currentTarget.dataset.comment));
     setBundleId(Number(e.currentTarget.dataset.bundle));
   };
 
-  /** 댓글 삭제 모달창 닫기 */
-  const deleteCommentModalClose = () => {
+  /**
+   * 댓글 삭제 모달창 닫기
+   * @returns {void}
+   */
+  const deleteCommentModalClose = (): void => {
     setDeleteModalDisplay(false);
   };
 
-  /** 댓글 수정하기 버튼 클릭(보임/숨김) */
-  const editComment = (e: React.ChangeEvent<HTMLInputElement>) => {
-    commentEditShow(e);
+  /**
+   * 댓글 수정하기 버튼 클릭(보임/숨김)
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const editComment = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    commentEditShowOnChange(e);
   };
 
-  /** 댓글 수정 포커스 시 */
-  const commentEditOnFocus = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  /**
+   * 댓글 수정 포커스
+   * @param {React.ChangeEvent<HTMLTextAreaElement>} e
+   * @returns {void}
+   */
+  const commentEditOnFocus = (
+    e: React.ChangeEvent<HTMLTextAreaElement>,
+  ): void => {
     handleHeightChange(e);
   };
 
-  const commentEditOnChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  /**
+   * 댓글 수정 문구 변경
+   * @param {React.ChangeEvent<HTMLTextAreaElement>} e
+   * @returns {void}
+   */
+  const commentEditOnChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement>,
+  ): void => {
     // 아이디 추출
     const id = getIntFromString(e.target.id);
     const button = document.getElementById(
@@ -184,10 +244,16 @@ export default function Comments({
     }
   };
 
-  /** 댓글 수정 취소 버튼 클릭 시 */
-  const commentEditCancelBtnOnClick = (e: any) => {
+  /**
+   * 댓글 수정 취소 버튼 클릭
+   * @param {React.MouseEvent<HTMLButtonElement, MouseEvent>} e
+   * @returns {void}
+   */
+  const commentEditCancelBtnOnClick = (
+    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+  ): void => {
     // 아이디 추출
-    const id = getIntFromString(e.target.id);
+    const id = getIntFromString(e.currentTarget.id);
     const edit = document.getElementById(
       "comment-edit-" + id,
     ) as HTMLInputElement;
@@ -196,11 +262,17 @@ export default function Comments({
     edit.checked = false;
 
     // 댓글 수정 보임/숨김
-    commentEditShow(e);
+    commentEditShowOnClick(e);
   };
 
-  /** 댓글 수정 보임/숨김 */
-  const commentEditShow = (e: any) => {
+  /**
+   * 댓글 수정 보임/숨김 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const commentEditShowOnChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): void => {
     // 아이디 추출
     const id = getIntFromString(e.target.id);
     const comment = document.getElementById("comment-" + id) as HTMLDivElement;
@@ -231,11 +303,40 @@ export default function Comments({
     }
   };
 
-  /** 댓글 수정 API 실행 */
-  const editCommentAPIInit = async (e: any) => {
-    if (e.target.classList.contains("edit-btn-enabled")) {
+  /**
+   * 댓글 수정 보임/숨김 클릭 이벤트 핸들러
+   * @param {React.MouseEvent<HTMLButtonElement, MouseEvent>} e
+   * @returns {void}
+   */
+  const commentEditShowOnClick = (
+    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+  ): void => {
+    // 아이디 추출
+    const id = getIntFromString(e.currentTarget.id);
+    const comment = document.getElementById("comment-" + id) as HTMLDivElement;
+    const commentWrap = document.getElementById(
+      "comment-btn-wrap-" + id,
+    ) as HTMLDivElement;
+    const editor = document.getElementById(
+      "comment-editor-" + id,
+    ) as HTMLDivElement;
+
+    // 숨김 처리
+    comment.style.display = "block";
+    commentWrap.style.visibility = "visible";
+    editor.style.display = "none";
+  };
+
+  /**
+   * 댓글 수정
+   * @returns {Promise<void>}
+   */
+  const editCommentAPIInit = async (
+    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+  ): Promise<void> => {
+    if (e.currentTarget.classList.contains("edit-btn-enabled")) {
       // 아이디 추출
-      const id = getIntFromString(e.target.id);
+      const id = getIntFromString(e.currentTarget.id);
       const textarea = document.getElementById(
         "comment-edit-textarea-" + id,
       ) as HTMLTextAreaElement;
@@ -243,40 +344,31 @@ export default function Comments({
         "comment-edit-" + id,
       ) as HTMLInputElement;
 
-      const url = "/api/post/comments";
-      const options = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "edit-comment",
+      try {
+        const res = await updateComment({
           font_id: font.code,
           comment_id: id,
           comment: textarea.value,
-        }),
-      };
+        });
 
-      await fetch(url, options)
-        .then((res) => res.json())
-        .then(async (data) => {
-          // 업데이트된 댓글 가져오기
-          console.log(data.msg);
-          setComments(data.comments);
-
-          // 댓글 수정 보임/숨김
-          commentEditShow(e);
-
-          // 텍스트에리어 초기화
-          textarea.value = "";
-
-          // 댓글 수정 Input 체크 해제
-          input.checked = false;
-        })
-        .catch((err) => console.log(err));
+        if (res.ok && res.comments) setComments(res.comments);
+      } finally {
+        // 초기화
+        commentEditShowOnClick(e);
+        textarea.value = "";
+        input.checked = false;
+      }
     }
   };
 
-  /** 답글 보임/숨김 */
-  const commentReplyShow = (e: any) => {
+  /**
+   * 답글 보임/숨김 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const commentReplyShowOnChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): void => {
     // 아이디 추출
     const id = getIntFromString(e.target.id);
     const reply = document.getElementById(
@@ -295,7 +387,32 @@ export default function Comments({
     }
   };
 
-  const commentReplyOnChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  /**
+   * 답글 숨김
+   * @param {React.MouseEvent<HTMLButtonElement, MouseEvent>} e
+   * @returns {void}
+   */
+  const commentReplyShowOnClick = (
+    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+  ): void => {
+    // 아이디 추출
+    const id = getIntFromString(e.currentTarget.id);
+    const reply = document.getElementById(
+      "comment-reply-content-" + id,
+    ) as HTMLDivElement;
+
+    // 숨김 처리
+    reply.style.display = "none";
+  };
+
+  /**
+   * 답글 문구 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLTextAreaElement>} e
+   * @returns {void}
+   */
+  const commentReplyOnChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement>,
+  ): void => {
     // 아이디 추출
     const id = getIntFromString(e.target.id);
     const button = document.getElementById(
@@ -317,10 +434,12 @@ export default function Comments({
     }
   };
 
-  /** 답글 취소 버튼 클릭 시 */
-  const commentReplyCancelBtnOnClick = (e: any) => {
+  /** 답글 취소 버튼 클릭 이벤트 핸들러 */
+  const commentReplyCancelBtnOnClick = (
+    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+  ) => {
     // 아이디 추출
-    const id = getIntFromString(e.target.id);
+    const id = getIntFromString(e.currentTarget.id);
     const replyBtn = document.getElementById(
       "comment-reply-" + id,
     ) as HTMLInputElement;
@@ -334,15 +453,21 @@ export default function Comments({
     // 답글 지우기
     reply.value = "";
 
-    // 답글 보임/숨김
-    commentReplyShow(e);
+    // 답글 숨김
+    commentReplyShowOnClick(e);
   };
 
-  /** 답글 수정 API 실행 */
-  const replyCommentAPIInit = async (e: any) => {
-    if (e.target.classList.contains("edit-btn-enabled")) {
+  /**
+   * 답글 생성
+   * @param {React.MouseEvent<HTMLButtonElement, MouseEvent>} e
+   * @returns {Promise<void>}
+   */
+  const replyComment = async (
+    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+  ): Promise<void> => {
+    if (e.currentTarget.classList.contains("edit-btn-enabled")) {
       // 아이디 추출
-      const id = getIntFromString(e.target.id);
+      const id = getIntFromString(e.currentTarget.id);
       const recipentEmail = e.currentTarget.dataset.email;
       const recipentAuth = e.currentTarget.dataset.auth;
       const commentId = Number(e.currentTarget.dataset.comment);
@@ -354,12 +479,8 @@ export default function Comments({
         "comment-reply-" + id,
       ) as HTMLInputElement;
 
-      const url = "/api/post/comments";
-      const options = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "reply-comment",
+      try {
+        const res = await createReply({
           font_id: font.code,
           font_name: font.name,
           font_family: font.font_family,
@@ -372,63 +493,76 @@ export default function Comments({
               ? user.public_img
               : user.image,
           user_privacy: user.protected,
-          recipent_email: recipentEmail,
-          recipent_auth: recipentAuth,
+          recipent_email: recipentEmail || "",
+          recipent_auth: recipentAuth || "",
           comment_id: commentId,
           comment: textarea.value,
           bundle_id: bundle,
-        }),
-      };
+        });
 
-      await fetch(url, options)
-        .then((res) => res.json())
-        .then(async (data) => {
-          // 업데이트된 댓글 가져오기
-          console.log(data.msg);
-          setComments(data.comments);
-
-          // 댓글 수정 보임/숨김
-          commentReplyShow(e);
-
-          // 텍스트에리어 초기화
-          textarea.value = "";
-
-          // 댓글 수정 Input 체크 해제
-          input.checked = false;
-        })
-        .catch((err) => console.log(err));
+        if (res.ok && res.comments) setComments(res.comments);
+      } finally {
+        // 초기화
+        commentReplyShowOnClick(e);
+        textarea.value = "";
+        input.checked = false;
+      }
     }
   };
 
-  /** 댓글 신고 모달창 열기 */
-  const reportCommentModalOpen = (e: React.MouseEvent<HTMLButtonElement>) => {
+  /**
+   * 댓글 신고 모달창 열기
+   * @param {React.MouseEvent<HTMLButtonElement>} e
+   * @returns {void}
+   */
+  const reportCommentModalOpen = (
+    e: React.MouseEvent<HTMLButtonElement>,
+  ): void => {
     setReportModalDisplay(true);
     setCommentId(getIntFromString(e.currentTarget.id));
     setCommentUserId(Number(e.currentTarget.dataset.user));
   };
 
-  const compareIdsFromReports = (reports: reports[]) => {
+  /**
+   * 댓글 신고 모달창 닫기
+   * @returns {void}
+   */
+  const reportCommentModalClose = (): void => {
+    setReportModalDisplay(false);
+  };
+
+  /**
+   * 신고 가능 여부 판단을 위한 ID 비교
+   * @param {IReport[]} reports
+   * @returns {boolean}
+   */
+  const compareIdsFromReports = (reports: IReport[]): boolean => {
     const isReported =
       reports.length === 0
         ? false
         : reports.some(
-            (report: reports) => report.reported_user_id === Number(user.id),
+            (report: IReport) => report.reported_user_id === Number(user.id),
           );
     return isReported;
   };
 
-  /** 댓글 업데이트 */
-  const updateComments = (comments: comments) => {
+  /**
+   * 댓글 업데이트
+   * @param {comments[]} comments
+   * @returns {void}
+   */
+  const updateCommentsOnReport = (
+    comments: ISearchFontDetailComments[],
+  ): void => {
     setComments(comments);
   };
 
-  /** 댓글 신고 모달창 닫기 */
-  const reportCommentModalClose = () => {
-    setReportModalDisplay(false);
-  };
-
-  // 공유 버튼 클릭
-  const handleShareExpand = (e: React.ChangeEvent<HTMLInputElement>) => {
+  /**
+   * 공유 버튼 노출 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleShareExpand = (e: React.ChangeEvent<HTMLInputElement>): void => {
     if (e.target.checked) {
       setShareExpand(true);
     } else {
@@ -436,26 +570,11 @@ export default function Comments({
     }
   };
 
-  // 공유 버튼 외 영역 클릭
-  useEffect(() => {
-    function handleOutside(e: Event) {
-      const input = document.getElementById("share-expand") as HTMLInputElement;
-      if (
-        shareExpandBtn.current &&
-        !shareExpandBtn.current.contains(e.target as Node) &&
-        shareExpandContent.current &&
-        !shareExpandContent.current.contains(e.target as Node)
-      ) {
-        setShareExpand(false);
-        input.checked = false;
-      }
-    }
-    document.addEventListener("mouseup", handleOutside);
-    return () => document.removeEventListener("mouseup", handleOutside);
-  }, [shareExpandBtn, shareExpandContent]);
-
-  /** URL 복사 */
-  const copyUrl = () => {
+  /**
+   * URL 복사
+   * @returns {void}
+   */
+  const copyUrl = (): void => {
     const input = document.getElementById("url") as HTMLInputElement;
     const copyBtn = document.getElementsByClassName(
       "url_copy_btn",
@@ -474,15 +593,12 @@ export default function Comments({
     }, 1000);
   };
 
-  // 공유할 url
-  const url =
-    "https://fonts.taedonn.com/post/" + font.font_family.replaceAll(" ", "+");
-  const urlEncoded =
-    "https://fonts.taedonn.com/post/" + font.font_family.replaceAll(" ", "%2B");
-
-  /** 카카오톡 공유 */
-  const shareKakao = async () => {
-    const { Kakao } = window;
+  /**
+   * 카카오톡 공유
+   * @returns {Promise<void>}
+   */
+  const shareKakao = async (): Promise<void> => {
+    const { Kakao } = window as IWindow;
 
     // 카카오 API 로드
     if (!Kakao.isInitialized())
@@ -519,8 +635,11 @@ export default function Comments({
     });
   };
 
-  /** 라인 공유 */
-  const shareLine = () => {
+  /**
+   * 라인 공유
+   * @returns {void}
+   */
+  const shareLine = (): void => {
     window.open(
       `https://social-plugins.line.me/lineit/share?url=${decodeURI(
         urlEncoded,
@@ -530,8 +649,11 @@ export default function Comments({
     );
   };
 
-  /** 페이스북 공유 */
-  const shareFacebook = () => {
+  /**
+   * 페이스북 공유
+   * @returns {void}
+   */
+  const shareFacebook = (): void => {
     window.open(
       `https://facebook.com/sharer.php?u=${url}`,
       "facebook",
@@ -539,8 +661,11 @@ export default function Comments({
     );
   };
 
-  /** 트위터 공유 */
-  const shareTwitter = () => {
+  /**
+   * 트위터 공유
+   * @returns {void}
+   */
+  const shareTwitter = (): void => {
     const text = font.name + " · 폰트 아카이브";
     window.open(
       `https://twitter.com/intent/tweet?text=${text}&url=${decodeURI(
@@ -550,6 +675,33 @@ export default function Comments({
       "menubar=no,toolbar=no,resizable=yes,scrollbars=yes,width=520,height=700",
     );
   };
+
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
+  useEffect(() => {
+    /**
+     * 공유 영역 외 클릭 이벤트 핸들러
+     * @param {Event} e
+     * @returns {void}
+     */
+    const handleClickOutside = (e: Event): void => {
+      const input = document.getElementById("share-expand") as HTMLInputElement;
+      if (
+        shareExpandBtn.current &&
+        !shareExpandBtn.current.contains(e.target as Node) &&
+        shareExpandContent.current &&
+        !shareExpandContent.current.contains(e.target as Node)
+      ) {
+        setShareExpand(false);
+        input.checked = false;
+      }
+    };
+    document.addEventListener("mouseup", handleClickOutside);
+    return () => document.removeEventListener("mouseup", handleClickOutside);
+  }, []);
 
   return (
     <>
@@ -575,7 +727,7 @@ export default function Comments({
         user={user}
         comment_id={commentId}
         comment_user_no={commentUserId}
-        update={updateComments}
+        update={updateCommentsOnReport}
       />
 
       <div className="w-max mb-3 flex gap-2 text-l-2 dark:text-white">
@@ -818,7 +970,7 @@ export default function Comments({
           </div>
         ) : (
           <>
-            {comments.map((comment: any) => {
+            {comments.map((comment: ISearchFontDetailComments) => {
               return (
                 <div
                   key={comment.comment_id}
@@ -849,7 +1001,7 @@ export default function Comments({
                         </div>
                         <div className="flex gap-3 items-center">
                           <div className="text-sm text-l-5 dark:text-d-c">
-                            {timeFormat(comment.created_at)}
+                            {timeFormat(comment.created_at.toString())}
                           </div>
                           {user ? (
                             comment.user_id !== user.id &&
@@ -929,7 +1081,7 @@ export default function Comments({
                           </pre>
                         )}
                         <input
-                          onChange={commentReplyShow}
+                          onChange={commentReplyShowOnChange}
                           id={`comment-reply-${comment.comment_id}`}
                           type="checkbox"
                           className="hidden peer"
@@ -1027,7 +1179,7 @@ export default function Comments({
                               </div>
                               <div className="flex gap-2 text-sm mt-3">
                                 <button
-                                  onClick={replyCommentAPIInit}
+                                  onClick={replyComment}
                                   id={`comment-reply-btn-${comment.comment_id}`}
                                   data-comment={comment.comment_id}
                                   data-bundle={comment.bundle_id}

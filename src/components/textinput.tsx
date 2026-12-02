@@ -1,32 +1,16 @@
+"use client";
+
 import { useEffect, useState } from "react";
 
-const defaultTextInput = {
-  onchange: (e: React.ChangeEvent<HTMLInputElement>) => {
-    return;
-  },
-  stateMsg: [{ state: "", msg: "" }],
-  state: "",
-  type: "text",
-  value: "",
-  disabled: false,
-  tabindex: 1,
-  autocomplete: "on",
-  placeholder: "",
-  label: "",
-  isLabeled: true,
-  marginTop: 0,
-  color: "",
-};
-
-interface StateMsg {
+interface IStateMsg {
   state: string;
   msg: string;
 }
 
-interface TextInput {
+interface IProps {
   onchange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   id: string;
-  stateMsg?: Array<StateMsg>;
+  stateMsg?: Array<IStateMsg>;
   state?: string;
   type?: string;
   value?: string;
@@ -40,34 +24,53 @@ interface TextInput {
   color?: string;
 }
 
-export default function TextInput({
-  onchange = defaultTextInput.onchange,
-  id,
-  stateMsg = defaultTextInput.stateMsg,
-  state = defaultTextInput.state,
-  type = defaultTextInput.type,
-  value = defaultTextInput.value,
-  disabled = defaultTextInput.disabled,
-  tabindex = defaultTextInput.tabindex,
-  autocomplete = defaultTextInput.autocomplete,
-  placeholder = defaultTextInput.placeholder,
-  label = defaultTextInput.label,
-  isLabeled = defaultTextInput.isLabeled,
-  marginTop = defaultTextInput.marginTop,
-  color = defaultTextInput.color,
-}: TextInput) {
-  const returnMsg = (states: Array<StateMsg>) => {
-    const obj = states.find((obj: StateMsg) => obj.state === state);
+export default function TextInput(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const {
+    onchange = () => {},
+    id,
+    stateMsg = [{ state: "", msg: "" }],
+    state = "",
+    type = "text",
+    value = "",
+    disabled = false,
+    tabindex = 1,
+    autocomplete = "on",
+    placeholder = "",
+    label = "",
+    isLabeled = true,
+    marginTop = 0,
+    color = "",
+  } = props;
+
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  const returnMsg = (states: Array<IStateMsg>) => {
+    const obj = states.find((obj: IStateMsg) => obj.state === state);
     return obj ? obj.msg : "";
   };
 
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
   const [thisState, setThisState] = useState<string>(state);
   const [thisStateMsg, setThisStateMsg] = useState<string>(returnMsg(stateMsg));
+
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
   useEffect(() => {
-    function returnMsg(states: Array<StateMsg>) {
-      const obj = states.find((obj: StateMsg) => obj.state === state);
-      return obj ? obj.msg : "";
-    }
     setThisState(state);
     setThisStateMsg(returnMsg(stateMsg));
   }, [state, stateMsg]);

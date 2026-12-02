@@ -1,6 +1,5 @@
 import { countLimit } from "@/libs/constants";
 import prisma from "@/libs/prisma";
-import { IComment } from "@/types/commTypes";
 
 /**
  * 관리자 페이지 내에서 댓글 수 조회
@@ -47,27 +46,6 @@ export async function FetchAdminComments(page: number, filter: string, search: s
       : [{font_name: "asc"}, {comment_id: "desc"}],
     skip: (Number(page) - 1) * countLimit,
     take: countLimit,
-  });
-  return comments;
-}
-
-/**
- * 댓글 목록 조회
- * @param {number} code
- * @returns {Promise<IComment[]>}
- */
-export async function FetchComments(code: number): Promise<IComment[]> {
-  const comments = await prisma.fontsComment.findMany({
-    where: {
-      font_id: Number(code),
-      is_deleted: false
-    },
-    orderBy: [
-      { bundle_id: 'desc' },
-      { bundle_order: 'asc' },
-      { comment_id: 'desc' }
-    ],
-    include: { reports: true }
   });
   return comments;
 }

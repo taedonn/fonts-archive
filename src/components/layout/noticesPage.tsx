@@ -1,53 +1,54 @@
-// react
-import { useState } from "react";
+"use client";
 
-// next
-
-// api
-import { FetchAllNotices } from "@/fn/fnNotice";
-import { getServerSession } from "next-auth";
-import { authOptions } from "./api/auth/[...nextauth]";
-
-// components
 import AdSense from "@/components/adSense";
-import Footer from "@/components/footer";
-import Header from "@/components/header";
-import SearchInput from "@/components/searchinput";
-
-// common
+import SearchInput from "@/components/searchInput";
 import { dateFormat, onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { useState } from "react";
+import { searchNotices } from "../fn/fnApiNotices";
 
-// type
-import { notices } from "@/libs/global";
-import Head from "next/head";
+interface IProps {
+  notices: INotice[];
+}
 
-const Notices = ({ params }: any) => {
-  const { theme, userAgent, user, notices } = params;
+export default function NoticesPage(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const { notices } = props;
 
-  // 디바이스 체크
-  const isMac: boolean = userAgent.includes("Mac OS") ? true : false;
-
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
   // 공지 - 목록
   const [noticesList, setNoticesList] = useState(notices);
-
   // 공지 - 전체
   const [all, setAll] = useState(notices);
-
   // 공지 - 서비스
   const [services, setServices] = useState(
-    notices.filter((notice: notices) => notice.notice_type === "service"),
+    notices.filter((notice: INotice) => notice.notice_type === "service"),
   );
-
   // 공지 - 폰트
   const [fonts, setFonts] = useState(
-    notices.filter((notice: notices) => notice.notice_type === "font"),
+    notices.filter((notice: INotice) => notice.notice_type === "font"),
   );
-
   // 공지 타입 저장
   const [type, setType] = useState<string>("all");
 
-  /** 서비스 유형 선택 시 */
-  const handleTypeOnChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 서비스 유형 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleTypeOnChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     if (e.target.id === "all") {
       setNoticesList(all);
       setType("all");
@@ -60,66 +61,47 @@ const Notices = ({ params }: any) => {
     }
   };
 
-  /** 엔터키 입력 */
-  const handleKeyUp = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+  /**
+   * 공지사항 목록 조회
+   * @param {React.KeyboardEvent<HTMLInputElement>} e
+   * @returns {Promise<void>}
+   */
+  const searchNoticesOnEnter = async (
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ): Promise<void> => {
     if (e.key === "Enter") {
-      const url = "/api/notices?";
-      const options = {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      };
-      const params = {
-        action: "search",
-        text: e.currentTarget.value,
-      };
-      const query = new URLSearchParams(params).toString();
+      try {
+        const res = await searchNotices({
+          text: e.currentTarget.value,
+        });
 
-      await fetch(url + query, options)
-        .then((res) => res.json())
-        .then((data) => {
-          setAll(data.notices);
+        if (res.ok && res.notices) {
+          setAll(res.notices);
           setServices(
-            data.notices.filter(
-              (notice: notices) => notice.notice_type === "service",
-            ),
+            res.notices.filter((notice) => notice.notice_type === "service"),
           );
           setFonts(
-            data.notices.filter(
-              (notice: notices) => notice.notice_type === "font",
-            ),
+            res.notices.filter((notice) => notice.notice_type === "font"),
           );
 
           if (type === "all") {
-            setNoticesList(data.notices);
+            setNoticesList(res.notices);
           } else if (type === "service") {
             setNoticesList(
-              data.notices.filter(
-                (notice: notices) => notice.notice_type === "service",
-              ),
+              res.notices.filter((notice) => notice.notice_type === "service"),
             );
           } else {
             setNoticesList(
-              data.notices.filter(
-                (notice: notices) => notice.notice_type === "font",
-              ),
+              res.notices.filter((notice) => notice.notice_type === "font"),
             );
           }
-        })
-        .catch((err) => console.log(err));
+        }
+      } catch {}
     }
   };
 
   return (
     <>
-      {/* Head 부분*/}
-      <Head>
-        <title>공지사항 | 폰트 아카이브</title>
-      </Head>
-
-      {/* 헤더 */}
-      <Header isMac={isMac} theme={theme} user={user} page="notices" />
-
-      {/* 메인 */}
       <div className="w-full px-4 flex flex-col justify-center items-center my-16 lg:my-24 mt-8 lg:mt-16 text-l-2 dark:text-white">
         <div className="notices w-full md:w-182 flex flex-col justify-center">
           <div className="flex items-center mb-6">
@@ -130,7 +112,7 @@ const Notices = ({ params }: any) => {
           </div>
           <div className="relative mb-10">
             <SearchInput
-              onkeyup={handleKeyUp}
+              onkeyup={searchNoticesOnEnter}
               id="search"
               placeholder="검색어 입력"
               color="light"
@@ -213,7 +195,7 @@ const Notices = ({ params }: any) => {
             </div>
           </div>
           {noticesList && noticesList.length > 0 ? (
-            noticesList.map((notice: notices) => {
+            noticesList.map((notice: INotice) => {
               return (
                 <div
                   key={notice.notice_id.toString()}
@@ -281,42 +263,6 @@ const Notices = ({ params }: any) => {
           </div>
         </div>
       </div>
-
-      {/* 풋터 */}
-      <Footer />
     </>
   );
-};
-
-export async function getServerSideProps(ctx: any) {
-  try {
-    // 쿠키 체크
-    const { theme } = ctx.req.cookies;
-
-    // 디바이스 체크
-    const userAgent = ctx.req
-      ? ctx.req.headers["user-agent"]
-      : navigator.userAgent;
-
-    // 유저 정보 불러오기
-    const session = await getServerSession(ctx.req, ctx.res, authOptions);
-
-    // 공지 사항 조회
-    const notices = await FetchAllNotices();
-
-    return {
-      props: {
-        params: {
-          theme: theme ? theme : "light",
-          userAgent: userAgent,
-          user: session === null ? null : session.user,
-          notices: JSON.parse(JSON.stringify(notices)),
-        },
-      },
-    };
-  } catch (error) {
-    console.log(error);
-  }
 }
-
-export default Notices;

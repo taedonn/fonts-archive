@@ -3,32 +3,44 @@ import React from "react";
 
 /**
  * UTC에서 날짜만 반환
- * @param {string} date
+ * @param {string | Date} date
  * @returns {string}
  */
-export const dateFormat = (date: string): string => {
-  const splitDate = date.split("-");
-  return splitDate[0] + "-" + splitDate[1] + "-" + splitDate[2].split("T")[0];
+export const dateFormat = (date: string | Date): string => {
+
+  if (!date) return "";
+
+  const parsedDate = new Date(date);
+
+  if (isNaN(parsedDate.getTime())) return "";
+
+  const year = parsedDate.getUTCFullYear();
+  const month = String(parsedDate.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(parsedDate.getUTCDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
 }
 
 /**
  * UTC에서 날짜와 시간 반환
  * @param {string} date
- * @returns {string}
+ * @returns {string | Date}
  */
-export const timeFormat = (date: string): string => {
-  function timeSplit(time: string) {
-    const splitTime = time.split(":");
-    return splitTime[0] + ":" + splitTime[1];
-  }
-  const splitDate = date.split("-");
-  return (
-    splitDate[0].replace("20", "") +
-    "." +
-    splitDate[1] +
-    "." +
-    timeSplit(splitDate[2].replace("T", " ").replace("Z", ""))
-  );
+export const timeFormat = (date: string | Date): string => {
+  if (!date) return "";
+
+  const parsedDate = new Date(date);
+
+  if (isNaN(parsedDate.getTime())) return "";
+
+  const year = String(parsedDate.getUTCFullYear()).slice(2);
+  const month = String(parsedDate.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(parsedDate.getUTCDate()).padStart(2, "0");
+
+  const hours = String(parsedDate.getUTCHours()).padStart(2, "0");
+  const minutes = String(parsedDate.getUTCMinutes()).padStart(2, "0");
+
+  return `${year}.${month}.${day} ${hours}:${minutes}`;
 }
 
 /**

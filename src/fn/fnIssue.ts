@@ -1,6 +1,5 @@
 import { countLimit } from "@/libs/constants";
 import prisma from "@/libs/prisma";
-import { IIssue } from "@/types/commTypes";
 
 /**
  * 문의사항 수 조회
@@ -26,7 +25,7 @@ export async function FetchIssuesLength(search: string): Promise<number> {
  * @param {number} page
  * @param {string} filter
  * @param {string} search
- * @returns
+ * @returns {Promise<IIssue[]>}
  */
 export async function FetchIssues(page: number, filter: string, search: string): Promise<IIssue[]> {
   const issues = await prisma.fontsIssue.findMany({

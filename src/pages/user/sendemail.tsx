@@ -4,7 +4,7 @@ import { FetchUserInfoFromToken } from "@/fn/fnAuth";
 // components
 import Footer from "@/components/footer";
 import Header from "@/components/header";
-import MailAnimation from "@/components/mailanimation";
+import MailAnimation from "@/components/mailAnimation";
 
 const SendEmail = ({ params }: any) => {
   const { theme, userAgent, user } = params;

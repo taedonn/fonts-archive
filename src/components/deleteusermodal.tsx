@@ -1,50 +1,98 @@
-// react
-import React, { useEffect, useRef, useState } from "react";
+"use client";
 
-// next-auth
-import { signOut } from "next-auth/react";
-
-// components
 import Button from "@/components/button";
-import TextInput from "@/components/textinput";
-
-// common
+import TextInput from "@/components/textInput";
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { signOut } from "next-auth/react";
+import React, { useEffect, useRef, useState } from "react";
+import { deleteUserInfo } from "./fn/fnApiUser";
 
-interface User {
-  user_no: number;
-  user_name: string;
-  user_id: string;
-  user_pw: string;
-  user_session_id: string;
-  user_email_token: string;
-  user_email_confirm: boolean;
-  profile_img: string;
-  nickname_reported: number;
-  created_at: Date;
-  updated_at: Date;
+interface IProps {
+  user: IUser;
+  display: boolean;
+  close: () => void;
 }
 
-export default function DeleteUserModal({
-  display,
-  close,
-  user,
-}: {
-  display: boolean;
-  close: any;
-  user: User;
-}) {
-  // states
+export default function DeleteUserModal(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const { user, display, close } = props;
+
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
+  const refSearchOutside = useRef<HTMLDivElement>(null);
+
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [inputVal, setInputVal] = useState<string>("");
   const [inputChk, setInputChk] = useState<string>("");
 
-  // refs
-  const refSearchOutside = useRef<HTMLDivElement>(null);
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 회원 탈퇴 여부 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleDeleteValChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): void => {
+    setInputChk("");
+    setInputVal(e.target.value);
+  };
 
-  // 모달창 외 영역 클릭 시 모달창 닫기
+  /**
+   * 회원 탈퇴 버튼 클릭 이벤트 핸들러
+   * @returns {Promise<void>}
+   */
+  const handleDeleteBtnClick = async (): Promise<void> => {
+    if (inputVal === "") {
+      // "입력칸이 비어있습니다." 표시
+      setInputChk("empty");
+    } else if (inputVal !== user.user_id + "/탈퇴한다") {
+      // "입력값이 일치하지 않습니다." 표시
+      setInputChk("wrong-val");
+    } else {
+      setIsLoading(true);
+
+      try {
+        const res = await deleteUserInfo({
+          user_no: user.user_no,
+          file_name: `fonts-archive-user-${user.user_no}-profile-img.`,
+        });
+
+        if (res.ok) signOut({ callbackUrl: "/" });
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  };
+
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
   useEffect(() => {
-    function handleSearchOutside(e: Event) {
+    /**
+     * 모달 영역 외 클릭 이벤트 핸들러
+     * @param {Event} e
+     * @returns {void}
+     */
+    const handleClickOutside = (e: Event): void => {
       if (
         refSearchOutside?.current &&
         !refSearchOutside.current.contains(e.target as Node)
@@ -53,13 +101,9 @@ export default function DeleteUserModal({
         setInputChk("");
         close();
       }
-    }
-    document.addEventListener("mouseup", handleSearchOutside);
-    return () => document.removeEventListener("mouseup", handleSearchOutside);
-  }, [close, refSearchOutside]);
+    };
 
-  // ESC키 입력 시 모달창 닫기
-  useEffect(() => {
+    // ESC 키 입력 시 모달창 닫기
     const keys: any = [];
     const handleKeydown = (e: KeyboardEvent) => {
       keys[e.key] = true;
@@ -76,60 +120,15 @@ export default function DeleteUserModal({
       keys[e.key] = false;
     };
 
+    document.addEventListener("mouseup", handleClickOutside);
     window.addEventListener("keydown", handleKeydown, false);
     window.addEventListener("keyup", handleKeyup, false);
-
     return () => {
+      document.removeEventListener("mouseup", handleClickOutside);
       window.removeEventListener("keydown", handleKeydown);
       window.removeEventListener("keyup", handleKeyup);
     };
-  });
-
-  /** 회원 탈퇴 인풋 value */
-  const handleDeleteValChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setInputChk("");
-    setInputVal(e.target.value);
-  };
-
-  /** 회원 탈퇴 버튼 클릭 */
-  const handleDeleteBtnClick = async () => {
-    // 로딩 스피너 실행
-    setIsLoading(true);
-
-    if (inputVal === "") {
-      // "입력칸이 비어있습니다." 표시
-      setInputChk("empty");
-
-      // 로딩 스피너 정지
-      setIsLoading(false);
-    } else if (inputVal !== user.user_id + "/탈퇴한다") {
-      // "입력값이 일치하지 않습니다." 표시
-      setInputChk("wrong-val");
-
-      // 로딩 스피너 정지
-      setIsLoading(false);
-    } else {
-      const url = "/api/user/updateuserinfo";
-      const options = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "delete-user",
-          user_no: user.user_no,
-          file_name: `fonts-archive-user-${user.user_no}-profile-img.`,
-        }),
-      };
-
-      await fetch(url, options)
-        .then(() => signOut({ callbackUrl: "/" }))
-        .catch((err) => {
-          console.log(err);
-
-          // 로딩 스피너 정지
-          setIsLoading(false);
-        });
-    }
-  };
+  }, []);
 
   return (
     <>

@@ -1,7 +1,3 @@
-import { comments, fonts, reports } from "@/libs/global";
-import { liked_user } from './../libs/global.d';
-import { IFetchRes, IFont } from "./commTypes";
-
 /**
  * =====================================================================
  *  키워드로 폰트 목록 조회 API 인터페이스
@@ -33,12 +29,12 @@ export interface ISearchFontsByGroupRes extends IFetchRes {
  *  폰트 상세정보 조회 API 인터페이스
  * =====================================================================
  */
-export interface ISearchFontDetailFonts extends fonts {
-  liked_user: liked_user[];
+export interface ISearchFontDetailFonts extends IFont {
+  liked_user: ILikedUser[];
   comments: ISearchFontDetailComments[];
 }
-export interface ISearchFontDetailComments extends comments {
-  reports: reports[];
+export interface ISearchFontDetailComments extends IComment {
+  reports: IReport[];
 }
 
 /**

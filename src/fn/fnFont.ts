@@ -1,6 +1,5 @@
 import { countLimit } from "@/libs/constants";
 import prisma from "../libs/prisma";
-import { IFont } from "../types/commTypes";
 
 /**
  * 폰트 수 조회

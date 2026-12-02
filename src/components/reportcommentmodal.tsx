@@ -1,32 +1,40 @@
-// react
-import React, { useEffect, useRef, useState } from "react";
-
-// components
 import Button from "@/components/button";
-
-// common
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { ISearchFontDetailComments } from "@/types/fontTypes";
+import React, { useEffect, useRef, useState } from "react";
+import { reportComment } from "./fn/fnApiUser";
 
-interface ReportCommentModal {
+interface IProps {
   display: boolean;
   close: () => void;
   font_id: number;
-  user: any;
+  user: ISessionUser;
   comment_id: number;
   comment_user_no: number;
-  update: any;
+  update: (comments: ISearchFontDetailComments[]) => void;
 }
 
-export default function ReportCommentModal({
-  display,
-  close,
-  font_id,
-  user,
-  comment_id,
-  comment_user_no,
-  update,
-}: ReportCommentModal) {
-  // states
+export default function ReportCommentModal(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const { display, close, font_id, user, comment_id, comment_user_no, update } =
+    props;
+
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
+  const thisModal = useRef<HTMLDivElement>(null);
+
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
   const [reportNickname, setReportNickname] = useState<boolean>(false);
   const [reportPolitics, setReportPolitics] = useState<boolean>(false);
   const [reportSwearing, setReportSwearing] = useState<boolean>(false);
@@ -35,13 +43,17 @@ export default function ReportCommentModal({
   const [reportWarning, setReportWarning] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  // refs
-  const thisModal = useRef<HTMLDivElement>(null);
-
-  /** 신고 모달창 닫기 */
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const reportClose = () => {
-    // state 초기화
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 신고 모달창 닫기
+   * @returns {void}
+   */
+  const reportClose = (): void => {
+    // 초기화
     setReportNickname(false);
     setReportPolitics(false);
     setReportSwearing(false);
@@ -54,81 +66,87 @@ export default function ReportCommentModal({
     close();
   };
 
-  // 모달창 외 영역 클릭 시 모달창 닫기
-  useEffect(() => {
-    function handleSearchOutside(e: Event) {
-      if (thisModal?.current && !thisModal.current.contains(e.target as Node)) {
-        reportClose();
-      }
-    }
-    document.addEventListener("mouseup", handleSearchOutside);
-    return () => document.removeEventListener("mouseup", handleSearchOutside);
-  }, [reportClose, thisModal]);
-
-  // ESC키 입력 시 모달창 닫기 & Enter키 입력 시 댓글 삭제
-  useEffect(() => {
-    const keys: any = [];
-    const handleKeydown = (e: KeyboardEvent) => {
-      keys[e.key] = true;
-      if (display === true && keys["Escape"]) {
-        reportClose();
-      }
-      if (display === true && keys["Enter"]) {
-        reportComment();
-      }
-    };
-    const handleKeyup = (e: KeyboardEvent) => {
-      keys[e.key] = false;
-    };
-
-    window.addEventListener("keydown", handleKeydown, false);
-    window.addEventListener("keyup", handleKeyup, false);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeydown);
-      window.removeEventListener("keyup", handleKeyup);
-    };
-  });
-
-  /** 부적절한 닉네임 신고 state */
-  const reportNicknameChk = (e: React.ChangeEvent<HTMLInputElement>) => {
+  /**
+   * 부적절한 닉네임 신고
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const reportNicknameChk = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setReportNickname(e.target.checked);
     if (e.target.checked) {
       setReportWarning(false);
     }
   };
 
-  /** 선동적인 발언 신고 state  */
-  const reportPoliticsChk = (e: React.ChangeEvent<HTMLInputElement>) => {
+  /**
+   * 선동적인 발언 신고
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const reportPoliticsChk = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setReportPolitics(e.target.checked);
     if (e.target.checked) {
       setReportWarning(false);
     }
   };
 
-  /** 욕설 신고 state  */
-  const reportSwearingChk = (e: React.ChangeEvent<HTMLInputElement>) => {
+  /**
+   * 욕설 신고
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const reportSwearingChk = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setReportSwearing(e.target.checked);
     if (e.target.checked) {
       setReportWarning(false);
     }
   };
 
-  /** 기타 신고 state  */
-  const reportEtcChk = (e: React.ChangeEvent<HTMLInputElement>) => {
+  /**
+   * 기타 신고
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const reportEtcChk = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setReportEtc(e.target.checked);
     if (e.target.checked) {
       setReportWarning(false);
     }
   };
 
-  /** 사유 state */
-  const reportTextChk = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  /**
+   * 신고 사유
+   * @param {React.ChangeEvent<HTMLTextAreaElement>} e
+   * @returns {void}
+   */
+  const reportTextChk = (e: React.ChangeEvent<HTMLTextAreaElement>): void => {
     setReportText(e.target.value);
   };
 
-  /** 댓글 신고 */
-  const reportComment = async () => {
+  /**
+   * 알럿창 닫기
+   * @returns {void}
+   */
+  const closeAlert = (): void => {
+    setReportWarning(false);
+  };
+
+  /**
+   * 모달 바깥 영역 클릭 이벤트 핸들러
+   * @param {Event} e
+   * @returns {void}
+   */
+  const handleClickOutside = (e: Event): void => {
+    if (thisModal?.current && !thisModal.current.contains(e.target as Node)) {
+      reportClose();
+    }
+  };
+
+  /**
+   * 댓글 신고
+   * @returns {Promise<void>}
+   */
+  const reportCommentByUser = async (): Promise<void> => {
     // 최소 한개 이상 체크되어있는지 유효성 검사
     if (!reportNickname && !reportPolitics && !reportSwearing && !reportEtc) {
       setReportWarning(true);
@@ -136,13 +154,8 @@ export default function ReportCommentModal({
       // 로딩 바 실행
       setIsLoading(true);
 
-      // 신고 API 실행
-      const url = "/api/post/comments";
-      const options = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "report-comment",
+      try {
+        const res = await reportComment({
           font_id: font_id,
           user_id: user.id,
           comment_id: comment_id,
@@ -152,29 +165,49 @@ export default function ReportCommentModal({
           report_swearing: reportSwearing,
           report_etc: reportEtc,
           report_text: reportText,
-        }),
-      };
+        });
 
-      await fetch(url, options)
-        .then((res) => res.json())
-        .then((data) => {
-          console.log(data.msg);
-          update(data.comments);
-
-          // 로딩 바 정지
-          setIsLoading(false);
-        })
-        .catch((err) => console.log(err));
-
-      // 모달창 닫기
-      reportClose();
+        if (res.ok && res.comments) {
+          update(res.comments);
+        }
+      } finally {
+        setIsLoading(false);
+        reportClose();
+      }
     }
   };
 
-  /** Alert 닫기 */
-  const closeAlert = () => {
-    setReportWarning(false);
-  };
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
+  useEffect(() => {
+    // ESC키 입력 시 모달창 닫기 & Enter키 입력 시 댓글 삭제
+    const keys: any = [];
+    const handleKeydown = (e: KeyboardEvent) => {
+      keys[e.key] = true;
+      if (display === true && keys["Escape"]) {
+        reportClose();
+      }
+      if (display === true && keys["Enter"]) {
+        reportCommentByUser();
+      }
+    };
+    const handleKeyup = (e: KeyboardEvent) => {
+      keys[e.key] = false;
+    };
+
+    document.addEventListener("mouseup", handleClickOutside);
+    window.addEventListener("keydown", handleKeydown, false);
+    window.addEventListener("keyup", handleKeyup, false);
+
+    return () => {
+      document.removeEventListener("mouseup", handleClickOutside);
+      window.removeEventListener("keydown", handleKeydown);
+      window.removeEventListener("keyup", handleKeyup);
+    };
+  }, []);
 
   return (
     <>
@@ -309,7 +342,10 @@ export default function ReportCommentModal({
                 </div>
                 <div className="w-1/2">
                   <Button>
-                    <button onClick={reportComment} className="w-full h-full">
+                    <button
+                      onClick={reportCommentByUser}
+                      className="w-full h-full"
+                    >
                       {isLoading ? (
                         <span className="loader border-2 border-h-e dark:border-d-6 border-b-h-1 dark:border-b-f-8 w-4 h-4"></span>
                       ) : (

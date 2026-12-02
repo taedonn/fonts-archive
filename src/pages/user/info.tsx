@@ -16,8 +16,8 @@ import imageCompression from "browser-image-compression";
 // components
 import AdSense from "@/components/adSense";
 import Button from "@/components/button";
-import ChangePwModal from "@/components/changepwmodal";
-import DeleteUserModal from "@/components/deleteusermodal";
+import ChangePwModal from "@/components/changePwModal";
+import DeleteUserModal from "@/components/deleteUserModal";
 import Footer from "@/components/footer";
 import Header from "@/components/header";
 

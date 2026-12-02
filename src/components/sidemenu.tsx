@@ -1,3 +1,5 @@
+"use client";
+
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 
 interface IProps {

@@ -1,16 +1,21 @@
 "use client";
 
 import Button from "@/components/button";
-import TextArea from "@/components/textarea";
-import TextInput from "@/components/textinput";
+import TextArea from "@/components/textArea";
+import TextInput from "@/components/textInput";
 import imageCompression from "browser-image-compression";
-import Head from "next/head";
 import Image from "next/image";
-import { useState } from "react";
+import React, { useState } from "react";
 import AdSense from "../adSense";
-import SelectBox from "../selectbox";
+import { issueCreateIssue, issueUploadImg } from "../fn/fnApiIssue";
+import SelectBox from "../selectBox";
 
 export default function IssuePage() {
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
   const [titleAlert, setTitleAlert] = useState<string>("");
   const [emailAlert, setEmailAlert] = useState<string>("");
   const [contentAlert, setContentAlert] = useState<string>("");
@@ -23,23 +28,50 @@ export default function IssuePage() {
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [option, setOption] = useState<string>("font");
 
-  // onChange
-  const handleTitleChange = () => {
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 제목 변경 이벤트 핸들러
+   * @returns {void}
+   */
+  const handleTitleChange = (): void => {
     setTitleAlert("");
   };
-  const handleEmailChange = () => {
+
+  /**
+   * 이메일 변경 이벤트 핸들러
+   * @returns {void}
+   */
+  const handleEmailChange = (): void => {
     setEmailAlert("");
   };
-  const handleContentChange = () => {
+
+  /**
+   * 내용 변경 이벤트 핸들러
+   * @returns {void}
+   */
+  const handleContentChange = (): void => {
     setContentAlert("");
   };
-  const handleOptionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+
+  /**
+   * 옵션 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleOptionChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setOption(e.target.value);
     console.log(option);
   };
 
-  // submit
-  const handleSubmit = async () => {
+  /**
+   * 폼 써밋 이벤트 핸들러
+   * @returns {Promise<void>}
+   */
+  const handleSubmit = async (): Promise<void> => {
     // 변수
     const title = document.getElementById("title") as HTMLInputElement;
     const email = document.getElementById("email") as HTMLInputElement;
@@ -63,68 +95,50 @@ export default function IssuePage() {
     } else {
       setIsLoading(true);
 
-      const date = new Date().getTime();
+      try {
+        const date = new Date().getTime();
 
-      if (imgs.length !== 0) {
-        let promises = [];
-        let percentage = 0;
-        let totalSize = 0;
-        for (let i = 0; i < imgs.length; i++) {
-          totalSize += Number(imgs[i].file.size);
-        }
+        // 이미지가 있으면 이미지 업로드 후 저장
+        if (imgs.length > 0) {
+          let promises = [];
+          let percentage = 0;
+          let totalSize = 0;
+          for (let i = 0; i < imgs.length; i++) {
+            totalSize += Number(imgs[i].file.size);
+          }
 
-        // 이미지 여러개 업로드
-        let uploadImgUrl,
-          uploadImgOptions,
-          uploadImgRes,
-          uploadImgData,
-          putImgOptions,
-          putImg;
-        for (let i = 0; i < imgs.length; i++) {
-          uploadImgUrl = "/api/issue";
-          uploadImgOptions = {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "upload-img",
+          // 이미지 업로드
+          for (let i = 0; i < imgs.length; i++) {
+            const res = await issueUploadImg({
               file_name:
                 `issue-${date}-${i + 1}.` + imgs[i].file.name.split(".").pop(),
               file_type: imgs[i].file.type,
-            }),
-          };
-          uploadImgRes = await fetch(uploadImgUrl, uploadImgOptions);
-          uploadImgData = await uploadImgRes.json();
+            });
 
-          putImgOptions = {
-            method: "PUT",
-            headers: { "Content-Type": imgs[i].file.type },
-            body: imgs[i].file,
-          };
-          putImg = await fetch(uploadImgData.url, putImgOptions);
-          if (putImg.status === 200) {
-            console.log("File uploaded to AWS S3 successfully");
-            percentage =
-              percentage +
-              Number((Math.round(imgs[i].file.size) / totalSize) * 90);
-            setProgress(percentage);
-          } else {
-            console.log("Failed to upload files to AWS S3");
-            return;
+            const putImgOptions = {
+              method: "PUT",
+              headers: { "Content-Type": imgs[i].file.type },
+              body: imgs[i].file,
+            };
+            const putImg = await fetch(res.url, putImgOptions);
+
+            if (putImg.status === 200) {
+              percentage =
+                percentage +
+                Number((Math.round(imgs[i].file.size) / totalSize) * 90);
+              setProgress(percentage);
+            } else {
+              return;
+            }
+
+            promises.push(putImg);
           }
 
-          promises.push(putImg);
-        }
+          // 문의사항 생성
+          try {
+            await Promise.all(promises);
 
-        try {
-          await Promise.all(promises);
-
-          // Prisma에 저장
-          let uploadIssueUrl = "/api/issue";
-          let uploadIssueOptions = {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "upload-issue",
+            const res = await issueCreateIssue({
               title: title.value,
               email: email.value,
               content: content.value,
@@ -156,68 +170,61 @@ export default function IssuePage() {
                     imgs[4].file.name.split(".").pop()
                   : "null",
               issue_closed_type: "Open",
-            }),
-          };
+            });
 
-          try {
-            await fetch(uploadIssueUrl, uploadIssueOptions);
-            setProgress(100);
-            uploadOnSuccess();
-            console.log("이메일 발송 및 DB 저장 성공");
-          } catch (err) {
+            if (res.ok) {
+              setProgress(100);
+              uploadOnSuccess();
+            } else uploadOnFail();
+          } catch {
             uploadOnFail();
-            console.log("이메일 발송 및 DB 저장 실패");
           }
-        } catch (err) {
-          uploadOnFail();
-          console.log("AWS 업로드 실패");
         }
-      } else {
-        // 이미지 없으면 바로 Prisma에 저장
-        const uploadIssueUrl = "/api/issue";
-        const uploadIssueOptions = {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "upload-issue",
-            title: title.value,
-            email: email.value,
-            content: content.value,
-            type: option,
-            img_length: imgs.length,
-            img_1: "null",
-            img_2: "null",
-            img_3: "null",
-            img_4: "null",
-            img_5: "null",
-            issue_closed_type: "Open",
-          }),
-        };
+        // 이미지 없으면 바로 문의사항 생성
+        else {
+          try {
+            const res = await issueCreateIssue({
+              title: title.value,
+              email: email.value,
+              content: content.value,
+              type: option,
+              img_length: imgs.length,
+              img_1: "null",
+              img_2: "null",
+              img_3: "null",
+              img_4: "null",
+              img_5: "null",
+              issue_closed_type: "Open",
+            });
 
-        try {
-          await fetch(uploadIssueUrl, uploadIssueOptions);
-          uploadOnSuccess();
-          console.log("이메일 발송 및 DB 저장 성공");
-        } catch (err) {
-          uploadOnFail();
-          console.log("이메일 발송 및 DB 저장 실패");
+            if (res.ok) uploadOnSuccess();
+            else uploadOnFail();
+          } catch {
+            uploadOnFail();
+          }
         }
+      } finally {
+        setIsLoading(false);
       }
-
-      setIsLoading(false);
     }
   };
 
-  /** 업로드 실패 시 */
-  const uploadOnFail = () => {
+  /**
+   * 업로드 실패 시 실행할 함수
+   * @returns {void}
+   */
+  const uploadOnFail = (): void => {
     // 초기화
     setIsIssued("fail");
     window.scrollTo({ top: 0, behavior: "smooth" });
     setProgress(0);
   };
 
-  /** 업로드 성공 시 */
-  const uploadOnSuccess = () => {
+  /**
+   * 업로드 성공 시 실행할 함수
+   * @returns {void}
+   */
+  const uploadOnSuccess = (): void => {
     // 초기화
     setIsIssued("success");
     resetForm();
@@ -225,8 +232,11 @@ export default function IssuePage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  /** 업로드 성공 시 폼 초기화 */
-  const resetForm = () => {
+  /**
+   * 업로드 성공 시 폼 초기화
+   * @returns {void}
+   */
+  const resetForm = (): void => {
     // 변수
     const title = document.getElementById("title") as HTMLInputElement;
     const email = document.getElementById("email") as HTMLInputElement;
@@ -241,123 +251,12 @@ export default function IssuePage() {
     setImgs([]);
   };
 
-  // 이미지 알럿 닫기
-  const imgAlertClose = () => {
-    setImgAlert(false);
-  };
-
-  // Input에 파일 업로드 시 실행할 함수
-  const uploadImg = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      // 파일 5개 이상일 때 알럿 팝업
-      if (
-        e.target.files.length > 5 ||
-        imgs.length + e.target.files.length > 5
-      ) {
-        setImgAlert(true);
-      } else {
-        for (let i = 0; i < e.target.files.length; i++) {
-          // 이미지 리사이징 후 미리보기
-          let file = e.target.files[i];
-          let img = document.createElement("img");
-          let objectURL = URL.createObjectURL(file);
-          img.onload = async function () {
-            // 파일이 jpeg나 png일 경우만 리사이징 함수 적용
-            if (file.type === "image/jpeg" || file.type === "image/png") {
-              // 파일의 넓이나 높이가 1000 초과일 때 리사이징
-              if (img.width > 1000 || img.height > 1000) {
-                // 리사이징 옵션
-                const resizeOption = { maxWidthOrHeight: 1000 };
-
-                // 리사이징 함수
-                imageCompression(file, resizeOption)
-                  .then(function (compressedFile) {
-                    loadPreview(compressedFile, imgNo + imgs.length + i);
-                  })
-                  .catch(() => {
-                    console.log(
-                      `이미지 ${imgNo + imgs.length + i} 리사이징 실패`,
-                    );
-                    uploadOnFail();
-                  });
-              } else {
-                loadPreview(file, imgNo + imgs.length + i);
-              }
-            } else {
-              loadPreview(file, imgNo + imgs.length + i);
-            }
-            URL.revokeObjectURL(objectURL);
-          };
-          img.src = objectURL;
-        }
-        setImgNo(imgNo + imgs.length + e.target.files.length);
-      }
-    }
-  };
-
-  /** 미리보기 실행 */
-  const loadPreview = (file: File, index: number) => {
-    let reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => {
-      setImgs((prevList: any) => [
-        ...prevList,
-        { src: reader.result, index: index, file: file },
-      ]);
-    };
-  };
-
-  /** 미리보기 삭제 */
-  const deleteImg = (imgIndex: number, index: number) => {
-    setImgs(imgs.filter((img: any) => img.index !== imgIndex));
-    removeFileFromFileList(index);
-  };
-
-  const removeFileFromFileList = (index: number) => {
-    const dt = new DataTransfer();
-    const input = document.getElementById("file") as HTMLInputElement;
-    const { files } = input;
-
-    if (files) {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (index !== i) dt.items.add(file); // here you exclude the file. thus removing it.
-      }
-    }
-    input.files = dt.files; // Assign the updates list
-  };
-
-  /** 알럿 닫기 */
-  const handleIssueClose = () => {
-    setIsIssued("");
-  };
-
-  const onDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(true);
-  };
-  const onDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(false);
-  };
-  const onDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.dataTransfer.files) {
-      setIsDragging(true);
-    }
-  };
-  const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    uploadImgOnDrag(e.dataTransfer.files);
-    setIsDragging(false);
-  };
-
-  // Input에 파일 업로드 시 실행할 함수
-  const uploadImgOnDrag = async (files: FileList) => {
+  /**
+   * 파일 업로드 시 실행할 함수
+   * @param {FileList | null} files
+   * @returns {void}
+   */
+  const uploadImg = async (files: FileList | null): Promise<void> => {
     if (files) {
       // 파일 5개 이상일 때 알럿 팝업
       if (files.length > 5 || imgs.length + files.length > 5) {
@@ -402,13 +301,110 @@ export default function IssuePage() {
     }
   };
 
+  /**
+   * 미리보기 실행
+   * @param {File} file
+   * @param {number} index
+   * @returns {void}
+   */
+  const loadPreview = (file: File, index: number): void => {
+    let reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => {
+      setImgs((prevList: any) => [
+        ...prevList,
+        { src: reader.result, index: index, file: file },
+      ]);
+    };
+  };
+
+  /**
+   * 미리보기 삭제
+   * @param {number} imgIndex
+   * @param {number} index
+   * @returns {void}
+   */
+  const deleteImg = (imgIndex: number, index: number): void => {
+    setImgs(imgs.filter((img: any) => img.index !== imgIndex));
+    removeFileFromFileList(index);
+  };
+
+  /**
+   * 목록에서 파일 제거
+   * @param {number} index
+   * @returns {void}
+   */
+  const removeFileFromFileList = (index: number): void => {
+    const dt = new DataTransfer();
+    const input = document.getElementById("file") as HTMLInputElement;
+    const { files } = input;
+
+    if (files) {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (index !== i) dt.items.add(file);
+      }
+    }
+    input.files = dt.files;
+  };
+
+  /**
+   * 알럿 닫기
+   * @returns {void}
+   */
+  const handleIssueClose = (): void => {
+    setIsIssued("");
+  };
+
+  /**
+   * 드래그 시작
+   * @param {React.DragEvent<HTMLDivElement>} e
+   * @returns {void}
+   */
+  const onDragEnter = (e: React.DragEvent<HTMLDivElement>): void => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  /**
+   * 드래그 업로드 포인트 이탈
+   * @param {React.DragEvent<HTMLDivElement>} e
+   * @returns {void}
+   */
+  const onDragLeave = (e: React.DragEvent<HTMLDivElement>): void => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  /**
+   * 드래그로 업로드 포인트 진입
+   * @param {React.DragEvent<HTMLDivElement>} e
+   * @returns {void}
+   */
+  const onDragOver = (e: React.DragEvent<HTMLDivElement>): void => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer.files) {
+      setIsDragging(true);
+    }
+  };
+
+  /**
+   * 업로드 포인트에서 드래그 종료
+   * @param {React.DragEvent<HTMLDivElement>} e
+   * @returns {void}
+   */
+  const onDrop = (e: React.DragEvent<HTMLDivElement>): void => {
+    e.preventDefault();
+    e.stopPropagation();
+    uploadImg(e.dataTransfer.files);
+    setIsDragging(false);
+  };
+
   return (
     <>
-      {/* Head 부분*/}
-      <Head>
-        <title>문의하기 | 폰트 아카이브</title>
-      </Head>
-
       {/* Progress Bar */}
       <div
         style={{ width: `${progress}%` }}
@@ -556,7 +552,7 @@ export default function IssuePage() {
                   파일 첨부
                 </label>
                 <input
-                  onChange={uploadImg}
+                  onChange={(e) => uploadImg(e.target.files)}
                   accept="image/*"
                   id="file"
                   type="file"
@@ -605,7 +601,7 @@ export default function IssuePage() {
                     </div>
                   </div>
                   <div
-                    onClick={imgAlertClose}
+                    onClick={() => setImgAlert(false)}
                     className="flex justify-center items-center cursor-pointer"
                   >
                     <i className="text-sm text-l-2 dark:text-white fa-solid fa-xmark"></i>

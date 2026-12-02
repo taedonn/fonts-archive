@@ -1,6 +1,5 @@
 import { countLimit } from "@/libs/constants";
 import prisma from "@/libs/prisma";
-import { INotice } from "@/types/commTypes";
 
 /**
  * 관리자 페이지 내에서 공지사항 수 조회
@@ -56,16 +55,4 @@ export async function FetchAdminNotice(noticeId: number): Promise<INotice | null
     where: { notice_id: Number(noticeId) }
   });
   return notice;
-}
-
-/**
- * 공지사항 전체 조회
- * @returns {Promise<INotice[]>}
- */
-export async function FetchAllNotices(): Promise<INotice[]> {
-  const notices = await prisma.fontsNotice.findMany({
-    where: { notice_show_type: true },
-    orderBy: { notice_id: "desc" },
-  });
-  return notices;
 }

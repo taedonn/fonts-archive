@@ -1,5 +1,4 @@
 import { objectToQueryString } from "@/libs/common";
-import { IFetchRes } from "@/types/commTypes";
 import { ISearchFontsByGroupReq, ISearchFontsByGroupRes, ISearchFontsByKeywordReq, ISearchFontsByKeywordRes, IUpdateViewReq } from "@/types/fontTypes";
 
 /**

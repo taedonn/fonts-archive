@@ -1,6 +1,5 @@
 import { countLimit } from "@/libs/constants";
 import prisma from "@/libs/prisma";
-import { IUser } from "@/types/commTypes";
 
 /**
  * 고객 수 조회

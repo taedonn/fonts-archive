@@ -19,8 +19,8 @@ import { Switch } from "@mui/material";
 import Button from "@/components/button";
 import Footer from "@/components/footer";
 import Header from "@/components/header";
-import TextArea from "@/components/textarea";
-import TextInput from "@/components/textinput";
+import TextArea from "@/components/textArea";
+import TextInput from "@/components/textInput";
 
 // common
 import { onMouseDown, onMouseOut, onMouseUp, timeFormat } from "@/libs/common";

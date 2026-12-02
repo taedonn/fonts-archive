@@ -12,8 +12,8 @@ import SelectBox from "@/app/components/selectbox";
 import Button from "@/c@/components/selectbox
 import Footer from "@/components/footer";
 import Header from "@/components/header";
-import TextArea from "@/components/textarea";
-import TextInput from "@/components/textinput";
+import TextArea from "@/components/textArea";
+import TextInput from "@/components/textInput";
 import Head from "next/head";
 
 const NoticesAdd = ({ params }: any) => {

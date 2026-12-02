@@ -6,7 +6,7 @@ import {
   markAllAlertsAsRead,
   searchUserAlerts,
 } from "@/components/fn/fnApiUser";
-import FontSearch from "@/components/fontsearch";
+import FontSearch from "@/components/fontSearch";
 import {
   hideUserName,
   onMouseDown,
@@ -14,8 +14,6 @@ import {
   onMouseUp,
   timeDiff,
 } from "@/libs/common";
-import { alerts } from "@/libs/global";
-import { ISessionUser } from "@/types/commTypes";
 import { ISearchUserAlertsRes } from "@/types/userTypes";
 import { InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
 import { throttle } from "lodash";
@@ -259,9 +257,13 @@ export default function Header(props: IProps) {
    *  useEffect 선언부
    * =====================================================================
    */
-  // 계정 영역 외 클릭
   useEffect(() => {
-    function handleAccountOutside(e: Event) {
+    /**
+     * 계정 영역 외 클릭
+     * @param {Event} e
+     * @returns {void}
+     */
+    const handleAccountOutside = (e: Event): void => {
       const account = document.getElementById("account") as HTMLInputElement;
       if (
         refAccountDiv?.current &&
@@ -271,13 +273,14 @@ export default function Header(props: IProps) {
       ) {
         account.checked = false;
       }
-    }
-    document.addEventListener("mouseup", handleAccountOutside);
-    return () => document.removeEventListener("mouseup", handleAccountOutside);
-  }, [refAccountDiv, refAccountLabel]);
-  // 알림 영역 외 클릭
-  useEffect(() => {
-    function handleAlertOutside(e: Event) {
+    };
+
+    /**
+     * 알림 영역 외 클릭
+     * @param {Event} e
+     * @returns {void}
+     */
+    const handleAlertOutside = (e: Event): void => {
       const alert = document.getElementById("alert") as HTMLInputElement;
       if (
         refAlertDiv?.current &&
@@ -288,13 +291,13 @@ export default function Header(props: IProps) {
         setIsAlertActive(false);
         alert.checked = false;
       }
-    }
-    document.addEventListener("mouseup", handleAlertOutside);
-    return () => document.removeEventListener("mouseup", handleAlertOutside);
-  }, [refAlertDiv, refAlertLabel]);
-  // lodash/throttle을 이용해 스크롤 제어
-  useEffect(() => {
-    const handleScroll = () => {
+    };
+
+    /**
+     * lodash/throttle을 이용해 스크롤 제어
+     * @returns {void}
+     */
+    const handleScroll = (): void => {
       const inputAccount = document.getElementById(
         "account",
       ) as HTMLInputElement;
@@ -302,11 +305,15 @@ export default function Header(props: IProps) {
     };
     const throttledScroll = throttle(handleScroll, 500);
 
+    document.addEventListener("mouseup", handleAccountOutside);
+    document.addEventListener("mouseup", handleAlertOutside);
     window.addEventListener("scroll", throttledScroll);
     return () => {
+      document.removeEventListener("mouseup", handleAccountOutside);
+      document.removeEventListener("mouseup", handleAlertOutside);
       window.removeEventListener("scroll", throttledScroll);
     };
-  });
+  }, []);
 
   return (
     <>
@@ -426,7 +433,7 @@ export default function Header(props: IProps) {
               >
                 <i className="bi bi-pin-angle"></i>
                 {data?.pages[0]?.alerts.some(
-                  (alert: alerts) => alert.alert_read === false,
+                  (alert: IAlert) => alert.alert_read === false,
                 ) && (
                   <div className="w-1.5 h-1.5 absolute left-1 top-2 rounded-full bg-h-r animate-pulse"></div>
                 )}
@@ -462,7 +469,7 @@ export default function Header(props: IProps) {
                               page?.nextId ? String(page.nextId) : "lastPage"
                             }
                           >
-                            {page?.alerts.map((alert: alerts) => (
+                            {page?.alerts.map((alert: IAlert) => (
                               <div
                                 key={alert.alert_id}
                                 className={`${

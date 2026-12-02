@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
         : "좋아요 취소에 성공했습니다.",
       num: result.num,
       like: result.like,
-    })
+    }, { status: 200 });
   } catch (err) {
     return NextResponse.json({
       ok: false,

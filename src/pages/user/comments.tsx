@@ -17,10 +17,10 @@ import { Pagination } from "@mui/material";
 
 // components
 import AdSense from "@/components/adSense";
-import DeleteCommentModal from "@/components/deletecommentmodal";
+import DeleteCommentModal from "@/components/deleteCommentModal";
 import Footer from "@/components/footer";
 import Header from "@/components/header";
-import SearchInput from "@/components/searchinput";
+import SearchInput from "@/components/searchInput";
 
 // common
 import { onMouseDown, onMouseOut, onMouseUp, timeFormat } from "@/libs/common";

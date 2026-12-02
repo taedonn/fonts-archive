@@ -1,0 +1,71 @@
+"use client";
+
+import { dateFormat, onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import Link from "next/link";
+import { useEffect } from "react";
+import { validateEmail } from "../fn/fnApiUser";
+
+interface IProps {
+  user: IUser;
+}
+
+export default function ConfirmPage(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const { user } = props;
+
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
+  useEffect(() => {
+    // 이메일 검증
+    const fnValidateEmail = async () => {
+      try {
+        await validateEmail({
+          email_token: user.user_email_token,
+        });
+      } catch {}
+    };
+    fnValidateEmail();
+  }, []);
+
+  return (
+    <>
+      <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center text-center text-l-2 dark:text-white">
+        <div className="w-90">
+          <div className="text-3xl font-medium">
+            환영합니다 {user.user_name}님!
+          </div>
+          <div className="text-sm mt-2.5 leading-relaxed">
+            폰트 아카이브의 회원이 되어주셔서 감사합니다. <br />
+            앞으로 다양한 기능이 추가될 예정이니 자주 방문해 주세요!
+          </div>
+          <div
+            style={{ fontFamily: "Intel One Mono" }}
+            className="w-full px-7 py-4 mt-5 text-left leading-loose rounded-lg text-sm bg-h-1/20 dark:bg-f-8/20 border border-dashed border-h-1 dark:border-f-8"
+          >
+            이름: {user.user_name} <br />
+            이메일: {user.user_id} <br />
+            가입일: {dateFormat(user.created_at)}
+          </div>
+          <div className="flex justify-center items-center mt-10">
+            <Link
+              href="/"
+              onMouseDown={(e) => onMouseDown(e, 0.95, true)}
+              onMouseUp={onMouseUp}
+              onMouseOut={onMouseOut}
+              className="flex justify-center items-center w-33 h-9 rounded-lg text-sm border border-h-1 dark:border-f-8 hover:bg-h-1 hover:dark:bg-f-8 text-h-1 dark:text-f-8 hover:text-white hover:dark:text-d-2 cursor-pointer duration-100"
+            >
+              메인 페이지
+            </Link>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

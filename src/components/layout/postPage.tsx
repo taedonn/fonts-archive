@@ -7,8 +7,6 @@ import {
   onMouseOut,
   onMouseUp,
 } from "@/libs/common";
-import { likes } from "@/libs/global";
-import { ISessionUser } from "@/types/commTypes";
 import { ISearchFontDetailFonts } from "@/types/fontTypes";
 import { Slider } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
@@ -23,10 +21,10 @@ import { useCookies } from "react-cookie";
 import AdSense from "../adSense";
 import Button from "../button";
 import Comments from "../comments";
-import DummyText from "../dummytext";
+import DummyText from "../dummyText";
 import { searchFontsByGroup, updateView } from "../fn/fnApiFont";
 import { updateLikes } from "../fn/fnApiUser";
-import SelectBox from "../selectbox";
+import SelectBox from "../selectBox";
 import Sidemenu from "../sidemenu";
 
 interface IProps {
@@ -74,7 +72,7 @@ export default function PostPage(props: IProps) {
   // 좋아요 여부
   const fontLiked = useMemo(() => {
     if (user && font) {
-      if (font.liked_user.some((obj: likes) => obj.user_id === user.id)) {
+      if (font.liked_user.some((obj: ILike) => obj.user_id === user.id)) {
         return true;
       }
     }

@@ -4,12 +4,9 @@ import Button from "@/components/button";
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { deleteComment, deleteCommentByAdmin } from "./fn/fnApiUser";
 
-const defaultDeleteCommentModal = {
-  admin: false,
-};
-
-interface DeleteCommentModal {
+interface IProps {
   display: boolean;
   close: () => void;
   font_id: number;
@@ -18,33 +15,85 @@ interface DeleteCommentModal {
   admin?: boolean;
 }
 
-export default function DeleteCommentModal({
-  display,
-  close,
-  font_id,
-  comment_id,
-  bundle_id,
-  admin = defaultDeleteCommentModal.admin,
-}: DeleteCommentModal) {
-  // refs
-  const thisModal = useRef<HTMLDivElement>(null);
-
+export default function DeleteCommentModal(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const {
+    display,
+    close,
+    font_id,
+    comment_id,
+    bundle_id,
+    admin = false,
+  } = props;
   // router
   const router = useRouter();
 
-  // 모달창 외 영역 클릭 시 모달창 닫기
-  useEffect(() => {
-    function handleSearchOutside(e: Event) {
-      if (thisModal?.current && !thisModal.current.contains(e.target as Node)) {
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
+  const thisModal = useRef<HTMLDivElement>(null);
+
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 댓글 삭제
+   * @returns {Promise<void>}
+   */
+  const deleteCommentByUser = async (): Promise<void> => {
+    if (admin) {
+      try {
+        const res = await deleteCommentByAdmin({
+          font_id: font_id,
+          comment_id: comment_id,
+          bundle_id: bundle_id,
+        });
+
+        if (res.ok) router.refresh();
+      } finally {
+        close();
+      }
+    } else {
+      try {
+        const res = await deleteComment({
+          font_id: font_id,
+          comment_id: comment_id,
+          bundle_id: bundle_id,
+        });
+
+        if (res.ok) router.refresh();
+      } finally {
         close();
       }
     }
-    document.addEventListener("mouseup", handleSearchOutside);
-    return () => document.removeEventListener("mouseup", handleSearchOutside);
-  }, [close, thisModal]);
+  };
 
-  // ESC키 입력 시 모달창 닫기 & Enter키 입력 시 댓글 삭제
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
   useEffect(() => {
+    /**
+     * 모달 영역 외 클릭 이벤트 핸들러
+     * @param {Event} e
+     * @returns {void}
+     */
+    const handleClickOutside = (e: Event): void => {
+      if (thisModal?.current && !thisModal.current.contains(e.target as Node)) {
+        close();
+      }
+    };
+
+    // ESC 키 입력 시 모달창 닫기
     const keys: any = [];
     const handleKeydown = (e: KeyboardEvent) => {
       keys[e.key] = true;
@@ -52,71 +101,23 @@ export default function DeleteCommentModal({
         close();
       }
       if (display === true && keys["Enter"]) {
-        deleteComment();
+        deleteCommentByUser();
       }
     };
     const handleKeyup = (e: KeyboardEvent) => {
       keys[e.key] = false;
     };
 
+    document.addEventListener("mouseup", handleClickOutside);
     window.addEventListener("keydown", handleKeydown, false);
     window.addEventListener("keyup", handleKeyup, false);
-
     return () => {
+      document.removeEventListener("mouseup", handleClickOutside);
       window.removeEventListener("keydown", handleKeydown);
       window.removeEventListener("keyup", handleKeyup);
     };
-  });
-
-  /** 댓글 삭제 */
-  const deleteComment = async () => {
-    if (admin) {
-      const adminUrl = "/api/post/comments";
-      const adminOptions = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "delete-comment-by-admin",
-          font_id: font_id,
-          comment_id: comment_id,
-          bundle_id: bundle_id,
-        }),
-      };
-
-      await fetch(adminUrl, adminOptions)
-        .then((res) => res.json())
-        .then(async (data) => {
-          router.refresh();
-          console.log(data.msg);
-        })
-        .catch((err) => console.log(err));
-    } else {
-      const url = "/api/post/comments";
-      const options = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "delete-comment",
-          font_id: font_id,
-          comment_id: comment_id,
-          bundle_id: bundle_id,
-        }),
-      };
-
-      await fetch(url, options)
-        .then((res) => res.json())
-        .then(async (data) => {
-          router.refresh();
-          console.log(data.msg);
-        })
-        .catch((err) => console.log(err));
-    }
-
-    // 모달창 닫기
-    close();
-  };
-
-  // 팝업 보일 시 스크롤 막기
+  }, []);
+  // 팝업 활성화 여부 변경 감지
   useEffect(() => {
     const body = document.body;
     if (display) body.style.overflow = "hidden";
@@ -159,7 +160,10 @@ export default function DeleteCommentModal({
                 </div>
                 <div className="w-1/2">
                   <Button>
-                    <button onClick={deleteComment} className="w-full h-full">
+                    <button
+                      onClick={deleteCommentByUser}
+                      className="w-full h-full"
+                    >
                       확인
                     </button>
                   </Button>

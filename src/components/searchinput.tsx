@@ -1,14 +1,6 @@
-const defaultSearchInput = {
-  onkeyup: (e: React.KeyboardEvent<HTMLInputElement>) => {
-    return;
-  },
-  placeholder: "",
-  marginTop: 0,
-  value: "",
-  color: "",
-};
+"use client";
 
-interface SearchInput {
+interface IProps {
   onkeyup?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   id: string;
   placeholder?: string;
@@ -17,14 +9,21 @@ interface SearchInput {
   color?: string;
 }
 
-export default function SearchInput({
-  onkeyup = defaultSearchInput.onkeyup,
-  id,
-  placeholder = defaultSearchInput.placeholder,
-  marginTop = defaultSearchInput.marginTop,
-  value = defaultSearchInput.value,
-  color = defaultSearchInput.color,
-}: SearchInput) {
+export default function SearchInput(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const {
+    onkeyup = () => {},
+    id,
+    placeholder = "",
+    marginTop = 0,
+    value = "",
+    color = "",
+  } = props;
+
   return (
     <input
       onKeyUp={onkeyup}

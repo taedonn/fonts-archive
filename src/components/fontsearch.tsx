@@ -1,17 +1,12 @@
 "use client";
 
-// react
-import { useQuery } from "@tanstack/react-query";
-import { debounce } from "lodash";
-import React, { useEffect, useRef, useState } from "react";
-
-// next
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-
-// common
 import { searchFontsByKeyword } from "@/components/fn/fnApiFont";
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { useQuery } from "@tanstack/react-query";
+import { debounce } from "lodash";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import React, { useEffect, useRef, useState } from "react";
 
 interface IProps {
   deviceType: "WINDOWS" | "MAC" | "IOS" | "AOS" | null;

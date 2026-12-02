@@ -15,7 +15,7 @@ import { Pagination } from "@mui/material";
 // components
 import Footer from "@/components/footer";
 import Header from "@/components/header";
-import SearchInput from "@/components/searchinput";
+import SearchInput from "@/components/searchInput";
 
 // common
 import { dateFormat, onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";

@@ -1,11 +1,10 @@
 "use client";
 
 import AdSense from "@/components/adSense";
-import DummyText from "@/components/dummytext";
+import DummyText from "@/components/dummyText";
 import { updateLikes } from "@/components/fn/fnApiUser";
-import SkeletonBox from "@/components/skeletonbox";
+import SkeletonBox from "@/components/skeletonBox";
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
-import { ISessionUser } from "@/types/commTypes";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { throttle } from "lodash";
 import Link from "next/link";
@@ -201,16 +200,6 @@ export default function FontBox(props: IProps) {
    *  useEffect 선언부
    * =====================================================================
    */
-  // react-intersection-observer 사용해 ref를 지정한 요소가 viewport에 있을 때 fetchNextPage 함수 실행
-  useEffect(() => {
-    if (inView && hasNextPage) {
-      fetchNextPage();
-    }
-  }, [inView, hasNextPage, fetchNextPage]);
-  // 폰트 검색 필터링 값 변경 시 기존 데이터 지우고 useInfiniteQuery 재실행
-  useEffect(() => {
-    refetch();
-  }, [license, lang, type, sort, searchword, filter, refetch]);
   // lodash/throttle을 이용해 스크롤 제어
   useEffect(() => {
     const throttledScroll = throttle(handleScroll, 500);
@@ -219,6 +208,12 @@ export default function FontBox(props: IProps) {
       window.removeEventListener("scroll", throttledScroll);
     };
   }, []);
+  // react-intersection-observer 사용해 ref를 지정한 요소가 viewport에 있을 때 fetchNextPage 함수 실행
+  useEffect(() => {
+    if (inView && hasNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage]);
   // 폰트 로딩 콜백 - 투명도 변경
   useEffect(() => {
     if (data) {
