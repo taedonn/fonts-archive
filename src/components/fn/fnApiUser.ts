@@ -1,5 +1,5 @@
 import { objectToQueryString } from "@/libs/common";
-import { IComparePwReq, IComparePwRes, ICreateCommentReq, ICreateCommentRes, ICreateReplyReq, ICreateReplyRes, IDeleteCommentByAdminReq, IDeleteCommentReq, IDeleteUserInfoReq, IMarkAlertAsReadReq, IMarkAllAlertsAsReadReq, IReportCommentReq, IReportCommentRes, ISearchUserAlertsReq, ISearchUserAlertsRes, IUpdateCommentReq, IUpdateCommentRes, IUpdateLikesReq, IUpdateLikesRes, IUpdatePwReq, IValidateEmailReq } from "@/types/userTypes";
+import { IComparePwReq, IComparePwRes, ICreateCommentReq, ICreateCommentRes, ICreateReplyReq, ICreateReplyRes, IDeleteCommentByAdminReq, IDeleteCommentReq, IDeleteUserInfoReq, IDeleteUserProfileImgReq, IDeleteUserProfileImgRes, IGetUserProfileImgUploadUrlReq, IGetUserProfileImgUploadUrlRes, IMarkAlertAsReadReq, IMarkAllAlertsAsReadReq, IReportCommentReq, IReportCommentRes, ISearchUserAlertsReq, ISearchUserAlertsRes, IUpdateCommentReq, IUpdateCommentRes, IUpdateLikesReq, IUpdateLikesRes, IUpdatePwReq, IUpdateUserNameReq, IUpdateUserPrivacyReq, IUpdateUserProfileImgReq, IUpdateUserProfileImgRes, IValidateEmailReq } from "@/types/userTypes";
 
 /**
  * 유저 알림 조회
@@ -190,6 +190,76 @@ export const updatePw = async (params: IUpdatePwReq): Promise<IFetchRes> => {
  */
 export const validateEmail = async (params: IValidateEmailReq): Promise<IFetchRes> => {
   const res = await fetch("/api/user/validateEmail", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 사생활 보호 여부 업데이트 API
+ * @param {IUpdateUserPrivacyReq} params
+ * @returns {Promise<IFetchRes>}
+ */
+export const updateUserPrivacy = async (params: IUpdateUserPrivacyReq): Promise<IFetchRes> => {
+  const res = await fetch("/api/user/updatePrivacy", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 유저명 변경 API
+ * @param {IUpdateUserNameReq} params
+ * @returns {Promise<IFetchRes>}
+ */
+export const updateUserName = async (params: IUpdateUserNameReq): Promise<IFetchRes> => {
+  const res = await fetch("/api/user/updateName", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 프로필 이미지 삭제 API
+ * @param {IDeleteUserProfileImgReq} params
+ * @returns {Promise<IDeleteUserProfileImgRes>}
+ */
+export const deleteUserProfileImg = async (params: IDeleteUserProfileImgReq): Promise<IDeleteUserProfileImgRes> => {
+  const res = await fetch("/api/user/deleteProfileImg", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 프로필 이미지 업로드 URL 추출 API
+ * @param {IGetUserProfileImgUploadUrlReq} params
+ * @returns {Promise<IGetUserProfileImgUploadUrlRes>}
+ */
+export const getUserProfileImgUploadUrl = async (params: IGetUserProfileImgUploadUrlReq): Promise<IGetUserProfileImgUploadUrlRes> => {
+  const res = await fetch("/api/user/getProfileImgUploadUrl", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 프로필 이미지 변경 API
+ * @param {IUpdateUserProfileImgReq} params
+ * @returns {Promise<IUpdateUserProfileImgRes>}
+ */
+export const updateUserProfileImg = async (params: IUpdateUserProfileImgReq): Promise<IUpdateUserProfileImgRes> => {
+  const res = await fetch("/api/user/updateProfileImg", {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),

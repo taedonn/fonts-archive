@@ -59,15 +59,3 @@ export async function FetchFont(code: number): Promise<IFont | null> {
   });
   return font;
 }
-
-/**
- * 모든 폰트 조회
- * @returns {Promise<{ font_family: string }[]>}
- */
-export async function FetchAllFonts(): Promise<{ font_family: string }[]> {
-  const fonts = await prisma.fonts.findMany({
-    select: { font_family: true },
-    where: { show_type: true }
-  });
-  return fonts;
-}

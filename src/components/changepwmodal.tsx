@@ -3,12 +3,18 @@
 import Button from "@/components/button";
 import TextInput from "@/components/textInput";
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
-import React, { useEffect, useRef, useState } from "react";
+import React, {
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { comparePw, updatePw } from "./fn/fnApiUser";
 
 interface IProps {
   display: boolean;
-  close: () => void;
+  setDisplay: Dispatch<SetStateAction<boolean>>;
   success: () => void;
   id: string;
   auth: string;
@@ -20,7 +26,7 @@ export default function ChangePwModal(props: IProps) {
    *  지역변수 선언부
    * =====================================================================
    */
-  const { display, close, success, id, auth } = props;
+  const { display, setDisplay, success, id, auth } = props;
 
   /**
    * =====================================================================
@@ -114,7 +120,7 @@ export default function ChangePwModal(props: IProps) {
 
           if (updateRes.ok) {
             success();
-            close();
+            setDisplay(false);
             setCurrentPwVal("");
             setCurrentPwChk("");
             setNewPwVal("");
@@ -157,7 +163,7 @@ export default function ChangePwModal(props: IProps) {
         setNewPwChk("");
         setNewPwConfirmVal("");
         setNewPwConfirmChk("");
-        close();
+        setDisplay(false);
       }
     };
 
@@ -172,7 +178,7 @@ export default function ChangePwModal(props: IProps) {
         setNewPwChk("");
         setNewPwConfirmVal("");
         setNewPwConfirmChk("");
-        close();
+        setDisplay(false);
       }
 
       if (display === true && keys["Enter"]) {

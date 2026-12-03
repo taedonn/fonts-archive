@@ -2,22 +2,6 @@ import prisma from "@/libs/prisma";
 const bcrypt = require('bcrypt');
 
 /**
- * 고객 정보 조회
- * @param {string} id
- * @param {string} provider
- * @returns {Promise<IUser>}
- */
-export async function FetchUserInfo(id: string, provider: string): Promise<IUser | null> {
-  const user = await prisma.fontsUser.findFirst({
-    where: {
-      user_id: id,
-      auth: provider,
-    }
-  });
-  return user;
-}
-
-/**
  * sendemail.tsx에서 이메일 토큰으로 유저 정보 조회
  * @param {string} token
  * @returns {Promise<IUser | null>}

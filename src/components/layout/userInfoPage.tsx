@@ -1,38 +1,47 @@
-// next
-import Image from "next/image";
+"use client";
 
-// next-auth
-import { FetchUserInfo } from "@/fn/fnAuth";
-import { getServerSession } from "next-auth";
-import { authOptions } from "../api/auth/[...nextauth]";
-
-// react
-import React, { ChangeEvent, useEffect, useRef, useState } from "react";
-
-// libraries
-import { Switch } from "@mui/material";
-import imageCompression from "browser-image-compression";
-
-// components
 import AdSense from "@/components/adSense";
 import Button from "@/components/button";
 import ChangePwModal from "@/components/changePwModal";
 import DeleteUserModal from "@/components/deleteUserModal";
-import Footer from "@/components/footer";
-import Header from "@/components/header";
-
-// common
 import { timeFormat } from "@/libs/common";
-import Head from "next/head";
+import { Switch } from "@mui/material";
+import imageCompression from "browser-image-compression";
+import Image from "next/image";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  deleteUserProfileImg,
+  getUserProfileImgUploadUrl,
+  updateUserName,
+  updateUserPrivacy,
+  updateUserProfileImg,
+} from "../fn/fnApiUser";
 
-const Info = ({ params }: any) => {
-  const { theme, userAgent, info } = params;
-  const user = info;
+interface IProps {
+  user: IUser;
+}
 
-  // 디바이스 체크
-  const isMac: boolean = userAgent.includes("Mac OS") ? true : false;
+export default function UserInfoPage(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const { user } = props;
 
-  // states
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
+  const refImg = useRef<HTMLDivElement>(null);
+  const refImgPopup = useRef<HTMLDivElement>(null);
+
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
   const [userName, setUserName] = useState<string>(user.user_name);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [profileImg, setProfileImg] = useState<string>(user.profile_img);
@@ -41,91 +50,88 @@ const Info = ({ params }: any) => {
   const [nameVal, setNameVal] = useState<string>("");
   const [nameChk, setNameChk] = useState<string>("");
   const [isProtected, setIsProtected] = useState<boolean>(user.protected);
-  const [isProtectionLoading, setIsProtectionLoading] =
-    useState<boolean>(false);
-  const [initialProtectionDisplay, setInitialProtectionDisplay] =
-    useState<boolean>(false);
+  const [isProtectedLoading, setIsProtectedLoading] = useState<boolean>(false);
+  const [protectedDisplay, setProtectedDisplay] = useState<boolean>(false);
   const [alert, setAlert] = useState<string>("");
   const [alertDisplay, setAlertDisplay] = useState<boolean>(false);
-  const [changePwModalDisplay, setChangePwModalDisplay] =
-    useState<boolean>(false);
-  const [deleteUserModalDisplay, setDeleteUserModalDisplay] =
-    useState<boolean>(false);
+  const [pwModalDisplay, setPwModalDisplay] = useState<boolean>(false);
+  const [deleteModalDisplay, setDeleteModalDisplay] = useState<boolean>(false);
 
-  // 새로고침 시 input에 값 넣기
-  useEffect(() => {
-    const name = document.getElementById("name") as HTMLInputElement;
-    if (name && name.value) setNameVal(name.value);
-  }, []);
-
-  /** 이름 체인지 이벤트 */
-  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 이름 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {void}
+   */
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setNameChk("");
     setNameVal(e.target.value);
   };
 
-  /** 사생활 보호 체인지 이벤트 */
+  /**
+   * 사생활 보호 여부 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {Promise<void>}
+   */
   const handlePrivacyChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
+  ): Promise<void> => {
     setIsProtected(e.target.checked);
-    setIsProtectionLoading(true);
-    setInitialProtectionDisplay(true);
+    setIsProtectedLoading(true);
+    setProtectedDisplay(true);
 
-    const url = "/api/user/updateuserinfo";
-    const options = {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "update-privacy",
+    try {
+      await updateUserPrivacy({
         user_no: user.user_no,
         img: e.target.checked ? user.public_img : user.profile_img,
         privacy: e.target.checked,
-      }),
-    };
-
-    await fetch(url, options)
-      .then(() => setIsProtectionLoading(false))
-      .catch((err) => console.log(err));
+      });
+    } finally {
+      setIsProtectedLoading(false);
+    }
   };
 
-  /** 이름 변경하기 클릭 이벤트 */
-  const handleNameClick = async () => {
-    // 로딩 스피너 실행
-    setIsLoading(true);
-
+  /**
+   * 이름 변경 이벤트 핸들러
+   * @returns {Promise<void>}
+   */
+  const handleNameClick = async (): Promise<void> => {
     if (nameVal === "") {
       setNameChk("empty");
     } else if (nameVal === userName) {
       setNameChk("exists");
     } else {
-      // 이름 변경하기 API 호출
-      const url = "/api/user/updateuserinfo";
-      const options = {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "change-name",
+      setIsLoading(true);
+
+      try {
+        const res = await updateUserName({
           user_no: user.user_no,
           name: nameVal,
-        }),
-      };
+        });
 
-      await fetch(url, options)
-        .then(() => {
+        if (res.ok) {
           setUserName(nameVal);
           setAlert("name");
           setAlertDisplay(true);
-        })
-        .catch((err) => console.log(err));
+        }
+      } finally {
+        setIsLoading(false);
+      }
     }
-
-    // 로딩 스피너 정지
-    setIsLoading(false);
   };
 
-  /** 이름 변경하기 포커스 시 엔터키 입력 이벤트 */
-  const handleNameEnter = async (e: any) => {
+  /**
+   * 이름 변경 영역 포커스 시 엔터키 입력 이벤트 핸들러
+   * @param {React.KeyboardEvent<HTMLInputElement>} e
+   * @returns {Promise<void>}
+   */
+  const handleNameEnter = async (
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ): Promise<void> => {
     const keys: any = [];
     keys[e.key] = true;
     if (keys["Enter"]) {
@@ -134,62 +140,28 @@ const Info = ({ params }: any) => {
     }
   };
 
-  /** 비밀번호 변경하기 클릭 이벤트 */
-  const handleChangePwModalClick = async () => {
-    setChangePwModalDisplay(true);
-  };
-
-  /** 비밀번호 변경하기 모달창 닫기 이벤트 */
-  const handleChangePwModalClose = () => {
-    setChangePwModalDisplay(false);
-  };
-
-  /** 회원 탈퇴 버튼 클릭 이벤트 */
-  const handleDeleteUserModalClick = () => {
-    setDeleteUserModalDisplay(true);
-  };
-
-  /** 회원 탈퇴 모달창 닫기 이벤트 */
-  const handleDeleteUserModalClose = () => {
-    setDeleteUserModalDisplay(false);
-  };
-
-  /** 알럿창 닫기 */
-  const handleAlertClose = () => {
+  /**
+   * 알럿창 닫기 이벤트 핸들러
+   * @returns {void}
+   */
+  const handleAlertClose = (): void => {
     setAlertDisplay(false);
   };
 
-  /** 비밀번호 변경 완료 시 알럿창 띄우기 */
-  const handlePwChangeOnSuccess = () => {
+  /**
+   * 비밀번호 변경 완료 시 알럿창 노출 이벤트 핸들러
+   * @returns {void}
+   */
+  const handlePwChangeOnSuccess = (): void => {
     setAlertDisplay(true);
     setAlert("pw");
   };
 
-  // 프로필 이미지 영역
-  const refImg = useRef<HTMLDivElement>(null);
-  const refImgPopup = useRef<HTMLDivElement>(null);
-
-  // 프로필 이미지 영역 외 클릭
-  useEffect(() => {
-    function handleImgOutside(e: Event) {
-      const imgInput = document.getElementById(
-        "profile-img",
-      ) as HTMLInputElement;
-      if (
-        refImg?.current &&
-        !refImg.current.contains(e.target as Node) &&
-        refImgPopup.current &&
-        !refImgPopup.current.contains(e.target as Node)
-      ) {
-        imgInput.checked = false;
-      }
-    }
-    document.addEventListener("mouseup", handleImgOutside);
-    return () => document.removeEventListener("mouseup", handleImgOutside);
-  }, [refImg, refImgPopup]);
-
-  // 사진 삭제 버튼 클릭
-  const deleteImg = async () => {
+  /**
+   * 프로필 이미지 삭제 이벤트 핸들러
+   * @returns {Promise<void>}
+   */
+  const deleteImg = async (): Promise<void> => {
     const imgInput = document.getElementById("profile-img") as HTMLInputElement;
 
     // 사진 변경창 닫기
@@ -198,35 +170,33 @@ const Info = ({ params }: any) => {
     // 이미지 로딩 스피너 실행
     setIsImgLoading(true);
 
-    // 프로필 이미지 제거 후 state에 저장된 프로필 이미지 변경
-    const url = "/api/user/updateuserinfo";
-    const options = {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "delete-profile-img",
+    try {
+      // 프로필 이미지 제거 후 state에 저장된 프로필 이미지 변경
+      const res = await deleteUserProfileImg({
         user_no: user.user_no,
-      }),
-    };
-
-    await fetch(url, options)
-      .then((res) => res.json())
-      .then((data) => {
-        setProfileImg(data.img);
-
-        setIsImgLoading(false);
-        setisImgError(false);
-      })
-      .catch((err) => {
-        console.log(err);
-
-        setIsImgLoading(false);
-        setisImgError(true);
       });
+
+      if (res.ok && res.img) {
+        setProfileImg(res.img);
+        setisImgError(false);
+      } else {
+        setisImgError(true);
+      }
+    } catch {
+      setisImgError(true);
+    } finally {
+      setIsImgLoading(false);
+    }
   };
 
-  // 프로필 사진 변경
-  const changeImg = async (e: ChangeEvent<HTMLInputElement>) => {
+  /**
+   * 프로필 이미지 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @returns {Promise<void>}
+   */
+  const changeImg = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): Promise<void> => {
     const imgInput = document.getElementById("profile-img") as HTMLInputElement;
 
     // 이미지 로딩 스피너 실행
@@ -272,67 +242,46 @@ const Info = ({ params }: any) => {
     }
   };
 
-  // 프로필 사진 변경 함수
-  const fnChangeImg = async function (file: File, fileType: string) {
-    const changeImgUrl = "/api/user/updateuserinfo";
-    const changeImgOptions = {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "change-img",
+  /**
+   * 프로필 이미지 변경 함수
+   * @param {File} file
+   * @param {string} fileType
+   * @returns {Promise<void>}
+   */
+  const fnChangeImg = async function (
+    file: File,
+    fileType: string,
+  ): Promise<void> {
+    try {
+      const urlRes = await getUserProfileImgUploadUrl({
         file_name: `fonts-archive-user-${user.user_no}-profile-img.` + fileType,
         file_type: file.type,
-      }),
-    };
-
-    await fetch(changeImgUrl, changeImgOptions)
-      .then((res) => res.json())
-      .then(async (data) => {
-        // s3 업로드
-        const s3PutOptions = {
-          method: "PUT",
-          headers: { "Content-Type": file.type },
-          body: file,
-        };
-
-        await fetch(data.url, s3PutOptions)
-          .then(async () => {
-            const prismaPostUrl = "/api/user/updateuserinfo";
-            const prismaPostOptions = {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                action: "upload-img-on-prisma",
-                user_no: user.user_no,
-                img_type: fileType,
-              }),
-            };
-
-            await fetch(prismaPostUrl, prismaPostOptions)
-              .then((res) => res.json())
-              .then((data) => {
-                // 프로필 이미지 변경
-                setProfileImg(data.url);
-                setIsImgLoading(false);
-                setisImgError(false);
-              })
-              .catch((err) => {
-                console.log(err);
-                setIsImgLoading(false);
-                setisImgError(true);
-              });
-          })
-          .catch((err) => {
-            console.log(err);
-            setIsImgLoading(false);
-            setisImgError(true);
-          });
-      })
-      .catch((err) => {
-        console.log(err);
-        setIsImgLoading(false);
-        setisImgError(true);
       });
+
+      if (urlRes.ok && urlRes.url) {
+        try {
+          const updateRes = await updateUserProfileImg({
+            user_no: user.user_no,
+            img_type: fileType,
+          });
+
+          if (updateRes.ok && updateRes.url) {
+            setProfileImg(updateRes.url);
+            setisImgError(false);
+          } else {
+            setisImgError(true);
+          }
+        } catch {
+          setisImgError(true);
+        }
+      } else {
+        setisImgError(true);
+      }
+    } catch {
+      setisImgError(true);
+    } finally {
+      setIsImgLoading(false);
+    }
 
     // input 리셋
     const imgInput = document.getElementById(
@@ -341,17 +290,37 @@ const Info = ({ params }: any) => {
     imgInput.value = "";
   };
 
+  /**
+   * =====================================================================
+   *  useEffect 선언부
+   * =====================================================================
+   */
+  useEffect(() => {
+    /**
+     * 프로필 이미지 영역 외 클릭 이벤트 핸들러
+     * @param {Event} e
+     * @returns {void}
+     */
+    const handleClickOutside = (e: Event): void => {
+      const imgInput = document.getElementById(
+        "profile-img",
+      ) as HTMLInputElement;
+      if (
+        refImg?.current &&
+        !refImg.current.contains(e.target as Node) &&
+        refImgPopup.current &&
+        !refImgPopup.current.contains(e.target as Node)
+      ) {
+        imgInput.checked = false;
+      }
+    };
+
+    document.addEventListener("mouseup", handleClickOutside);
+    return () => document.removeEventListener("mouseup", handleClickOutside);
+  }, []);
+
   return (
     <>
-      {/* Head 부분*/}
-      <Head>
-        <title>회원정보 | 폰트 아카이브</title>
-      </Head>
-
-      {/* 헤더 */}
-      <Header isMac={isMac} theme={theme} user={params.user} />
-
-      {/* 메인 */}
       <form
         onSubmit={(e) => e.preventDefault()}
         className="w-full flex flex-col justify-center items-center text-l-2 dark:text-white"
@@ -584,13 +553,10 @@ const Info = ({ params }: any) => {
                       보호중
                     </div>
                   </div>
-                  {isProtectionLoading ? (
+                  {isProtectedLoading ? (
                     <span className="loader w-4 h-4 border-2 border-l-b dark:border-d-6 border-b-h-1 dark:border-b-f-8"></span>
-                  ) : !isProtectionLoading && initialProtectionDisplay ? (
-                    <div
-                      id="update-privacy"
-                      className="animate-fade-in-time-out text-xs text-h-1 dark:text-f-8"
-                    >
+                  ) : !isProtectedLoading && protectedDisplay ? (
+                    <div className="animate-fade-in-time-out text-xs text-h-1 dark:text-f-8">
                       <i className="mr-1.5 fa-solid fa-check"></i>
                       업데이트 성공
                     </div>
@@ -610,7 +576,6 @@ const Info = ({ params }: any) => {
                   onChange={handleNameChange}
                   onKeyDown={handleNameEnter}
                   type="text"
-                  id="name"
                   tabIndex={1}
                   autoComplete="on"
                   defaultValue={user.user_name}
@@ -685,7 +650,7 @@ const Info = ({ params }: any) => {
                   <div className="w-19">
                     <Button>
                       <button
-                        onClick={handleChangePwModalClick}
+                        onClick={() => setPwModalDisplay(true)}
                         className="w-full h-full flex justify-center items-center text-sm"
                       >
                         변경하기
@@ -709,7 +674,7 @@ const Info = ({ params }: any) => {
             </div>
             <Button color="red">
               <button
-                onClick={handleDeleteUserModalClick}
+                onClick={() => setDeleteModalDisplay(true)}
                 className="w-full h-full flex justify-center items-center"
               >
                 회원 탈퇴하기
@@ -719,13 +684,10 @@ const Info = ({ params }: any) => {
         </div>
       </form>
 
-      {/* 풋터 */}
-      <Footer />
-
       {/* 비밀번호 변경 모달창 */}
       <ChangePwModal
-        display={changePwModalDisplay}
-        close={handleChangePwModalClose}
+        display={pwModalDisplay}
+        setDisplay={setPwModalDisplay}
         success={handlePwChangeOnSuccess}
         id={user.user_id}
         auth={user.auth}
@@ -733,54 +695,10 @@ const Info = ({ params }: any) => {
 
       {/* 회원 탈퇴 모달창 */}
       <DeleteUserModal
-        display={deleteUserModalDisplay}
-        close={handleDeleteUserModalClose}
+        display={deleteModalDisplay}
+        setDisplay={setDeleteModalDisplay}
         user={user}
       />
     </>
   );
-};
-
-export async function getServerSideProps(ctx: any) {
-  try {
-    // 쿠키 체크
-    const { theme } = ctx.req.cookies;
-
-    // 디바이스 체크
-    const userAgent = ctx.req
-      ? ctx.req.headers["user-agent"]
-      : navigator.userAgent;
-
-    // 유저 정보 불러오기
-    const session: any = await getServerSession(ctx.req, ctx.res, authOptions);
-
-    if (session === null || session.user === undefined) {
-      return {
-        redirect: {
-          destination: "/404",
-          permanent: false,
-        },
-      };
-    } else {
-      const info = await FetchUserInfo(
-        session.user.email,
-        session.user.provider,
-      );
-
-      return {
-        props: {
-          params: {
-            theme: theme ? theme : "light",
-            userAgent: userAgent,
-            user: session === null ? null : session.user,
-            info: JSON.parse(JSON.stringify(info)),
-          },
-        },
-      };
-    }
-  } catch (error) {
-    console.log(error);
-  }
 }
-
-export default Info;

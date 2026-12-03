@@ -921,10 +921,8 @@ export default function Comments(props: IProps) {
               </div>
               <div className="w-full flex flex-col mt-0.5 lg:mt-1.5">
                 <div
-                  className={`relative w-full flex items-center pb-1.5 border-b hover:border-l-9 hover:dark:border-d-9 ${
-                    commentFocus
-                      ? "border-l-9 dark:border-d-9"
-                      : "border-l-b dark:border-d-6"
+                  className={`relative w-full flex items-center pb-1.5 border-b hover:border-theme-9 ${
+                    commentFocus ? "border-theme-9" : "border-theme-b"
                   }`}
                 >
                   <textarea

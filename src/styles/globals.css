@@ -21,9 +21,10 @@
     outline: none;
     background-color: transparent;
     line-height: 1;
+    cursor: pointer;
   }
   body {
-    background-color: #fff;
+    background-color: #ffffff;
   }
   html.dark body {
     background-color: #202124;
@@ -36,6 +37,25 @@
   [data-color-scheme="light"] {
     color-scheme: light;
   }
+}
+
+/* 컬러 */
+:root {
+  --theme-5: #5f6368;
+  --theme-9: #97989c;
+  --theme-b: #bdc1c6;
+}
+
+.dark {
+  --theme-5: #cdced2;
+  --theme-9: #97989c;
+  --theme-b: #646568;
+}
+
+@theme inline {
+  --color-theme-5: var(--theme-5);
+  --color-theme-9: var(--theme-9);
+  --color-theme-b: var(--theme-b);
 }
 
 /* 폰트 */

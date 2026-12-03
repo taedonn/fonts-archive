@@ -197,3 +197,62 @@ export interface IUpdatePwReq {
 export interface IValidateEmailReq {
   email_token: string;
 }
+
+/**
+ * =====================================================================
+ *  사생활 보호 여부 업데이트 API 인터페이스
+ * =====================================================================
+ */
+export interface IUpdateUserPrivacyReq {
+  user_no: number;
+  img: string;
+  privacy: boolean;
+}
+
+/**
+ * =====================================================================
+ *  유저명 변경 API 인터페이스
+ * =====================================================================
+ */
+export interface IUpdateUserNameReq {
+  user_no: number;
+  name: string;
+}
+
+/**
+ * =====================================================================
+ *  프로필 이미지 삭제 API 인터페이스
+ * =====================================================================
+ */
+export interface IDeleteUserProfileImgReq {
+  user_no: number;
+}
+export interface IDeleteUserProfileImgRes extends IFetchRes {
+  img: string;
+}
+
+/**
+ * =====================================================================
+ *  프로필 이미지 업로드 URL 추출 API 인터페이스
+ * =====================================================================
+ */
+export interface IGetUserProfileImgUploadUrlReq {
+  file_name: string;
+  file_type: string;
+}
+export interface IGetUserProfileImgUploadUrlRes extends IFetchRes {
+  url: string;
+}
+
+/**
+ * =====================================================================
+ *  프로필 이미지 변경 API 인터페이스
+ * =====================================================================
+ */
+export interface IUpdateUserProfileImgReq {
+  user_no: number;
+  img_type: string;
+}
+export interface IUpdateUserProfileImgRes extends IFetchRes {
+  url: string;
+}

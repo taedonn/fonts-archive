@@ -4,13 +4,19 @@ import Button from "@/components/button";
 import TextInput from "@/components/textInput";
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import { signOut } from "next-auth/react";
-import React, { useEffect, useRef, useState } from "react";
+import React, {
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { deleteUserInfo } from "./fn/fnApiUser";
 
 interface IProps {
-  user: IUser;
   display: boolean;
-  close: () => void;
+  setDisplay: Dispatch<SetStateAction<boolean>>;
+  user: IUser;
 }
 
 export default function DeleteUserModal(props: IProps) {
@@ -19,7 +25,7 @@ export default function DeleteUserModal(props: IProps) {
    *  지역변수 선언부
    * =====================================================================
    */
-  const { user, display, close } = props;
+  const { display, setDisplay, user } = props;
 
   /**
    * =====================================================================
@@ -99,7 +105,7 @@ export default function DeleteUserModal(props: IProps) {
       ) {
         setInputVal("");
         setInputChk("");
-        close();
+        setDisplay(false);
       }
     };
 
@@ -110,7 +116,7 @@ export default function DeleteUserModal(props: IProps) {
       if (display === true && keys["Escape"]) {
         setInputVal("");
         setInputChk("");
-        close();
+        setDisplay(false);
       }
       if (display === true && keys["Enter"]) {
         handleDeleteBtnClick();

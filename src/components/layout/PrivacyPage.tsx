@@ -41,7 +41,7 @@ export default function PrivacyPage() {
           개인정보 처리방침
           <div className="w-full h-px bg-l-2 dark:bg-white mt-0.5"></div>
         </h2>
-        <div className="w-full text-sm flex flex-col lg:flex-row gap-4 lg:gap-0 justify-between mt-6 p-6 lg:p-8 border border-l-5 dark:border-d-c text-l-5 dark:text-d-c">
+        <div className="w-full text-sm flex flex-col lg:flex-row gap-4 lg:gap-0 justify-between mt-6 p-6 lg:p-8 border border-theme-5 text-l-5 dark:text-d-c">
           <div className="w-full lg:w-1/3 flex flex-col gap-4">
             <Link
               href="/privacy#article1"
