@@ -1,7 +1,7 @@
 {
   "crons": [
     {
-      "path": "/api/cron/cron",
+      "path": "/api/cron/daily",
       "schedule": "0 0 * * *"
     }
   ]

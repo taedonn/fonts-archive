@@ -1,3 +1,26 @@
+import type { Prisma } from '@/generated/prisma/client';
+
+/**
+ * =====================================================================
+ *  폰트 목록 조회 API 인터페이스
+ * =====================================================================
+ */
+export interface ISearchFontsReq {
+  user_id: string;
+  id: string;
+  license: string;
+  lang: string;
+  type: string;
+  sort: string;
+  searchword: string;
+  filter: string;
+}
+export interface ISearchFontsRes extends IFetchRes {
+  fonts: IFont[];
+  nextId?: number | null;
+  sort?: Prisma.fontsOrderByWithRelationInput[] | null;
+}
+
 /**
  * =====================================================================
  *  키워드로 폰트 목록 조회 API 인터페이스

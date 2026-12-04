@@ -1,6 +1,6 @@
 import { countLimit } from "@/libs/constants";
+import { authOptions } from "@/libs/nextAuth";
 import prisma from "@/libs/prisma";
-import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { getServerSession } from "next-auth/next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";

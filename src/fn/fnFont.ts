@@ -47,15 +47,3 @@ export async function FetchFonts(page: number, filter: string, search: string): 
   });
   return fonts;
 }
-
-/**
- * 특정 폰트 조회
- * @param {number} code
- * @returns {Promise<IFont | null>}
- */
-export async function FetchFont(code: number): Promise<IFont | null> {
-  const font = await prisma.fonts.findUnique({
-    where: { code: code }
-  });
-  return font;
-}

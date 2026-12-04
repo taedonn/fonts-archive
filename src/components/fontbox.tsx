@@ -165,35 +165,34 @@ export default function FontBox(props: IProps) {
    *  useQuery 선언부
    * =====================================================================
    */
-  const { isLoading, data, refetch, fetchNextPage, hasNextPage } =
-    useInfiniteQuery({
-      queryKey: ["fonts", { license, lang, type, sort, searchword, filter }],
-      queryFn: async ({ pageParam }) => {
-        await new Promise((res) => setTimeout(res, 100));
-        const url = "/api/fontlist?";
-        const options = {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-        };
-        const params = {
-          user_id: user ? String(user.id) : "",
-          id: pageParam,
-          license: license,
-          lang: lang,
-          type: type,
-          sort: sort,
-          searchword: searchword,
-          filter: filter,
-        };
-        const query = new URLSearchParams(params).toString();
-        const res = await fetch(url + query, options);
-        return res.json();
-      },
-      initialPageParam: "",
-      getNextPageParam: (lastPage) => lastPage.nextId ?? undefined,
-      refetchOnWindowFocus: false,
-      staleTime: 60 * 1000,
-    });
+  const { isLoading, data, fetchNextPage, hasNextPage } = useInfiniteQuery({
+    queryKey: ["fonts", { license, lang, type, sort, searchword, filter }],
+    queryFn: async ({ pageParam }) => {
+      await new Promise((res) => setTimeout(res, 100));
+      const url = "/api/fontlist?";
+      const options = {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      };
+      const params = {
+        user_id: user ? String(user.id) : "",
+        id: pageParam,
+        license: license,
+        lang: lang,
+        type: type,
+        sort: sort,
+        searchword: searchword,
+        filter: filter,
+      };
+      const query = new URLSearchParams(params).toString();
+      const res = await fetch(url + query, options);
+      return res.json();
+    },
+    initialPageParam: "",
+    getNextPageParam: (lastPage) => lastPage.nextId ?? undefined,
+    refetchOnWindowFocus: false,
+    staleTime: 60 * 1000,
+  });
 
   /**
    * =====================================================================

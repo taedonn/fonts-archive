@@ -1,5 +1,19 @@
 import { objectToQueryString } from "@/libs/common";
-import { ISearchFontsByGroupReq, ISearchFontsByGroupRes, ISearchFontsByKeywordReq, ISearchFontsByKeywordRes, IUpdateViewReq } from "@/types/fontTypes";
+import { ISearchFontsByGroupReq, ISearchFontsByGroupRes, ISearchFontsByKeywordReq, ISearchFontsByKeywordRes, ISearchFontsReq, ISearchFontsRes, IUpdateViewReq } from "@/types/fontTypes";
+
+/**
+ * 폰트 목록 조회 API
+ * @param {IUpdateViewReq} params
+ * @returns {Promise<IFetchRes>}
+ */
+export const searchFonts = async (params: ISearchFontsReq): Promise<ISearchFontsRes> => {
+  const res = await fetch("/api/font/searchFonts", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
 
 /**
  * 키워드로 폰트 목록 조회
