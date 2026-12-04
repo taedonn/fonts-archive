@@ -1,5 +1,5 @@
 import { objectToQueryString } from "@/libs/common";
-import { IComparePwReq, IComparePwRes, ICreateCommentReq, ICreateCommentRes, ICreateReplyReq, ICreateReplyRes, IDeleteCommentByAdminReq, IDeleteCommentReq, IDeleteUserInfoReq, IDeleteUserProfileImgReq, IDeleteUserProfileImgRes, IGetUserProfileImgUploadUrlReq, IGetUserProfileImgUploadUrlRes, IMarkAlertAsReadReq, IMarkAllAlertsAsReadReq, IReportCommentReq, IReportCommentRes, ISearchUserAlertsReq, ISearchUserAlertsRes, IUpdateCommentReq, IUpdateCommentRes, IUpdateLikesReq, IUpdateLikesRes, IUpdatePwReq, IUpdateUserNameReq, IUpdateUserPrivacyReq, IUpdateUserProfileImgReq, IUpdateUserProfileImgRes, IValidateEmailReq } from "@/types/userTypes";
+import { IComparePwReq, IComparePwRes, ICreateCommentReq, ICreateCommentRes, ICreateReplyReq, ICreateReplyRes, IDeleteCommentByAdminReq, IDeleteCommentReq, IDeleteUserInfoReq, IDeleteUserProfileImgReq, IDeleteUserProfileImgRes, IFindUserPwReq, IMarkAlertAsReadReq, IMarkAllAlertsAsReadReq, IRegisterUserReq, IRegisterUserRes, IRegisterVerifyIdReq, IRegisterVerifyIdRes, IReportCommentReq, IReportCommentRes, ISearchUserAlertsReq, ISearchUserAlertsRes, ISendRegisterVerifyEmailReq, ISendRegisterVerifyEmailRes, IUpdateCommentReq, IUpdateCommentRes, IUpdateLikesReq, IUpdateLikesRes, IUpdatePwReq, IUpdateUserNameReq, IUpdateUserPrivacyReq, IUpdateUserProfileImgReq, IUpdateUserProfileImgRes, IUploadUserProfileImgUrlReq, IUploadUserProfileImgUrlRes, IValidateEmailReq } from "@/types/userTypes";
 
 /**
  * 유저 알림 조회
@@ -240,12 +240,12 @@ export const deleteUserProfileImg = async (params: IDeleteUserProfileImgReq): Pr
 }
 
 /**
- * 프로필 이미지 업로드 URL 추출 API
- * @param {IGetUserProfileImgUploadUrlReq} params
- * @returns {Promise<IGetUserProfileImgUploadUrlRes>}
+ * 프로필 이미지 업로드 API
+ * @param {IUploadUserProfileImgUrlReq} params
+ * @returns {Promise<IUploadUserProfileImgUrlRes>}
  */
-export const getUserProfileImgUploadUrl = async (params: IGetUserProfileImgUploadUrlReq): Promise<IGetUserProfileImgUploadUrlRes> => {
-  const res = await fetch("/api/user/getProfileImgUploadUrl", {
+export const uploadUserProfileImg = async (params: IUploadUserProfileImgUrlReq): Promise<IUploadUserProfileImgUrlRes> => {
+  const res = await fetch("/api/user/uploadProfileImg", {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -260,6 +260,62 @@ export const getUserProfileImgUploadUrl = async (params: IGetUserProfileImgUploa
  */
 export const updateUserProfileImg = async (params: IUpdateUserProfileImgReq): Promise<IUpdateUserProfileImgRes> => {
   const res = await fetch("/api/user/updateProfileImg", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 비밀번호 찾기 API
+ * @param {IFindUserPwReq} params
+ * @returns {Promise<IFetchRes>}
+ */
+export const findUserPw = async (params: IFindUserPwReq): Promise<IFetchRes> => {
+  const res = await fetch("/api/user/findpw", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 회원가입 API
+ * @param {IRegisterUserReq} params
+ * @returns {Promise<IRegisterUserRes>}
+ */
+export const registerUser = async (params: IRegisterUserReq): Promise<IRegisterUserRes> => {
+  const res = await fetch("/api/user/register", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 회원가입 검증 이메일 발송 API
+ * @param {ISendRegisterVerifyEmailReq} params
+ * @returns {Promise<ISendRegisterVerifyEmailRes>}
+ */
+export const sendRegisterVerifyEmail = async (params: ISendRegisterVerifyEmailReq): Promise<ISendRegisterVerifyEmailRes> => {
+  const res = await fetch("/api/user/sendRegisterVerifyEmail", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  return await res.json();
+}
+
+/**
+ * 회원가입 검증 이메일 발송 API
+ * @param {IRegisterVerifyIdReq} params
+ * @returns {Promise<IRegisterVerifyIdRes>}
+ */
+export const registerVerifyId = async (params: IRegisterVerifyIdReq): Promise<IRegisterVerifyIdRes> => {
+  const res = await fetch("/api/user/registerVerifyId", {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),

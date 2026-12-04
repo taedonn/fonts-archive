@@ -20,7 +20,9 @@ export default async function ConfirmPageServerProvider({
     user = await prisma.fontsUser.findFirst({
       where: { user_email_token: token },
     });
-  } catch {}
+  } catch {
+    notFound();
+  }
 
   if (!user) notFound();
 

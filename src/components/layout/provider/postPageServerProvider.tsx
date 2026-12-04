@@ -42,7 +42,9 @@ export default async function PostPageServerProvider({
     await connection();
     const { fontFamily } = await params;
     fonts = await getFonts(normalizeFontFamily(fontFamily));
-  } catch {}
+  } catch {
+    notFound();
+  }
 
   if (!fonts || !fonts[0]) notFound();
 

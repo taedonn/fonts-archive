@@ -23,7 +23,9 @@ export default async function UserInfoPageServerProvider() {
         auth: sessionUser.provider,
       },
     });
-  } catch {}
+  } catch {
+    notFound();
+  }
 
   if (!user) notFound();
 

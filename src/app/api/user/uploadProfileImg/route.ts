@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
     },
     region: process.env.MY_AWS_S3_REGION as string,
   });
-  const s3Bucket = process.env.MY_AWS_S3_ISSUE_BUCKET as string;
+  const s3Bucket = process.env.MY_AWS_S3_BUCKET as string;
       
   try {
     const body = await request.json();

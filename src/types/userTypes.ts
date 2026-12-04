@@ -233,14 +233,14 @@ export interface IDeleteUserProfileImgRes extends IFetchRes {
 
 /**
  * =====================================================================
- *  프로필 이미지 업로드 URL 추출 API 인터페이스
+ *  프로필 이미지 업로드 API 인터페이스
  * =====================================================================
  */
-export interface IGetUserProfileImgUploadUrlReq {
+export interface IUploadUserProfileImgUrlReq {
   file_name: string;
   file_type: string;
 }
-export interface IGetUserProfileImgUploadUrlRes extends IFetchRes {
+export interface IUploadUserProfileImgUrlRes extends IFetchRes {
   url: string;
 }
 
@@ -255,4 +255,56 @@ export interface IUpdateUserProfileImgReq {
 }
 export interface IUpdateUserProfileImgRes extends IFetchRes {
   url: string;
+}
+
+/**
+ * =====================================================================
+ *  비밀번호 찾기 API 인터페이스
+ * =====================================================================
+ */
+export interface IFindUserPwReq {
+  id: string;
+  name: string;
+}
+
+/**
+ * =====================================================================
+ *  회원가입 API 인터페이스
+ * =====================================================================
+ */
+export interface IRegisterUserReq {
+  id: string;
+  pw: string;
+  name: string;
+}
+export interface IRegisterUserRes extends IFetchRes {
+  id: string | null;
+  name: string | null;
+  email_token: string | null;
+}
+
+/**
+ * =====================================================================
+ *  회원가입 검증 이메일 발송 API 인터페이스
+ * =====================================================================
+ */
+export interface ISendRegisterVerifyEmailReq {
+  id: string;
+  name: string;
+  email_token: string;
+}
+export interface ISendRegisterVerifyEmailRes extends IFetchRes {
+  email_token: string | null;
+}
+
+/**
+ * =====================================================================
+ *  회원가입 ID 중복 검증 API 인터페이스
+ * =====================================================================
+ */
+export interface IRegisterVerifyIdReq {
+  id: string;
+}
+export interface IRegisterVerifyIdRes extends IFetchRes {
+  isExist: boolean | null;
 }

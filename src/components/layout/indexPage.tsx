@@ -14,7 +14,7 @@ import { useCookies } from "react-cookie";
 import FontBox from "../fontBox";
 import SelectBox from "../selectBox";
 import Sidemenu from "../sidemenu";
-import ToTop from "../totop";
+import ToTop from "../toTop";
 
 // 쿠키 유효기간: 1달
 const expires = new Date();

@@ -1,47 +1,56 @@
-// next
+"use client";
+
+import DeleteCommentModal from "@/components/deleteCommentModal";
+import SearchInput from "@/components/searchInput";
+import { onMouseDown, onMouseOut, onMouseUp, timeFormat } from "@/libs/common";
+import { Pagination } from "@mui/material";
 import Link from "next/link";
-import { useRouter } from "next/router";
-
-// next-auth
-import { authOptions } from "@/pages/api/auth/[...nextauth]";
-import { getServerSession } from "next-auth";
-
-// react
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-// libraries
-import { Pagination } from "@mui/material";
+interface IProps {
+  count: number;
+  comments: IComment[];
+  page: number;
+  filter: string;
+  search: string;
+}
 
-import { FetchAdminComments, FetchAdminCommentsLength } from "@/fn/fnComment";
-
-// components
-import DeleteCommentModal from "@/components/deleteCommentModal";
-import Footer from "@/components/footer";
-import Header from "@/components/header";
-import SearchInput from "@/components/searchInput";
-
-// common
-import { onMouseDown, onMouseOut, onMouseUp, timeFormat } from "@/libs/common";
-import Head from "next/head";
-
-const CommentList = ({ params }: any) => {
-  const { theme, userAgent, user, page, filter, search, comments, count } =
-    params;
-
-  // 디바이스 체크
-  const isMac: boolean = userAgent.includes("Mac OS") ? true : false;
-
+export default function AdminCommentPage(props: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const { count, comments, page, filter, search } = props;
   // router
   const router = useRouter();
 
-  // states
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
   const [fontId, setFontId] = useState<number>(0);
   const [commentId, setCommentId] = useState<number>(0);
   const [bundleId, setBundleId] = useState<number>(0);
   const [deleteModalDisplay, setDeleteModalDisplay] = useState<boolean>(false);
 
-  // 페이지 변경
-  const handlePageChange = (e: React.ChangeEvent<unknown>, value: number) => {
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 페이지 변경 이벤트 핸들러
+   * @param {React.ChangeEvent<unknown>} e
+   * @param {number} value
+   * @returns {void}
+   */
+  const handlePageChange = (
+    e: React.ChangeEvent<unknown>,
+    value: number,
+  ): void => {
     router.push(
       `/user/comments${value === 1 ? "" : `?page=${value}`}${
         filter === "date" ? "" : `${value === 1 ? "?" : "&"}filter=${filter}`
@@ -53,8 +62,12 @@ const CommentList = ({ params }: any) => {
     );
   };
 
-  // 핕터 변경
-  const handleFilterChange = (e: React.MouseEvent<HTMLButtonElement>) => {
+  /**
+   * 핕터 변경 이벤트 핸들러
+   * @param {React.MouseEvent<HTMLButtonElement>} e
+   * @returns {void}
+   */
+  const handleFilterChange = (e: React.MouseEvent<HTMLButtonElement>): void => {
     router.push(
       `/user/comments${
         e.currentTarget.value === "date"
@@ -70,8 +83,11 @@ const CommentList = ({ params }: any) => {
     );
   };
 
-  // 검색어 변경
-  const handleSearchClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+  /**
+   * 검색어 변경 이벤트 핸들러
+   * @returns {void}
+   */
+  const handleSearchClick = (): void => {
     const input = document.getElementById("search") as HTMLInputElement;
     router.push(
       `/user/comments${filter === "date" ? "" : `?filter=${filter}`}${
@@ -84,29 +100,30 @@ const CommentList = ({ params }: any) => {
     );
   };
 
-  /** 댓글 삭제 모달창 열기 */
-  const deleteCommentModalOpen = (e: React.MouseEvent<HTMLButtonElement>) => {
+  /**
+   * 댓글 삭제 모달창 열기
+   * @param {React.MouseEvent<HTMLButtonElement>} e
+   * @returns {void}
+   */
+  const deleteCommentModalOpen = (
+    e: React.MouseEvent<HTMLButtonElement>,
+  ): void => {
     setDeleteModalDisplay(true);
     setFontId(Number(e.currentTarget.dataset.font));
     setCommentId(Number(e.currentTarget.dataset.comment));
     setBundleId(Number(e.currentTarget.dataset.bundle));
   };
 
-  /** 댓글 삭제 모달창 닫기 */
-  const deleteCommentModalClose = () => {
+  /**
+   * 댓글 삭제 모달창 닫기
+   * @returns {void}
+   */
+  const deleteCommentModalClose = (): void => {
     setDeleteModalDisplay(false);
   };
 
   return (
     <>
-      {/* Head 부분*/}
-      <Head>
-        <title></title>
-      </Head>
-
-      {/* 헤더 */}
-      <Header isMac={isMac} theme={theme} user={user} />
-
       {/* 댓글 삭제 모달 */}
       <DeleteCommentModal
         display={deleteModalDisplay}
@@ -248,67 +265,6 @@ const CommentList = ({ params }: any) => {
           </div>
         </div>
       </form>
-
-      {/* 풋터 */}
-      <Footer />
     </>
   );
-};
-
-export async function getServerSideProps(ctx: any) {
-  try {
-    // 쿠키 체크
-    const { theme } = ctx.req.cookies;
-
-    // 쿼리 체크
-    const page = ctx.query.page === undefined ? 1 : ctx.query.page;
-    const filter = ctx.query.filter === undefined ? "date" : ctx.query.filter;
-    const search = ctx.query.search === undefined ? "" : ctx.query.search;
-
-    // 디바이스 체크
-    const userAgent = ctx.req
-      ? ctx.req.headers["user-agent"]
-      : navigator.userAgent;
-
-    // 유저 정보 불러오기
-    const session: any = await getServerSession(ctx.req, ctx.res, authOptions);
-
-    if (
-      session === null ||
-      session.user === undefined ||
-      session.user.id !== 1
-    ) {
-      return {
-        redirect: {
-          destination: "/404",
-          permanent: false,
-        },
-      };
-    } else {
-      // 유저 목록 페이지 수
-      const count = await FetchAdminCommentsLength(search);
-
-      // 첫 유저 목록 가져오기
-      const comments = await FetchAdminComments(page, filter, search);
-
-      return {
-        props: {
-          params: {
-            theme: theme ? theme : "light",
-            userAgent: userAgent,
-            user: session === null ? null : session.user,
-            page: page,
-            filter: filter,
-            search: search,
-            comments: JSON.parse(JSON.stringify(comments)),
-            count: count,
-          },
-        },
-      };
-    }
-  } catch (error) {
-    console.log(error);
-  }
 }
-
-export default CommentList;

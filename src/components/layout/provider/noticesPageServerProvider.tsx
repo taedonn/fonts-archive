@@ -16,7 +16,9 @@ export default async function NoticesPageServerProvider() {
       where: { notice_show_type: true },
       orderBy: { notice_id: "desc" },
     });
-  } catch {}
+  } catch {
+    notFound();
+  }
 
   if (!notices || !notices[0]) notFound();
 

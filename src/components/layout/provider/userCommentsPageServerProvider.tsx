@@ -68,7 +68,9 @@ export default async function UserCommentsPageServerProvider({
 
     thisCount = Math.ceil(count / countLimit);
     thisComments = comments;
-  } catch {}
+  } catch {
+    notFound();
+  }
 
   if (thisCount === null || thisCount === undefined || !thisComments) {
     notFound();

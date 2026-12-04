@@ -11,10 +11,10 @@ import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import {
   deleteUserProfileImg,
-  getUserProfileImgUploadUrl,
   updateUserName,
   updateUserPrivacy,
   updateUserProfileImg,
+  uploadUserProfileImg,
 } from "../fn/fnApiUser";
 
 interface IProps {
@@ -253,21 +253,33 @@ export default function UserInfoPage(props: IProps) {
     fileType: string,
   ): Promise<void> {
     try {
-      const urlRes = await getUserProfileImgUploadUrl({
+      const urlRes = await uploadUserProfileImg({
         file_name: `fonts-archive-user-${user.user_no}-profile-img.` + fileType,
         file_type: file.type,
       });
 
       if (urlRes.ok && urlRes.url) {
         try {
-          const updateRes = await updateUserProfileImg({
-            user_no: user.user_no,
-            img_type: fileType,
-          });
+          // 실제 업로드
+          const s3PutOptions = {
+            method: "PUT",
+            headers: { "Content-Type": file.type },
+            body: file,
+          };
+          const uploadRes = await fetch(urlRes.url, s3PutOptions);
 
-          if (updateRes.ok && updateRes.url) {
-            setProfileImg(updateRes.url);
-            setisImgError(false);
+          if (uploadRes.ok) {
+            const updateRes = await updateUserProfileImg({
+              user_no: user.user_no,
+              img_type: fileType,
+            });
+
+            if (updateRes.ok && updateRes.url) {
+              setProfileImg(updateRes.url);
+              setisImgError(false);
+            } else {
+              setisImgError(true);
+            }
           } else {
             setisImgError(true);
           }
@@ -282,6 +294,74 @@ export default function UserInfoPage(props: IProps) {
     } finally {
       setIsImgLoading(false);
     }
+
+    // input 리셋
+    const imgInput = document.getElementById(
+      "profile-img-upload",
+    ) as HTMLInputElement;
+    imgInput.value = "";
+  };
+
+  const fnChangeImg2 = async function (file: File, fileType: string) {
+    const changeImgUrl = "/api/user/updateuserinfo";
+    const changeImgOptions = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "change-img",
+        file_name: `fonts-archive-user-${user.user_no}-profile-img.` + fileType,
+        file_type: file.type,
+      }),
+    };
+
+    await fetch(changeImgUrl, changeImgOptions)
+      .then((res) => res.json())
+      .then(async (data) => {
+        // s3 업로드
+        const s3PutOptions = {
+          method: "PUT",
+          headers: { "Content-Type": file.type },
+          body: file,
+        };
+
+        await fetch(data.url, s3PutOptions)
+          .then(async () => {
+            const prismaPostUrl = "/api/user/updateuserinfo";
+            const prismaPostOptions = {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "upload-img-on-prisma",
+                user_no: user.user_no,
+                img_type: fileType,
+              }),
+            };
+
+            await fetch(prismaPostUrl, prismaPostOptions)
+              .then((res) => res.json())
+              .then((data) => {
+                // 프로필 이미지 변경
+                setProfileImg(data.url);
+                setIsImgLoading(false);
+                setisImgError(false);
+              })
+              .catch((err) => {
+                console.log(err);
+                setIsImgLoading(false);
+                setisImgError(true);
+              });
+          })
+          .catch((err) => {
+            console.log(err);
+            setIsImgLoading(false);
+            setisImgError(true);
+          });
+      })
+      .catch((err) => {
+        console.log(err);
+        setIsImgLoading(false);
+        setisImgError(true);
+      });
 
     // input 리셋
     const imgInput = document.getElementById(

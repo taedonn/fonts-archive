@@ -1,5 +1,5 @@
 import Footer from "@/components/footer";
-import ToTop from "@/components/totop";
+import ToTop from "@/components/toTop";
 import { getDeviceTypeServer } from "@/libs/common";
 import { cookies, headers } from "next/headers";
 import Header from "../../header";
