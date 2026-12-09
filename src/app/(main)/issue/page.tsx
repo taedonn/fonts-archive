@@ -1,4 +1,4 @@
-import IssuePage from "@/components/layout/issuePage";
+import IssuePage from "@/layout/issuePage";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

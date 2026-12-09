@@ -1,4 +1,4 @@
-import AdminUserListPageServerProvider from "@/components/layout/provider/adminUserListPageServerProvider";
+import AdminUserListPageServerProvider from "@/layout/provider/admin/adminUserListPageServerProvider";
 import { Metadata } from "next";
 import { Suspense } from "react";
 

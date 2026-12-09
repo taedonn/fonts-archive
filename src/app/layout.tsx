@@ -1,4 +1,4 @@
-import RootLayoutServerProvider from "@/components/layout/provider/rootLayoutServerProvider";
+import RootLayoutServerProvider from "@/layout/provider/rootLayoutServerProvider";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import "../styles/globals.css";

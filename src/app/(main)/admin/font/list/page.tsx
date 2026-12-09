@@ -1,4 +1,4 @@
-import AdminIssueListPageServerProvider from "@/components/layout/provider/adminIssueListPageServerProvider";
+import AdminIssueListPageServerProvider from "@/layout/provider/admin/adminIssueListPageServerProvider";
 import { Metadata } from "next";
 import { Suspense } from "react";
 

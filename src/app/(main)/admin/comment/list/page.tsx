@@ -1,4 +1,4 @@
-import AdminCommentPageServerProvider from "@/components/layout/provider/adminCommentPageServerProvider";
+import AdminCommentPageServerProvider from "@/layout/provider/admin/adminCommentPageServerProvider";
 import { Suspense } from "react";
 
 export default async function Page({

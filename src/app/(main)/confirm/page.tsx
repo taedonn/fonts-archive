@@ -1,4 +1,4 @@
-import ConfirmPageServerProvider from "@/components/layout/provider/confirmPageServerProvider";
+import ConfirmPageServerProvider from "@/layout/provider/confirmPageServerProvider";
 import { Suspense } from "react";
 
 export default async function Page({

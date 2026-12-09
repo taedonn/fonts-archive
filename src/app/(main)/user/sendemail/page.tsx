@@ -1,4 +1,4 @@
-import UserSendEmailPageServerProvider from "@/components/layout/provider/userSendEmailPageServerProvider";
+import UserSendEmailPageServerProvider from "@/layout/provider/user/userSendEmailPageServerProvider";
 import { Suspense } from "react";
 
 export default async function Page({

@@ -1,4 +1,4 @@
-import TermsPage from "@/components/layout/termsPage";
+import TermsPage from "@/layout/termsPage";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

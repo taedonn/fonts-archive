@@ -1,4 +1,4 @@
-import UserFindpwPage from "@/components/layout/userFindpwPage";
+import UserFindpwPage from "@/layout/user/userFindpwPage";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

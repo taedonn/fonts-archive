@@ -1,4 +1,4 @@
-import AdminFontAddPage from "@/components/layout/adminFontAddPage";
+import AdminFontAddPage from "@/layout/admin/adminFontAddPage";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

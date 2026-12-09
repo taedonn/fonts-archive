@@ -1,4 +1,4 @@
-import UserLoginPage from "@/components/layout/userLoginPage";
+import UserLoginPage from "@/layout/user/userLoginPage";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

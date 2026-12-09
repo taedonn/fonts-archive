@@ -1,4 +1,4 @@
-import UserCommentsPageServerProvider from "@/components/layout/provider/userCommentsPageServerProvider";
+import UserCommentsPageServerProvider from "@/layout/provider/user/userCommentsPageServerProvider";
 import { Metadata } from "next";
 import { Suspense } from "react";
 

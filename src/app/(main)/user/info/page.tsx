@@ -1,4 +1,4 @@
-import UserInfoPageServerProvider from "@/components/layout/provider/userInfoPageServerProvider";
+import UserInfoPageServerProvider from "@/layout/provider/user/userInfoPageServerProvider";
 import { Metadata } from "next";
 import { Suspense } from "react";
 

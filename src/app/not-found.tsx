@@ -1,4 +1,4 @@
-import ErrorPage from "@/components/layout/errorPage";
+import ErrorPage from "@/layout/errorPage";
 
 export default function Page() {
   return (

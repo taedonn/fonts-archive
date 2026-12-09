@@ -1,4 +1,4 @@
-import AdminNoticesAddPage from "@/components/layout/adminNoticesAddPage";
+import AdminNoticesAddPage from "@/layout/admin/adminNoticesAddPage";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

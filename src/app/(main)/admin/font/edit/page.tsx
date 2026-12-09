@@ -1,4 +1,4 @@
-import AdminFontEditPageServerProvider from "@/components/layout/provider/adminFontEditPageServerProvider";
+import AdminFontEditPageServerProvider from "@/layout/provider/admin/adminFontEditPageServerProvider";
 import { Metadata } from "next";
 import { Suspense } from "react";
 

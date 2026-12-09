@@ -1,4 +1,4 @@
-import AdminNoticesPageServerProvider from "@/components/layout/provider/adminNoticesPageServerProvider";
+import AdminNoticesPageServerProvider from "@/layout/provider/admin/adminNoticesPageServerProvider";
 import { Metadata } from "next";
 import { Suspense } from "react";
 

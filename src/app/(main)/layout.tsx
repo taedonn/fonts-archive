@@ -1,4 +1,4 @@
-import MainLayoutServerProvider from "@/components/layout/provider/mainLayoutServerProvider";
+import MainLayoutServerProvider from "@/layout/provider/mainLayoutServerProvider";
 
 export default function MainLayout({
   children,

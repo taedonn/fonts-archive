@@ -1,6 +1,6 @@
 import PostPageServerProvider, {
   getFonts,
-} from "@/components/layout/provider/postPageServerProvider";
+} from "@/layout/provider/postPageServerProvider";
 import { changeNumberUnit, normalizeFontFamily } from "@/libs/common";
 import { Metadata } from "next";
 import { connection } from "next/server";
