@@ -1,0 +1,71 @@
+import { countLimit } from "@/libs/constants";
+import prisma from "@/libs/prisma";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import AdminIssueListPage from "../adminIssueListPage";
+
+export default async function AdminIssueListPageServerProvider({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    page?: string;
+    filter?: string;
+    search?: string;
+  }>;
+}) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  let page = "1",
+    filter = "all",
+    search = "",
+    count,
+    list;
+
+  try {
+    await connection();
+    const {
+      page: thisPage = "1",
+      filter: thisFilter = "all",
+      search: thisSearch = "",
+    } = await searchParams;
+
+    const where = {
+      OR: [
+        { issue_title: { contains: thisSearch } },
+        { issue_content: { contains: thisSearch } },
+      ],
+    };
+
+    const [totalCount, issues] = await prisma.$transaction([
+      prisma.fontsIssue.count({ where }),
+
+      prisma.fontsIssue.findMany({
+        where,
+        orderBy: [{ issue_closed: "asc" }, { issue_id: "desc" }],
+        skip: (Number(thisPage) - 1) * countLimit,
+        take: countLimit,
+      }),
+    ]);
+
+    if (page !== thisPage) page = thisPage;
+    if (filter !== thisFilter) filter = thisFilter;
+    if (search !== thisSearch) search = thisSearch;
+    count = Math.ceil(totalCount / countLimit);
+    list = issues;
+  } catch {
+    notFound();
+  }
+
+  return (
+    <AdminIssueListPage
+      page={Number(page)}
+      filter={filter}
+      search={search}
+      count={count}
+      list={list}
+    />
+  );
+}

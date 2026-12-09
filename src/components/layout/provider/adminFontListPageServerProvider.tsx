@@ -1,0 +1,80 @@
+import { countLimit } from "@/libs/constants";
+import prisma from "@/libs/prisma";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import AdminFontListPage from "../adminFontListPage";
+
+export default async function AdminIssueListPageServerProvider({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    page?: string;
+    filter?: string;
+    search?: string;
+  }>;
+}) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  let page = "1",
+    filter = "date",
+    search = "",
+    count,
+    fonts;
+
+  try {
+    await connection();
+    const {
+      page: thisPage = "1",
+      filter: thisFilter = "date",
+      search: thisSearch = "",
+    } = await searchParams;
+
+    const where = {
+      OR: [
+        { name: { contains: thisSearch } },
+        { font_family: { contains: thisSearch } },
+      ],
+    };
+
+    const [totalCount, thisFonts] = await prisma.$transaction([
+      prisma.fonts.count({
+        where,
+      }),
+
+      prisma.fonts.findMany({
+        where,
+        orderBy:
+          thisFilter === "date"
+            ? [{ code: "desc" }]
+            : thisFilter === "name"
+              ? [{ name: "asc" }, { code: "desc" }]
+              : thisFilter === "view"
+                ? [{ view: "desc" }, { code: "desc" }]
+                : [{ like: "desc" }, { code: "desc" }],
+        skip: (Number(thisPage) - 1) * countLimit,
+        take: countLimit,
+      }),
+    ]);
+
+    if (page !== thisPage) page = thisPage;
+    if (filter !== thisFilter) filter = thisFilter;
+    if (search !== thisSearch) search = thisSearch;
+    count = Math.ceil(totalCount / countLimit);
+    fonts = thisFonts;
+  } catch {
+    notFound();
+  }
+
+  return (
+    <AdminFontListPage
+      page={Number(page)}
+      filter={filter}
+      search={search}
+      count={count}
+      fonts={fonts}
+    />
+  );
+}

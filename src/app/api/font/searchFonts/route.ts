@@ -10,7 +10,10 @@ export async function POST(request: NextRequest) {
     const { id, user_id, license, searchword, filter, lang: defaultLang, type: defaultType, sort: defaultSort } = body;
 
     // 커서 페이지네이션
-    const cursor = id ? Number(id) : undefined;
+    const cursor =
+      id !== undefined && id !== null && id !== ""
+        ? Number(id)
+        : undefined;
     if (cursor !== undefined && (!Number.isSafeInteger(cursor) || cursor <= 0)) {
       return NextResponse.json({
         ok: false,

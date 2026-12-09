@@ -5,12 +5,14 @@ import DummyText from "@/components/dummyText";
 import { updateLikes } from "@/components/fn/fnApiUser";
 import SkeletonBox from "@/components/skeletonBox";
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { ISearchFontsRes } from "@/types/fontTypes";
+import { InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
 import { throttle } from "lodash";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useMemo, useState } from "react";
 import { useInView } from "react-intersection-observer";
+import { searchFonts } from "./fn/fnApiFont";
 
 interface IProps {
   expand: boolean;
@@ -24,12 +26,17 @@ interface IProps {
   text: string;
 }
 
-interface LikedUser {
-  font_id: number;
-  user_auth: string;
-  user_email: string;
-  user_id: string;
-}
+type IQueryKey = readonly [
+  "fonts",
+  {
+    license: string;
+    lang: string;
+    type: string;
+    sort: string;
+    searchword: string;
+    filter: string;
+  },
+];
 
 export default function FontBox(props: IProps) {
   /**
@@ -133,12 +140,14 @@ export default function FontBox(props: IProps) {
    * @param {any} liked_user
    * @returns {boolean}
    */
-  const handleDefaultLike = (fontId: number, liked_user: any): boolean => {
+  const handleDefaultLike = (
+    fontId: number,
+    liked_user: ILikedUser[],
+  ): boolean => {
     if (!user) return false;
     else {
       const liked = liked_user.some(
-        (obj: LikedUser) =>
-          obj.user_id === String(user.id) && obj.font_id === fontId,
+        (obj) => obj.user_id === user.id && obj.font_id === fontId,
       );
       return liked ? true : false;
     }
@@ -165,31 +174,41 @@ export default function FontBox(props: IProps) {
    *  useQuery 선언부
    * =====================================================================
    */
-  const { isLoading, data, fetchNextPage, hasNextPage } = useInfiniteQuery({
+  const { isLoading, data, fetchNextPage, hasNextPage } = useInfiniteQuery<
+    ISearchFontsRes,
+    Error,
+    InfiniteData<ISearchFontsRes>,
+    IQueryKey,
+    string
+  >({
     queryKey: ["fonts", { license, lang, type, sort, searchword, filter }],
     queryFn: async ({ pageParam }) => {
-      await new Promise((res) => setTimeout(res, 100));
-      const url = "/api/fontlist?";
-      const options = {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-      };
-      const params = {
-        user_id: user ? String(user.id) : "",
-        id: pageParam,
-        license: license,
-        lang: lang,
-        type: type,
-        sort: sort,
-        searchword: searchword,
-        filter: filter,
-      };
-      const query = new URLSearchParams(params).toString();
-      const res = await fetch(url + query, options);
-      return res.json();
+      try {
+        const res = await searchFonts({
+          user_id: user ? String(user.id) : "",
+          id: String(pageParam),
+          license: license,
+          lang: lang,
+          type: type,
+          sort: sort,
+          searchword: searchword,
+          filter: filter,
+        });
+
+        return res;
+      } catch {
+        return {
+          ok: false,
+          msg: "",
+          fonts: [],
+          nextId: null,
+          sort: null,
+        };
+      }
     },
     initialPageParam: "",
-    getNextPageParam: (lastPage) => lastPage.nextId ?? undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.nextId ? String(lastPage.nextId) : undefined,
     refetchOnWindowFocus: false,
     staleTime: 60 * 1000,
   });
@@ -216,7 +235,11 @@ export default function FontBox(props: IProps) {
   // 폰트 로딩 콜백 - 투명도 변경
   useEffect(() => {
     if (data) {
-      for (let i = 0; i < data.pages[data.pages.length - 1].fonts.length; i++) {
+      for (
+        let i = 0;
+        i < data.pages[data.pages.length - 1].fonts?.length;
+        i++
+      ) {
         let font = new FontFaceObserver(
           data.pages[data.pages.length - 1].fonts[i].font_family,
         );
@@ -304,7 +327,7 @@ export default function FontBox(props: IProps) {
               data.pages.map((page) => {
                 return (
                   <React.Fragment key={page.nextId ?? "lastPage"}>
-                    {page.fonts.map(
+                    {page.fonts?.map(
                       (font: {
                         code: number;
                         name: string;
@@ -314,7 +337,7 @@ export default function FontBox(props: IProps) {
                         font_family: string;
                         font_type: string;
                         cdn_url: string;
-                        liked_user: LikedUser;
+                        liked_user: ILikedUser[];
                       }) => (
                         <div
                           aria-label="font-link"
@@ -412,7 +435,7 @@ export default function FontBox(props: IProps) {
           {isLoading && <div className="w-full">{skeletonLoop()}</div>}
 
           {/* 폰트가 없을 때 */}
-          {data && data.pages[0].fonts.length === 0 && (
+          {data && data.pages[0].fonts?.length === 0 && (
             <div className="w-full py-14 flex flex-col justify-center items-center rounded-lg text-h-1 dark:text-white bg-h-e dark:bg-d-3">
               <i className="text-[100px] leading-none bi bi-emoji-tear"></i>
               <div className="text-xl mt-6 text-center font-bold">

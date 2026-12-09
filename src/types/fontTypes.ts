@@ -16,9 +16,12 @@ export interface ISearchFontsReq {
   filter: string;
 }
 export interface ISearchFontsRes extends IFetchRes {
-  fonts: IFont[];
+  fonts: ISearchFontsData[];
   nextId?: number | null;
   sort?: Prisma.fontsOrderByWithRelationInput[] | null;
+}
+export interface ISearchFontsData extends IFont {
+  liked_user: ILikedUser[];
 }
 
 /**

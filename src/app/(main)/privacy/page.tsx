@@ -1,4 +1,4 @@
-import PrivacyPage from "@/components/layout/privacyPage";
+import PrivacyPage from "@/components/layout/PrivacyPage";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

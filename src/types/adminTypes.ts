@@ -59,3 +59,58 @@ export interface IAdminSearchFontsReq {
 export interface IAdminSearchFontsRes extends IFetchRes {
   fonts: IFont[];
 }
+
+/**
+ * =====================================================================
+ *  관리자 권한으로 문의사항 답변 API 인터페이스
+ * =====================================================================
+ */
+export interface IAdminReplyIssueReq {
+  issue_id: number;
+  issue_reply: string;
+  issue_closed: boolean;
+  issue_closed_type?: string;
+  email?: string;
+  content?: string;
+  reply?: string;
+}
+
+/**
+ * =====================================================================
+ *  관리자 권한으로 유저 정보 수정 API 인터페이스
+ * =====================================================================
+ */
+export interface IAdminUpdateUserInfoReq {
+  user_no: string;
+  profile_img: string;
+  user_name: string;
+  nickname_reported: string;
+  user_pw: string;
+  user_email_confirm: boolean;
+  user_email_token: string;
+}
+
+/**
+ * =====================================================================
+ *  관리자 권한으로 공지사항 추가 API 인터페이스
+ * =====================================================================
+ */
+export interface IAdminAddNoticeReq {
+  notice_type: string;
+  notice_title: string;
+  notice_content: string;
+}
+
+/**
+ * =====================================================================
+ *  관리자 권한으로 공지사항 수정 API 인터페이스
+ * =====================================================================
+ */
+export interface IAdminEditNoticeReq {
+  id: number;
+  show_type: boolean;
+  created_date: Date;
+  updated_date: Date;
+  title: string;
+  content: string;
+}
