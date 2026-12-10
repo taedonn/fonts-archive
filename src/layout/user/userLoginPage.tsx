@@ -81,18 +81,20 @@ export default function UserLoginPage() {
     } else {
       setIsLoading(true);
 
-      const res = await signIn("credentials", {
-        redirect: false,
-        email: idVal,
-        password: pwVal,
-        callbackUrl: history,
-      });
+      try {
+        const res = await signIn("credentials", {
+          email: idVal,
+          password: pwVal,
+          callbackUrl: history,
+        });
 
-      if (res?.error) {
+        if (res?.error) {
+          setIsLoading(false);
+          setAlertDisplay(true);
+        }
+      } catch {
         setIsLoading(false);
         setAlertDisplay(true);
-      } else {
-        router.push(history);
       }
     }
   }, [idVal, pwVal, history, router]);

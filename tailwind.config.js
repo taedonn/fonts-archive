@@ -16,16 +16,14 @@ const tailwindConfig = {
         txs: { max: "480px" },
       },
       animation: {
-        "zoom-in": "zoom-in 0.2s 1 both",
-        "zoom-in-fontbox": "zoom-in-fontbox 0.2s 1 both",
-        "fade-in": "fade-in 0.2s 1 both",
+        "zoom-in-translate": "zoom-in-translate 0.2s 1 both",
         "fade-in-fontbox": "fade-in-fontbox 0.4s 1 both",
         "fade-in-from-top": "fade-in-from-top 0.2s 1 both",
         "fade-in-account": "fade-in-fontbox 0.2s 1 both",
         "fade-in-time-out": "fade-in-time-out 1s 1 both",
         "skeleton-anim": "skeleton-anim 2s infinite",
         pulse: "pulse 3s linear infinite",
-        "hover-delay": "zoom-in-fontbox 0.2s 0.4s 1 both ",
+        "hover-delay": "zoom-in-translate 0.2s 0.4s 1 both ",
       },
       backgroundImage: {
         gradient: "linear-gradient(90deg, #F9FAFD, #D4E1FD, #F9FAFD)",
@@ -39,16 +37,9 @@ const tailwindConfig = {
           "0%": { opacity: "0", transform: "scale(0.5)" },
           "100%": { opacity: "1", transform: "scale(1)" },
         },
-        "zoom-in-fontbox": {
+        "zoom-in-translate": {
           "0%": { opacity: "0", transform: "translateX(-50%) scale(0.5)" },
           "100%": { opacity: "1", transform: "translateX(-50%) scale(1)" },
-        },
-        "fade-in": {
-          "0%": {
-            opacity: "0",
-            transform: "translateX(-50%) translateY(12px)",
-          },
-          "100%": { opacity: "1", transform: "translateX(-50%) translateY(0)" },
         },
         "fade-in-fontbox": {
           "0%": { opacity: "0", transform: "translateY(12px)" },

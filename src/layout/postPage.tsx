@@ -9,7 +9,7 @@ import {
 import { ISearchFontDetailFonts } from "@/types/fontTypes";
 import commUtil from "@/utils/commUtil";
 import { Slider } from "@mui/material";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { throttle } from "lodash";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -26,6 +26,7 @@ import DummyText from "../modules/font/dummyText";
 import SelectBox from "../modules/selectBox";
 import Sidemenu from "../modules/sidemenu";
 import Comments from "../modules/user/comments";
+import { useAlert } from "./provider/alertProvider";
 
 interface IProps {
   fonts: ISearchFontDetailFonts[];
@@ -59,6 +60,10 @@ export default function PostPage(props: IProps) {
   const [textColor, setTextColor] = useColor(defaultTextColor);
   // 배경 색상
   const [bgColor, setBgColor] = useColor(defaultBgColor);
+  // 알럿
+  const { showLoginAlert, hideLoginAlert } = useAlert();
+  // 쿼리 클라이언트
+  const queryClient = useQueryClient();
 
   /**
    * =====================================================================
@@ -69,15 +74,6 @@ export default function PostPage(props: IProps) {
   const randomNum = useMemo(() => {
     return Math.floor(Math.random() * 19);
   }, [pathname]);
-  // 좋아요 여부
-  const fontLiked = useMemo(() => {
-    if (user && font) {
-      if (font.liked_user.some((obj: ILike) => obj.user_id === user.id)) {
-        return true;
-      }
-    }
-    return false;
-  }, [user, font]);
   // 댓글 목록
   const fontComments = useMemo(() => {
     if (font) {
@@ -91,11 +87,8 @@ export default function PostPage(props: IProps) {
    *  useState 선언부
    * =====================================================================
    */
-  const [alertDisplay, setAlertDisplay] = useState<boolean>(false);
   const [hoverDisplay, setHoverDisplay] = useState<boolean>(true);
-  const [likedInput, setLikedInput] = useState<boolean>(
-    fontLiked ? true : false,
-  );
+  const [likedInput, setLikedInput] = useState<boolean>(false);
   const [likedNum, setLikedNum] = useState<number>(font.liked_user.length);
   const [webFont, setWebFont] = useState("CSS");
   const [text, setText] = useState("");
@@ -160,7 +153,7 @@ export default function PostPage(props: IProps) {
    */
   const handleLikeClick = (e: React.MouseEvent<HTMLInputElement>): void => {
     if (!user) {
-      setAlertDisplay(true);
+      showLoginAlert();
       e.preventDefault();
     }
   };
@@ -168,38 +161,36 @@ export default function PostPage(props: IProps) {
   /**
    * 좋아요 변경 이벤트 핸들러
    * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @param {number} id
    * @returns {Promise<void>}
    */
   const handleLikeChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
+    id: number,
   ): Promise<void> => {
-    if (user !== null) {
-      // 좋아요 버튼 눌렀을 때 호버창 지우기
-      setHoverDisplay(false);
+    if (!user) return;
 
-      // 좋아요/좋아요 해제 여부 체크
-      if (e.target.checked) setLikedInput(true);
-      else setLikedInput(false);
+    setHoverDisplay(false);
+    setLikedInput(e.target.checked);
 
-      // 댓글창 위 좋아요 버튼의 아이디 규칙에 맞게 변경
-      const thisId = e.target.id.includes("like-bottom-")
-        ? e.target.id.replace("like-bottom-", "")
-        : e.target.id;
-
-      try {
-        const params = {
-          code: thisId,
-          id: String(user.id),
-          email: user.email,
-          provider: user.provider,
-        };
-        const res = await updateLikes(params);
-        if (res.ok) setLikedNum(res.num);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setHoverDisplay(true);
+    try {
+      const res = await updateLikes({
+        code: String(id),
+        id: String(user.id),
+        email: user.email,
+        provider: user.provider,
+      });
+      if (res.ok) {
+        await queryClient.invalidateQueries({
+          queryKey: ["searchFonts"],
+          type: "all",
+        });
+        setLikedNum(res.num);
       }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setHoverDisplay(true);
     }
   };
 
@@ -368,16 +359,14 @@ export default function PostPage(props: IProps) {
    *  useEffect 선언부
    * =====================================================================
    */
-  // 조회수 업데이트
   useEffect(() => {
+    // 조회수 업데이트
     const hostname = window.location.hostname;
     if (hostname === "localhost" || hostname === "127.0.0.1") return;
     updateView({ code: font.code });
-  }, []);
-  // lodash/throttle을 이용해 스크롤 제어
-  useEffect(() => {
-    // 스크롤 시 알럿창 닫기
-    const handleScroll = () => setAlertDisplay(false);
+
+    // lodash/throttle을 이용해 스크롤 제어
+    const handleScroll = () => hideLoginAlert();
     const throttledScroll = throttle(handleScroll, 500);
     window.addEventListener("scroll", throttledScroll);
     return () => window.removeEventListener("scroll", throttledScroll);
@@ -396,6 +385,13 @@ export default function PostPage(props: IProps) {
       );
     }
   }, [text]);
+  // 좋아요 여부 체크
+  useEffect(() => {
+    setLikedInput(
+      !!user && font.liked_user.some((obj: ILike) => obj.user_id === user.id),
+    );
+    setLikedNum(font.liked_user.length);
+  }, [font, user?.id]);
   // 사이드 메뉴 필터 초기화 활성화/비활성화
   useEffect(() => {
     if (cookies.theme === "dark") {
@@ -446,33 +442,6 @@ export default function PostPage(props: IProps) {
 
   return (
     <>
-      {/* 로그인 중이 아닐 때 좋아요 alert창 팝업 */}
-      {alertDisplay && (
-        <div className="fixed z-20 top-6 right-8 tlg:right-4 w-max h-16 px-4 flex justify-between items-center rounded-lg text-sm text-theme-2 dark:text-theme-w bg-theme-e dark:bg-theme-d-4">
-          <div className="flex flex-row justify-start items-center">
-            <i className="text-lg text-theme-h-1 dark:text-theme-f-8 bi bi-stars"></i>
-            <div className="ml-3">
-              좋아요 기능은 로그인 시 이용 가능합니다. <br />
-              <Link
-                href="/user/login"
-                className="text-theme-h-1 dark:text-theme-f-8 hover:underline"
-              >
-                로그인 하러 가기
-              </Link>
-            </div>
-          </div>
-          <div
-            onClick={() => setAlertDisplay(false)}
-            onMouseDown={(e) => onMouseDown(e, 0.85, true)}
-            onMouseUp={onMouseUp}
-            onMouseOut={onMouseOut}
-            className="flex justify-center items-center ml-3 cursor-pointer"
-          >
-            <i className="text-lg fa-solid fa-xmark"></i>
-          </div>
-        </div>
-      )}
-
       {/* 메인 */}
       <div className="w-full flex">
         <Sidemenu
@@ -729,11 +698,12 @@ export default function PostPage(props: IProps) {
               <div className="group relative">
                 <input
                   onClick={handleLikeClick}
-                  onChange={handleLikeChange}
+                  onChange={(e) => handleLikeChange(e, font.code)}
                   type="checkbox"
                   id={font.code.toString()}
                   className="peer hidden"
-                  defaultChecked={likedInput}
+                  disabled={hoverDisplay ? false : true}
+                  checked={likedInput}
                 />
                 <label
                   htmlFor={font.code.toString()}

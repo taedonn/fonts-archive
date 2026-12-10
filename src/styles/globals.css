@@ -69,8 +69,8 @@
   --theme-h-0: #006ae2;
   --theme-h-1: #1b73e7;
   --theme-h-e: #e9f0fe;
-  --theme-h-f: #f03a39;
-  --theme-h-r: #f9fafd;
+  --theme-h-f: #f9fafd;
+  --theme-h-r: #f03a39;
   --theme-h-rh: #ff5252;
 
   /* 하이라이트 다크 모드 */
@@ -635,21 +635,4 @@ html.dark .animated-mail .letter .letter-stamp {
 /* 라이센스 본문 링크 */
 #license a {
   text-decoration: underline;
-}
-
-/* 댓글 활성화 */
-.edit-btn-enabled {
-  background-color: var(--theme-1);
-  color: var(--theme-w);
-  cursor: pointer;
-}
-.edit-btn-enabled:hover {
-  background-color: var(--theme-0);
-}
-html.dark .edit-btn-enabled {
-  background-color: var(--theme-d-8);
-  color: var(--theme-d-2);
-}
-html.dark .edit-btn-enabled:hover {
-  background-color: var(--theme-d-9);
 }

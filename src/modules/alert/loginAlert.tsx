@@ -2,6 +2,7 @@
 
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import Link from "next/link";
+import Motion from "../motion";
 
 export default function LoginAlert(props: ILoginAlertOptions) {
   /**
@@ -12,7 +13,7 @@ export default function LoginAlert(props: ILoginAlertOptions) {
   const { onClose } = props;
 
   return (
-    <div className="animate-fade-in-account fixed z-20 top-6 right-4 lg:right-8 w-max h-16 px-4 flex justify-between items-center rounded-lg text-sm bg-theme-f dark:bg-theme-d-3">
+    <Motion className="fixed z-20 top-6 right-4 lg:right-8 w-max h-16 px-4 flex justify-between items-center rounded-lg text-sm bg-theme-f dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark">
       <div className="flex items-center">
         <i className="text-lg text-theme-h-1 dark:text-theme-f-8 bi bi-stars"></i>
         <div className="ml-3">
@@ -36,6 +37,6 @@ export default function LoginAlert(props: ILoginAlertOptions) {
       >
         <i className="text-lg fa-solid fa-xmark"></i>
       </button>
-    </div>
+    </Motion>
   );
 }

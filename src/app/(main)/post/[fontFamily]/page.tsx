@@ -78,7 +78,7 @@ export default async function Page({
 }) {
   return (
     <Suspense>
-      <PostPageServerProvider params={params} />;
+      <PostPageServerProvider params={params} />
     </Suspense>
   );
 }

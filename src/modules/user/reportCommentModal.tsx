@@ -1,14 +1,16 @@
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import Button from "@/modules/button";
 import { ISearchFontDetailComments } from "@/types/fontTypes";
-import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence } from "motion/react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { reportComment } from "../../functions/fnApiUser";
+import Motion from "../motion";
 
 interface IProps {
   display: boolean;
   close: () => void;
   font_id: number;
-  user: ISessionUser;
+  user?: ISessionUser;
   comment_id: number;
   comment_user_no: number;
   update: (comments: ISearchFontDetailComments[]) => void;
@@ -29,16 +31,19 @@ export default function ReportCommentModal(props: IProps) {
    * =====================================================================
    */
   const thisModal = useRef<HTMLDivElement>(null);
+  const isSubmitting = useRef<boolean>(false);
 
   /**
    * =====================================================================
    *  useState 선언부
    * =====================================================================
    */
-  const [reportNickname, setReportNickname] = useState<boolean>(false);
-  const [reportPolitics, setReportPolitics] = useState<boolean>(false);
-  const [reportSwearing, setReportSwearing] = useState<boolean>(false);
-  const [reportEtc, setReportEtc] = useState<boolean>(false);
+  const [reportTypes, setReportTypes] = useState({
+    nickname: false,
+    politics: false,
+    swearing: false,
+    etc: false,
+  });
   const [reportText, setReportText] = useState<string>("");
   const [reportWarning, setReportWarning] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -49,70 +54,84 @@ export default function ReportCommentModal(props: IProps) {
    * =====================================================================
    */
   /**
+   * 신고 입력값 초기화
+   * @returns {void}
+   */
+  const resetReport = useCallback((): void => {
+    setReportTypes({
+      nickname: false,
+      politics: false,
+      swearing: false,
+      etc: false,
+    });
+
+    setReportText("");
+    setReportWarning(false);
+  }, []);
+
+  /**
    * 신고 모달창 닫기
    * @returns {void}
    */
-  const reportClose = (): void => {
-    // 초기화
-    setReportNickname(false);
-    setReportPolitics(false);
-    setReportSwearing(false);
-    setReportEtc(false);
-    setReportText("");
-    setReportWarning(false);
-    setIsLoading(false);
-
-    // 모달창 닫기
+  const reportClose = useCallback((): void => {
+    resetReport();
     close();
-  };
+  }, [resetReport, close]);
 
   /**
-   * 부적절한 닉네임 신고
+   * 신고 항목 변경
    * @param {React.ChangeEvent<HTMLInputElement>} e
    * @returns {void}
    */
-  const reportNicknameChk = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setReportNickname(e.target.checked);
-    if (e.target.checked) {
-      setReportWarning(false);
-    }
-  };
+  const handleReportTypeChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>): void => {
+      const { name, checked } = e.target;
+
+      setReportTypes((prev) => ({
+        ...prev,
+        [name]: checked,
+      }));
+
+      if (checked) {
+        setReportWarning(false);
+      }
+    },
+    [],
+  );
 
   /**
-   * 선동적인 발언 신고
-   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * 신고 사유 변경
+   * @param {React.ChangeEvent<HTMLTextAreaElement>} e
    * @returns {void}
    */
-  const reportPoliticsChk = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setReportPolitics(e.target.checked);
-    if (e.target.checked) {
-      setReportWarning(false);
-    }
-  };
+  const handleReportTextChange = useCallback(
+    (e: React.ChangeEvent<HTMLTextAreaElement>): void => {
+      setReportText(e.target.value);
+    },
+    [],
+  );
 
   /**
-   * 욕설 신고
-   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * 알럿창 닫기
    * @returns {void}
    */
-  const reportSwearingChk = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setReportSwearing(e.target.checked);
-    if (e.target.checked) {
-      setReportWarning(false);
-    }
-  };
+  const closeAlert = useCallback((): void => {
+    setReportWarning(false);
+  }, []);
 
   /**
-   * 기타 신고
-   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * 모달 바깥 영역 클릭 이벤트
+   * @param {MouseEvent} e
    * @returns {void}
    */
-  const reportEtcChk = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setReportEtc(e.target.checked);
-    if (e.target.checked) {
-      setReportWarning(false);
-    }
-  };
+  const handleClickOutside = useCallback(
+    (e: MouseEvent): void => {
+      if (thisModal.current && !thisModal.current.contains(e.target as Node)) {
+        reportClose();
+      }
+    },
+    [reportClose],
+  );
 
   /**
    * 신고 사유
@@ -124,98 +143,110 @@ export default function ReportCommentModal(props: IProps) {
   };
 
   /**
-   * 알럿창 닫기
-   * @returns {void}
-   */
-  const closeAlert = (): void => {
-    setReportWarning(false);
-  };
-
-  /**
-   * 모달 바깥 영역 클릭 이벤트 핸들러
-   * @param {Event} e
-   * @returns {void}
-   */
-  const handleClickOutside = (e: Event): void => {
-    if (thisModal?.current && !thisModal.current.contains(e.target as Node)) {
-      reportClose();
-    }
-  };
-
-  /**
    * 댓글 신고
    * @returns {Promise<void>}
    */
-  const reportCommentByUser = async (): Promise<void> => {
-    // 최소 한개 이상 체크되어있는지 유효성 검사
-    if (!reportNickname && !reportPolitics && !reportSwearing && !reportEtc) {
+  const reportCommentByUser = useCallback(async (): Promise<void> => {
+    if (isSubmitting.current) return;
+
+    // 로그인 여부 검사
+    if (user?.id == null) {
       setReportWarning(true);
-    } else {
-      // 로딩 바 실행
-      setIsLoading(true);
+      return;
+    }
 
-      try {
-        const res = await reportComment({
-          font_id: font_id,
-          user_id: user.id,
-          comment_id: comment_id,
-          comment_user_no: comment_user_no,
-          report_nickname: reportNickname,
-          report_politics: reportPolitics,
-          report_swearing: reportSwearing,
-          report_etc: reportEtc,
-          report_text: reportText,
-        });
+    // 신고 항목 검사
+    const hasReportType = Object.values(reportTypes).some(Boolean);
 
-        if (res.ok && res.comments) {
-          update(res.comments);
-        }
-      } finally {
-        setIsLoading(false);
+    if (!hasReportType) {
+      setReportWarning(true);
+      return;
+    }
+
+    isSubmitting.current = true;
+    setIsLoading(true);
+
+    try {
+      const res = await reportComment({
+        font_id,
+        user_id: user.id,
+        comment_id,
+        comment_user_no,
+        report_nickname: reportTypes.nickname,
+        report_politics: reportTypes.politics,
+        report_swearing: reportTypes.swearing,
+        report_etc: reportTypes.etc,
+        report_text: reportText,
+      });
+
+      if (res.ok && res.comments) {
+        update(res.comments);
         reportClose();
       }
+    } catch (error) {
+      console.error("댓글 신고 중 오류가 발생했습니다.", error);
+    } finally {
+      isSubmitting.current = false;
+      setIsLoading(false);
     }
-  };
+  }, [
+    user,
+    reportTypes,
+    reportText,
+    font_id,
+    comment_id,
+    comment_user_no,
+    update,
+    reportClose,
+  ]);
 
   /**
    * =====================================================================
    *  useEffect 선언부
    * =====================================================================
    */
+  /**
+   * 모달 외부 클릭 및 키보드 이벤트
+   */
   useEffect(() => {
-    // ESC키 입력 시 모달창 닫기 & Enter키 입력 시 댓글 삭제
-    const keys: any = [];
-    const handleKeydown = (e: KeyboardEvent) => {
-      keys[e.key] = true;
-      if (display === true && keys["Escape"]) {
+    if (!display) return;
+
+    const handleKeydown = (e: KeyboardEvent): void => {
+      if (e.key === "Escape") {
         reportClose();
+        return;
       }
-      if (display === true && keys["Enter"]) {
-        reportCommentByUser();
+
+      if (e.key === "Enter") {
+        // textarea에서 Enter를 누르는 경우 줄바꿈을 허용
+        if (e.target instanceof HTMLTextAreaElement && !e.ctrlKey) {
+          return;
+        }
+
+        e.preventDefault();
+        void reportCommentByUser();
       }
-    };
-    const handleKeyup = (e: KeyboardEvent) => {
-      keys[e.key] = false;
     };
 
-    document.addEventListener("mouseup", handleClickOutside);
-    window.addEventListener("keydown", handleKeydown, false);
-    window.addEventListener("keyup", handleKeyup, false);
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeydown);
 
     return () => {
-      document.removeEventListener("mouseup", handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
       window.removeEventListener("keydown", handleKeydown);
-      window.removeEventListener("keyup", handleKeyup);
     };
-  }, []);
+  }, [display, handleClickOutside, reportClose, reportCommentByUser]);
 
   return (
-    <>
+    <AnimatePresence>
       {display && (
-        <div className="w-full h-full fixed left-0 top-0 z-40 pt-24 tlg:pt-16 tlg:px-4 flex flex-col justify-start items-center backdrop-blur">
+        <Motion
+          type="zoomIn"
+          className="w-full h-full fixed left-0 top-0 z-40 pt-24 tlg:pt-16 tlg:px-4 flex flex-col justify-start items-center backdrop-blur"
+        >
           <div
             ref={thisModal}
-            className="w-96 txs:w-full p-6 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-theme-e dark:bg-theme-d-3"
+            className="w-96 txs:w-full p-6 relative rounded-lg drop-shadow-default dark:drop-shadow-dark bg-theme-e dark:bg-theme-d-3"
           >
             <div className="w-full flex flex-col">
               <div className="font-medium text-theme-2 dark:text-theme-w">
@@ -236,17 +267,22 @@ export default function ReportCommentModal(props: IProps) {
                 </h2>
                 <div className="flex flex-col">
                   <label
-                    htmlFor="report-nickname"
+                    htmlFor="nickname"
                     className="flex items-center cursor-pointer"
                   >
                     <input
-                      onChange={reportNicknameChk}
                       type="checkbox"
-                      id="report-nickname"
-                      className="peer hidden"
+                      name="nickname"
+                      id="nickname"
+                      className="hidden"
+                      checked={reportTypes.nickname}
+                      onChange={handleReportTypeChange}
                     />
-                    <i className="block peer-checked:hidden text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check"></i>
-                    <i className="hidden peer-checked:block text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check"></i>
+                    {!reportTypes.nickname ? (
+                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check" />
+                    ) : (
+                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check" />
+                    )}
                     <div className="font-medium ml-2 select-none">
                       부적절한 닉네임
                     </div>
@@ -255,17 +291,22 @@ export default function ReportCommentModal(props: IProps) {
                     선정적이거나, 폭력적인 뜻이 내포된 닉네임
                   </div>
                   <label
-                    htmlFor="report-propaganda"
+                    htmlFor="politics"
                     className="mt-4 flex items-center cursor-pointer"
                   >
                     <input
-                      onChange={reportPoliticsChk}
                       type="checkbox"
-                      id="report-propaganda"
-                      className="peer hidden"
+                      name="politics"
+                      id="politics"
+                      className="hidden"
+                      checked={reportTypes.politics}
+                      onChange={handleReportTypeChange}
                     />
-                    <i className="block peer-checked:hidden text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check"></i>
-                    <i className="hidden peer-checked:block text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check"></i>
+                    {!reportTypes.politics ? (
+                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check" />
+                    ) : (
+                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check" />
+                    )}
                     <div className="font-medium ml-2 select-none">
                       선동적인 발언
                     </div>
@@ -274,34 +315,44 @@ export default function ReportCommentModal(props: IProps) {
                     정치적, 문화적으로 편향된 발언
                   </div>
                   <label
-                    htmlFor="report-lang"
+                    htmlFor="swearing"
                     className="mt-4 flex items-center cursor-pointer"
                   >
                     <input
-                      onChange={reportSwearingChk}
                       type="checkbox"
-                      id="report-lang"
-                      className="peer hidden"
+                      id="swearing"
+                      name="swearing"
+                      className="hidden"
+                      checked={reportTypes.swearing}
+                      onChange={handleReportTypeChange}
                     />
-                    <i className="block peer-checked:hidden text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check"></i>
-                    <i className="hidden peer-checked:block text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check"></i>
+                    {!reportTypes.swearing ? (
+                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check" />
+                    ) : (
+                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check" />
+                    )}
                     <div className="font-medium ml-2 select-none">욕설</div>
                   </label>
                   <div className="text-sm ml-6 mt-1 text-theme-5 dark:text-theme-d-c">
                     공격적, 폭력적인 언어 사용
                   </div>
                   <label
-                    htmlFor="report-etc"
+                    htmlFor="etc"
                     className="mt-4 flex items-center cursor-pointer"
                   >
                     <input
-                      onChange={reportEtcChk}
                       type="checkbox"
-                      id="report-etc"
-                      className="peer hidden"
+                      id="etc"
+                      name="etc"
+                      className="hidden"
+                      checked={reportTypes.etc}
+                      onChange={handleReportTypeChange}
                     />
-                    <i className="block peer-checked:hidden text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check"></i>
-                    <i className="hidden peer-checked:block text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check"></i>
+                    {!reportTypes.etc ? (
+                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check" />
+                    ) : (
+                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check" />
+                    )}
                     <div className="font-medium ml-2 select-none">기타</div>
                   </label>
                   <div className="text-sm ml-6 mt-1 text-theme-5 dark:text-theme-d-c">
@@ -357,8 +408,8 @@ export default function ReportCommentModal(props: IProps) {
               </div>
             </div>
           </div>
-        </div>
+        </Motion>
       )}
-    </>
+    </AnimatePresence>
   );
 }

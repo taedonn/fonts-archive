@@ -92,7 +92,7 @@ export default function IndexPage() {
         path: "/",
         expires: expires,
         secure: true,
-        sameSite: "strict",
+        sameSite: "lax",
       });
       setLicense(e.target.value);
     }
@@ -111,7 +111,7 @@ export default function IndexPage() {
         path: "/",
         expires: expires,
         secure: true,
-        sameSite: "strict",
+        sameSite: "lax",
       });
       setLang(e.target.value);
     }
@@ -130,7 +130,7 @@ export default function IndexPage() {
         path: "/",
         expires: expires,
         secure: true,
-        sameSite: "strict",
+        sameSite: "lax",
       });
       setType(e.target.value);
     }
@@ -149,7 +149,7 @@ export default function IndexPage() {
         path: "/",
         expires: expires,
         secure: true,
-        sameSite: "strict",
+        sameSite: "lax",
       });
       setSort(e.target.value);
     }
@@ -199,25 +199,25 @@ export default function IndexPage() {
       path: "/",
       expires: expired,
       secure: true,
-      sameSite: "strict",
+      sameSite: "lax",
     });
     setCookie("lang", "all", {
       path: "/",
       expires: expired,
       secure: true,
-      sameSite: "strict",
+      sameSite: "lax",
     });
     setCookie("type", "all", {
       path: "/",
       expires: expired,
       secure: true,
-      sameSite: "strict",
+      sameSite: "lax",
     });
     setCookie("sort", "date", {
       path: "/",
       expires: expired,
       secure: true,
-      sameSite: "strict",
+      sameSite: "lax",
     });
 
     // 문구 리셋

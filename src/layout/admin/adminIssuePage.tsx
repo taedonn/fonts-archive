@@ -2,10 +2,12 @@
 
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import Button from "@/modules/button";
+import Motion from "@/modules/motion";
 import TextArea from "@/modules/textArea";
 import TextInput from "@/modules/textInput";
 import dateUtil from "@/utils/dateUtil";
 import { Switch } from "@mui/material";
+import { AnimatePresence } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -462,44 +464,49 @@ export default function AdminIssuePage(props: IProps) {
       </div>
 
       {/* 이미지 확대 */}
-      {isFocused && (
-        <div className="fixed z-40 left-0 top-0 backdrop-blur bg-blur-theme w-full h-full flex justify-center items-center">
-          <div ref={imgRef} className="relative flex items-center">
-            <button
-              onClick={handleOffImgFocus}
-              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
-              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-4 absolute right-23 tlg:right-16 tsm:right-10 -top-12 tlg:-top-10 flex justify-center items-center"
-            >
-              <i className="text-2xl fa-solid fa-xmark"></i>
-            </button>
-            <button
-              onClick={handleImgPrev}
-              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
-              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-4 mr-15 tlg:mr-10 tsm:mr-4 flex justify-center items-center"
-            >
-              <i className="text-2xl -translate-x-px fa-solid fa-angle-left"></i>
-            </button>
-            <img
-              src={focusedImg}
-              alt="이미지 미리보기"
-              className="w-150 tlg:w-105 tsm:w-75 rounded-lg animate-zoom-in"
-            />
-            <button
-              onClick={handleImgNext}
-              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
-              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-4 ml-15 tlg:ml-10 tsm:ml-4 flex justify-center items-center"
-            >
-              <i className="text-2xl translate-x-px fa-solid fa-angle-right"></i>
-            </button>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {isFocused && (
+          <Motion
+            type="zoomIn"
+            className="fixed z-40 left-0 top-0 backdrop-blur bg-blur-theme w-full h-full flex justify-center items-center"
+          >
+            <div ref={imgRef} className="relative flex items-center">
+              <button
+                onClick={handleOffImgFocus}
+                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
+                onMouseUp={onMouseUp}
+                onMouseOut={onMouseOut}
+                className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-4 absolute right-23 tlg:right-16 tsm:right-10 -top-12 tlg:-top-10 flex justify-center items-center"
+              >
+                <i className="text-2xl fa-solid fa-xmark"></i>
+              </button>
+              <button
+                onClick={handleImgPrev}
+                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
+                onMouseUp={onMouseUp}
+                onMouseOut={onMouseOut}
+                className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-4 mr-15 tlg:mr-10 tsm:mr-4 flex justify-center items-center"
+              >
+                <i className="text-2xl -translate-x-px fa-solid fa-angle-left"></i>
+              </button>
+              <img
+                src={focusedImg}
+                alt="이미지 미리보기"
+                className="w-150 tlg:w-105 tsm:w-75 rounded-lg"
+              />
+              <button
+                onClick={handleImgNext}
+                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
+                onMouseUp={onMouseUp}
+                onMouseOut={onMouseOut}
+                className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-4 ml-15 tlg:ml-10 tsm:ml-4 flex justify-center items-center"
+              >
+                <i className="text-2xl translate-x-px fa-solid fa-angle-right"></i>
+              </button>
+            </div>
+          </Motion>
+        )}
+      </AnimatePresence>
     </>
   );
 }

@@ -12,12 +12,14 @@ import { ISearchUserAlertsRes } from "@/types/userTypes";
 import commUtil from "@/utils/commUtil";
 import { InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
 import { throttle } from "lodash";
-import { signOut, useSession } from "next-auth/react";
+import { AnimatePresence } from "motion/react";
+import { signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import { useCookies } from "react-cookie";
+import Motion from "./motion";
 
 // 쿠키 유효기간: 1달
 const expires = new Date();
@@ -29,6 +31,7 @@ expired.setMonth(expired.getMonth() - 1);
 interface IProps {
   deviceType: "WINDOWS" | "MAC" | "IOS" | "AOS" | null;
   theme?: string | null;
+  user?: ISessionUser;
 }
 
 export default function Header(props: IProps) {
@@ -38,13 +41,9 @@ export default function Header(props: IProps) {
    * =====================================================================
    */
   // props
-  const { deviceType, theme: defaultTheme } = props;
+  const { deviceType, theme: defaultTheme, user } = props;
   // 경로
   const pathname = usePathname();
-  // 세션
-  const { data: sessionData } = useSession();
-  // 유저
-  const user = sessionData?.user as ISessionUser | undefined;
   // 쿠키
   const [, setCookie] = useCookies<string>([]);
 
@@ -125,7 +124,7 @@ export default function Header(props: IProps) {
         path: "/",
         expires: expires,
         secure: true,
-        sameSite: "strict",
+        sameSite: "lax",
       });
       document.documentElement.classList.add("dark");
       document.documentElement.setAttribute("data-color-scheme", "dark");
@@ -135,7 +134,7 @@ export default function Header(props: IProps) {
         path: "/",
         expires: expired,
         secure: true,
-        sameSite: "strict",
+        sameSite: "lax",
       });
       document.documentElement.classList.remove("dark");
       document.documentElement.setAttribute("data-color-scheme", "light");
@@ -428,145 +427,148 @@ export default function Header(props: IProps) {
                   알림
                 </div>
               </label>
-              {isAlertActive && (
-                <div
-                  ref={refAlertDiv}
-                  className="animate-fade-in-account w-80 min-h-20 absolute -right-19 lg:-right-22 top-12 py-3 pb-12 rounded-lg drop-shadow-default dark:drop-shadow-dark cursor-default bg-theme-w dark:bg-theme-d-3"
-                >
-                  <div className="mb-3 px-4 w-full flex justify-between text-xs">
-                    <h2 className="text-base font-medium text-theme-2 dark:text-theme-w">
-                      알림
-                    </h2>
-                    {user && (
-                      <button
-                        onClick={handleReadAllAlerts}
-                        className="text-theme-h-1 dark:text-theme-f-8 hover:underline"
-                      >
-                        모두 읽음 표시
-                      </button>
-                    )}
-                  </div>
-                  <div className="w-full max-h-80 overflow-y-auto custom-sm-scrollbar border-y border-theme-b dark:border-theme-d-6">
-                    <div className="w-full text-sm">
-                      {data?.pages.map((page) => {
-                        return (
-                          <React.Fragment
-                            key={
-                              page?.nextId ? String(page.nextId) : "lastPage"
-                            }
-                          >
-                            {page?.alerts.map((alert: IAlert) => (
-                              <div
-                                key={alert.alert_id}
-                                className={`${
-                                  alert.alert_read
-                                    ? ""
-                                    : "bg-theme-h-e dark:bg-theme-f-8/10"
-                                } w-full p-4 flex gap-3 border-b last:border-transparent border-theme-d dark:border-theme-d-4`}
-                              >
-                                <div className="relative w-8 h-8 rounded-full shrink-0">
-                                  <Image
-                                    src={alert.sender_img}
-                                    alt="알림 이미지"
-                                    fill
-                                    sizes="100%"
-                                    referrerPolicy="no-referrer"
-                                    className="object-cover rounded-full"
-                                  />
-                                </div>
-                                <div className="flex flex-col gap-1.5">
-                                  <div>
-                                    <span className="font-bold">
-                                      {commUtil.maskUserName(
-                                        alert.sender_name,
-                                        1,
-                                      )}
-                                    </span>
-                                    님이{" "}
-                                    <span className="font-bold">
-                                      [{alert.alert_page}]
-                                    </span>
-                                    에{" "}
-                                    {alert.alert_type === "comment"
-                                      ? "댓글"
-                                      : "답글"}
-                                    을 남겼습니다.
-                                  </div>
-                                  <Link
-                                    href={alert.alert_link}
-                                    className="flex flex-col hover:underline"
-                                  >
-                                    <div className="ellipsed-text">
-                                      {alert.sender_content}
-                                    </div>
-                                  </Link>
-                                  <div className="text-xs flex gap-2">
-                                    <div className="text-theme-9">
-                                      {commUtil.getTimeDiff(alert.created_at)}
-                                    </div>
-                                    <button
-                                      onClick={() =>
-                                        handleReadAlerts(
-                                          alert.alert_id,
-                                          alert.alert_read,
-                                        )
-                                      }
-                                      className={`${
-                                        alert.alert_read
-                                          ? "text-theme-9 cursor-default"
-                                          : "text-theme-h-1 dark:text-theme-f-8 hover:underline"
-                                      }`}
-                                    >
-                                      {alert.alert_read
-                                        ? "읽음"
-                                        : "읽음으로 표시"}
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                          </React.Fragment>
-                        );
-                      })}
-                    </div>
 
-                    {/* 알람이 없을 때 */}
-                    {data?.pages?.length === 0 && (
-                      <div className="w-full h-32 flex justify-center items-center text-sm text-theme-9">
-                        {user
-                          ? "알림이 없습니다."
-                          : "로그인 시 알림을 받을 수 있습니다."}
-                      </div>
-                    )}
-
-                    {/* 로그인 시 알림을 받을 수 있습니다. */}
-                    {!user && (
-                      <div className="w-full h-32 flex justify-center items-center text-sm text-theme-9">
-                        {user
-                          ? "알림이 없습니다."
-                          : "로그인 시 알림을 받을 수 있습니다."}
-                      </div>
-                    )}
-
-                    {/* 알림 더 보기 */}
-                    {hasNextPage && (
-                      <div className="mt-5 mb-5 w-full flex gap-1.5 justify-center items-center text-sm text-theme-h-1 dark:text-theme-f-8">
+              <AnimatePresence>
+                {isAlertActive && (
+                  <Motion
+                    ref={refAlertDiv}
+                    className="w-80 min-h-20 absolute -right-19 lg:-right-22 top-12 py-3 pb-12 rounded-lg drop-shadow-default dark:drop-shadow-dark cursor-default bg-theme-w dark:bg-theme-d-3"
+                  >
+                    <div className="mb-3 px-4 w-full flex justify-between text-xs">
+                      <h2 className="text-base font-medium text-theme-2 dark:text-theme-w">
+                        알림
+                      </h2>
+                      {user && (
                         <button
-                          onClick={handleMoreAlertClick}
-                          className={`${
-                            isLoading && "cursor-default"
-                          } hover:underline mt-0.5`}
+                          onClick={handleReadAllAlerts}
+                          className="text-theme-h-1 dark:text-theme-f-8 hover:underline"
                         >
-                          알림 더 보기
+                          모두 읽음 표시
                         </button>
-                        {isLoading && (
-                          <span className="loader w-3 h-3 border-2 border-theme-b dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8"></span>
-                        )}
+                      )}
+                    </div>
+                    <div className="w-full max-h-80 overflow-y-auto custom-sm-scrollbar border-y border-theme-b dark:border-theme-d-6">
+                      <div className="w-full text-sm">
+                        {data?.pages.map((page) => {
+                          return (
+                            <React.Fragment
+                              key={
+                                page?.nextId ? String(page.nextId) : "lastPage"
+                              }
+                            >
+                              {page?.alerts.map((alert: IAlert) => (
+                                <div
+                                  key={alert.alert_id}
+                                  className={`${
+                                    alert.alert_read
+                                      ? ""
+                                      : "bg-theme-h-e dark:bg-theme-f-8/10"
+                                  } w-full p-4 flex gap-3 border-b last:border-transparent border-theme-d dark:border-theme-d-4`}
+                                >
+                                  <div className="relative w-8 h-8 rounded-full shrink-0">
+                                    <Image
+                                      src={alert.sender_img}
+                                      alt="알림 이미지"
+                                      fill
+                                      sizes="100%"
+                                      referrerPolicy="no-referrer"
+                                      className="object-cover rounded-full"
+                                    />
+                                  </div>
+                                  <div className="flex flex-col gap-1.5">
+                                    <div>
+                                      <span className="font-bold">
+                                        {commUtil.maskUserName(
+                                          alert.sender_name,
+                                          1,
+                                        )}
+                                      </span>
+                                      님이{" "}
+                                      <span className="font-bold">
+                                        [{alert.alert_page}]
+                                      </span>
+                                      에{" "}
+                                      {alert.alert_type === "comment"
+                                        ? "댓글"
+                                        : "답글"}
+                                      을 남겼습니다.
+                                    </div>
+                                    <Link
+                                      href={alert.alert_link}
+                                      className="flex flex-col hover:underline"
+                                    >
+                                      <div className="ellipsed-text">
+                                        {alert.sender_content}
+                                      </div>
+                                    </Link>
+                                    <div className="text-xs flex gap-2">
+                                      <div className="text-theme-9">
+                                        {commUtil.getTimeDiff(alert.created_at)}
+                                      </div>
+                                      <button
+                                        onClick={() =>
+                                          handleReadAlerts(
+                                            alert.alert_id,
+                                            alert.alert_read,
+                                          )
+                                        }
+                                        className={`${
+                                          alert.alert_read
+                                            ? "text-theme-9 cursor-default"
+                                            : "text-theme-h-1 dark:text-theme-f-8 hover:underline"
+                                        }`}
+                                      >
+                                        {alert.alert_read
+                                          ? "읽음"
+                                          : "읽음으로 표시"}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </React.Fragment>
+                          );
+                        })}
                       </div>
-                    )}
-                  </div>
-                </div>
-              )}
+
+                      {/* 알람이 없을 때 */}
+                      {data?.pages?.length === 0 && (
+                        <div className="w-full h-32 flex justify-center items-center text-sm text-theme-9">
+                          {user
+                            ? "알림이 없습니다."
+                            : "로그인 시 알림을 받을 수 있습니다."}
+                        </div>
+                      )}
+
+                      {/* 로그인 시 알림을 받을 수 있습니다. */}
+                      {!user && (
+                        <div className="w-full h-32 flex justify-center items-center text-sm text-theme-9">
+                          {user
+                            ? "알림이 없습니다."
+                            : "로그인 시 알림을 받을 수 있습니다."}
+                        </div>
+                      )}
+
+                      {/* 알림 더 보기 */}
+                      {hasNextPage && (
+                        <div className="mt-5 mb-5 w-full flex gap-1.5 justify-center items-center text-sm text-theme-h-1 dark:text-theme-f-8">
+                          <button
+                            onClick={handleMoreAlertClick}
+                            className={`${
+                              isLoading && "cursor-default"
+                            } hover:underline mt-0.5`}
+                          >
+                            알림 더 보기
+                          </button>
+                          {isLoading && (
+                            <span className="loader w-3 h-3 border-2 border-theme-b dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8"></span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </Motion>
+                )}
+              </AnimatePresence>
             </div>
             <div className="relative mr-1.5 lg:mr-3">
               <label
@@ -636,159 +638,159 @@ export default function Header(props: IProps) {
                   <></>
                 )}
               </label>
-              {isMenuActive ? (
-                <div
-                  ref={refMenuDiv}
-                  className="animate-fade-in-account w-32 absolute right-0 top-10 px-4 py-3 rounded-lg drop-shadow-default dark:drop-shadow-dark cursor-default bg-theme-f dark:bg-theme-d-3"
-                >
-                  <Link
-                    href="https://github.com/fonts-archive"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center text-sm hover:text-theme-5 hover:dark:text-theme-d-c selection:bg-transparent"
+              <AnimatePresence>
+                {isMenuActive && (
+                  <Motion
+                    ref={refMenuDiv}
+                    className="w-32 absolute right-0 top-10 px-4 py-3 rounded-lg drop-shadow-default dark:drop-shadow-dark cursor-default bg-theme-f dark:bg-theme-d-3"
                   >
-                    <i className="fa-brands fa-github"></i>
-                    <span className="ml-1.5">깃허브</span>
-                  </Link>
-                  <Link
-                    href="/notices"
-                    className="flex items-center mt-1.5 text-sm hover:text-theme-5 hover:dark:text-theme-d-c selection:bg-transparent"
-                  >
-                    <i className="fa-solid fa-bell-concierge"></i>
-                    <span className="ml-1.5">공지사항</span>
-                  </Link>
-                  <Link
-                    href="/issue"
-                    className="flex items-center mt-1.5 text-sm hover:text-theme-5 hover:dark:text-theme-d-c selection:bg-transparent"
-                  >
-                    <i className="ml-px mr-px text-xs fa-regular fa-paper-plane"></i>
-                    <span className="ml-1.5">문의하기</span>
-                  </Link>
-                  {!user ? (
-                    <Button height={1.75} marginTop={0.625}>
-                      <Link
-                        href="/user/login"
-                        onClick={handleLoginClick}
-                        className="w-full h-full flex justify-center items-center text-sm"
-                      >
-                        로그인
-                      </Link>
-                    </Button>
-                  ) : (
-                    <div className="text-sm">
-                      <div className="w-full h-px bg-theme-b dark:bg-theme-d-6 my-2.5"></div>
-                      <div>
-                        {user.name}
-                        <span className="text-theme-5 dark:text-theme-d-c">
-                          {" "}
-                          님,
-                        </span>
-                      </div>
-                      <Link
-                        href="/user/info"
-                        className="flex items-center mt-1.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                      >
-                        <i className="text-base mr-1 bi bi-person-fill-gear"></i>
-                        프로필 정보
-                      </Link>
-                      <Link
-                        href="/?filter=liked"
-                        className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                      >
-                        <i className="ml-px mr-1.5 fa-regular fa-heart"></i>
-                        좋아요 목록
-                      </Link>
-                      <Link
-                        href="/user/comments"
-                        className="flex items-center mt-1 hover:text-theme-5 hover:dark:text-theme-d-c"
-                      >
-                        <i className="ml-px mr-1.5 fa-regular fa-comment"></i>
-                        댓글 목록
-                      </Link>
-                      {user.id === 1 ? (
-                        <>
-                          <div className="w-full h-px bg-theme-b dark:bg-theme-d-6 my-2.5"></div>
-                          <div>
-                            관리자
-                            <span className="text-theme-5 dark:text-theme-d-c">
-                              {" "}
-                              기능
-                            </span>
-                          </div>
-                          <Link
-                            href="/admin/font/list"
-                            className="flex items-center mt-1.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                          >
-                            <i className="ml-px mr-2 fa-solid fa-a"></i>
-                            폰트 목록
-                          </Link>
-                          <Link
-                            href="/admin/font/add"
-                            className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                          >
-                            <i className="ml-px mr-2 fa-solid fa-a"></i>
-                            폰트 추가
-                          </Link>
-                          <Link
-                            href="/admin/font/edit"
-                            className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                          >
-                            <i className="ml-px mr-2 fa-solid fa-a"></i>
-                            폰트 수정
-                          </Link>
-                          <Link
-                            href="/admin/user/list"
-                            className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                          >
-                            <i className="mr-1 text-base bi bi-person-fill-gear"></i>
-                            유저 목록
-                          </Link>
-                          <Link
-                            href="/admin/comment/list"
-                            className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                          >
-                            <i className="ml-px mr-1.5 fa-regular fa-comment"></i>
-                            댓글 목록
-                          </Link>
-                          <Link
-                            href="/admin/issue/list"
-                            className="flex items-center mt-1 hover:text-theme-5 hover:dark:text-theme-d-c"
-                          >
-                            <i className="ml-px mr-2 text-xs fa-regular fa-paper-plane"></i>
-                            문의 목록
-                          </Link>
-                          <Link
-                            href="/admin/notices/add"
-                            className="flex items-center mt-1 hover:text-theme-5 hover:dark:text-theme-d-c"
-                          >
-                            <i className="ml-0.5 mr-2 text-xs fa-regular fa-flag"></i>
-                            공지 추가
-                          </Link>
-                          <Link
-                            href="/admin/notices/list"
-                            className="flex items-center mt-1 hover:text-theme-5 hover:dark:text-theme-d-c"
-                          >
-                            <i className="ml-0.5 mr-2 text-xs fa-regular fa-flag"></i>
-                            공지 목록
-                          </Link>
-                        </>
-                      ) : (
-                        <></>
-                      )}
+                    <Link
+                      href="https://github.com/fonts-archive"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center text-sm hover:text-theme-5 hover:dark:text-theme-d-c selection:bg-transparent"
+                    >
+                      <i className="fa-brands fa-github"></i>
+                      <span className="ml-1.5">깃허브</span>
+                    </Link>
+                    <Link
+                      href="/notices"
+                      className="flex items-center mt-1.5 text-sm hover:text-theme-5 hover:dark:text-theme-d-c selection:bg-transparent"
+                    >
+                      <i className="fa-solid fa-bell-concierge"></i>
+                      <span className="ml-1.5">공지사항</span>
+                    </Link>
+                    <Link
+                      href="/issue"
+                      className="flex items-center mt-1.5 text-sm hover:text-theme-5 hover:dark:text-theme-d-c selection:bg-transparent"
+                    >
+                      <i className="ml-px mr-px text-xs fa-regular fa-paper-plane"></i>
+                      <span className="ml-1.5">문의하기</span>
+                    </Link>
+                    {!user ? (
                       <Button height={1.75} marginTop={0.625}>
-                        <button
-                          onClick={handleLogout}
+                        <Link
+                          href="/user/login"
+                          onClick={handleLoginClick}
                           className="w-full h-full flex justify-center items-center text-sm"
                         >
-                          로그아웃
-                        </button>
+                          로그인
+                        </Link>
                       </Button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <></>
-              )}
+                    ) : (
+                      <div className="text-sm">
+                        <div className="w-full h-px bg-theme-b dark:bg-theme-d-6 my-2.5"></div>
+                        <div>
+                          {user.name}
+                          <span className="text-theme-5 dark:text-theme-d-c">
+                            {" "}
+                            님,
+                          </span>
+                        </div>
+                        <Link
+                          href="/user/info"
+                          className="flex items-center mt-1.5 hover:text-theme-5 hover:dark:text-theme-d-c"
+                        >
+                          <i className="text-base mr-1 bi bi-person-fill-gear"></i>
+                          프로필 정보
+                        </Link>
+                        <Link
+                          href="/?filter=liked"
+                          className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
+                        >
+                          <i className="ml-px mr-1.5 fa-regular fa-heart"></i>
+                          좋아요 목록
+                        </Link>
+                        <Link
+                          href="/user/comments"
+                          className="flex items-center mt-1 hover:text-theme-5 hover:dark:text-theme-d-c"
+                        >
+                          <i className="ml-px mr-1.5 fa-regular fa-comment"></i>
+                          댓글 목록
+                        </Link>
+                        {user.id === 1 ? (
+                          <>
+                            <div className="w-full h-px bg-theme-b dark:bg-theme-d-6 my-2.5"></div>
+                            <div>
+                              관리자
+                              <span className="text-theme-5 dark:text-theme-d-c">
+                                {" "}
+                                기능
+                              </span>
+                            </div>
+                            <Link
+                              href="/admin/font/list"
+                              className="flex items-center mt-1.5 hover:text-theme-5 hover:dark:text-theme-d-c"
+                            >
+                              <i className="ml-px mr-2 fa-solid fa-a"></i>
+                              폰트 목록
+                            </Link>
+                            <Link
+                              href="/admin/font/add"
+                              className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
+                            >
+                              <i className="ml-px mr-2 fa-solid fa-a"></i>
+                              폰트 추가
+                            </Link>
+                            <Link
+                              href="/admin/font/edit"
+                              className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
+                            >
+                              <i className="ml-px mr-2 fa-solid fa-a"></i>
+                              폰트 수정
+                            </Link>
+                            <Link
+                              href="/admin/user/list"
+                              className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
+                            >
+                              <i className="mr-1 text-base bi bi-person-fill-gear"></i>
+                              유저 목록
+                            </Link>
+                            <Link
+                              href="/admin/comment/list"
+                              className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
+                            >
+                              <i className="ml-px mr-1.5 fa-regular fa-comment"></i>
+                              댓글 목록
+                            </Link>
+                            <Link
+                              href="/admin/issue/list"
+                              className="flex items-center mt-1 hover:text-theme-5 hover:dark:text-theme-d-c"
+                            >
+                              <i className="ml-px mr-2 text-xs fa-regular fa-paper-plane"></i>
+                              문의 목록
+                            </Link>
+                            <Link
+                              href="/admin/notices/add"
+                              className="flex items-center mt-1 hover:text-theme-5 hover:dark:text-theme-d-c"
+                            >
+                              <i className="ml-0.5 mr-2 text-xs fa-regular fa-flag"></i>
+                              공지 추가
+                            </Link>
+                            <Link
+                              href="/admin/notices/list"
+                              className="flex items-center mt-1 hover:text-theme-5 hover:dark:text-theme-d-c"
+                            >
+                              <i className="ml-0.5 mr-2 text-xs fa-regular fa-flag"></i>
+                              공지 목록
+                            </Link>
+                          </>
+                        ) : (
+                          <></>
+                        )}
+                        <Button height={1.75} marginTop={0.625}>
+                          <button
+                            onClick={handleLogout}
+                            className="w-full h-full flex justify-center items-center text-sm"
+                          >
+                            로그아웃
+                          </button>
+                        </Button>
+                      </div>
+                    )}
+                  </Motion>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </div>

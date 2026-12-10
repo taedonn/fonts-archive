@@ -3,14 +3,17 @@
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import Button from "@/modules/button";
 import TextInput from "@/modules/textInput";
+import { AnimatePresence } from "motion/react";
 import React, {
   Dispatch,
   SetStateAction,
+  useCallback,
   useEffect,
   useRef,
   useState,
 } from "react";
 import { comparePw, updatePw } from "../../functions/fnApiUser";
+import Motion from "../motion";
 
 interface IProps {
   display: boolean;
@@ -34,6 +37,7 @@ export default function ChangePwModal(props: IProps) {
    * =====================================================================
    */
   const refSearchOutside = useRef<HTMLDivElement>(null);
+  const previousOverflow = useRef<string>("");
 
   /**
    * =====================================================================
@@ -87,59 +91,93 @@ export default function ChangePwModal(props: IProps) {
     setNewPwConfirmVal(e.target.value);
   };
 
+  const resetPwForm = useCallback(() => {
+    setCurrentPwVal("");
+    setCurrentPwChk("");
+    setNewPwVal("");
+    setNewPwChk("");
+    setNewPwConfirmVal("");
+    setNewPwConfirmChk("");
+  }, []);
+
+  const handlePwClose = useCallback(() => {
+    setDisplay(false);
+  }, [resetPwForm]);
+
   /**
    * 비밀번호 변경
    * @returns {Promise<void>}
    */
-  const handlePwChangeClick = async (): Promise<void> => {
+  const handlePwChangeClick = useCallback(async (): Promise<void> => {
     // 비밀번호 패턴
     const pwPattern = /^(?=.*?[a-zA-Z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,20}$/;
 
-    if (currentPwVal === "") setCurrentPwChk("empty");
-    else if (newPwVal === "") setNewPwChk("empty");
-    else if (newPwVal == currentPwVal) setNewPwChk("unchanged");
-    else if (!pwPattern.test(newPwVal)) setNewPwChk("invalid");
-    else if (newPwConfirmVal === "") setNewPwConfirmVal("empty");
-    else if (newPwConfirmVal !== newPwVal) setNewPwConfirmChk("invalid");
-    else {
-      setIsLoading(true);
-
-      try {
-        const compareRes = await comparePw({
-          id: id,
-          pw: currentPwVal,
-          auth: auth,
-        });
-
-        if (compareRes.ok && compareRes.compare) {
-          const updateRes = await updatePw({
-            id: id,
-            pw: newPwVal,
-            auth: auth,
-          });
-
-          if (updateRes.ok) {
-            success();
-            setDisplay(false);
-            setCurrentPwVal("");
-            setCurrentPwChk("");
-            setNewPwVal("");
-            setNewPwChk("");
-            setNewPwConfirmVal("");
-            setNewPwConfirmChk("");
-          } else {
-            setCurrentPwChk("invalid");
-          }
-        } else {
-          setCurrentPwChk("invalid");
-        }
-      } catch {
-        setCurrentPwChk("invalid");
-      } finally {
-        setIsLoading(false);
-      }
+    if (currentPwVal === "") {
+      setCurrentPwChk("empty");
+      return;
     }
-  };
+    if (newPwVal === "") {
+      setNewPwChk("empty");
+      return;
+    }
+    if (newPwVal === currentPwVal) {
+      setNewPwChk("unchanged");
+      return;
+    }
+    if (!pwPattern.test(newPwVal)) {
+      setNewPwChk("invalid");
+      return;
+    }
+    if (newPwConfirmVal === "") {
+      setNewPwConfirmChk("empty");
+      return;
+    }
+    if (newPwConfirmVal !== newPwVal) {
+      setNewPwConfirmChk("invalid");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const compareRes = await comparePw({
+        id,
+        pw: currentPwVal,
+        auth,
+      });
+
+      if (!compareRes.ok || !compareRes.compare) {
+        setCurrentPwChk("invalid");
+        return;
+      }
+
+      const updateRes = await updatePw({
+        id,
+        pw: newPwVal,
+        auth,
+      });
+
+      if (!updateRes.ok) {
+        setCurrentPwChk("invalid");
+        return;
+      }
+
+      success();
+      handlePwClose();
+    } catch {
+      setCurrentPwChk("invalid");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [
+    currentPwVal,
+    newPwVal,
+    newPwConfirmVal,
+    id,
+    auth,
+    success,
+    handlePwClose,
+  ]);
 
   /**
    * =====================================================================
@@ -147,65 +185,70 @@ export default function ChangePwModal(props: IProps) {
    * =====================================================================
    */
   useEffect(() => {
+    if (!display) return;
+
     /**
      * 모달 영역 외 클릭 이벤트 핸들러
-     * @param {Event} e
-     * @returns {void}
      */
-    const handleClickOutside = (e: Event): void => {
+    const handleClickOutside = (e: MouseEvent): void => {
       if (
-        refSearchOutside?.current &&
+        refSearchOutside.current &&
         !refSearchOutside.current.contains(e.target as Node)
       ) {
-        setCurrentPwVal("");
-        setCurrentPwChk("");
-        setNewPwVal("");
-        setNewPwChk("");
-        setNewPwConfirmVal("");
-        setNewPwConfirmChk("");
-        setDisplay(false);
+        handlePwClose();
       }
     };
 
-    // ESC 키 입력 시 모달창 닫기
-    const keys: any = [];
-    const handleKeydown = (e: KeyboardEvent) => {
-      keys[e.key] = true;
-      if (display === true && keys["Escape"]) {
-        setCurrentPwVal("");
-        setCurrentPwChk("");
-        setNewPwVal("");
-        setNewPwChk("");
-        setNewPwConfirmVal("");
-        setNewPwConfirmChk("");
-        setDisplay(false);
+    /**
+     * 키보드 이벤트 핸들러
+     */
+    const handleKeydown = (e: KeyboardEvent): void => {
+      if (e.isComposing) return;
+
+      if (e.key === "Escape") {
+        handlePwClose();
       }
 
-      if (display === true && keys["Enter"]) {
-        handlePwChangeClick();
+      if (e.key === "Enter" && !e.repeat && !isLoading) {
+        e.preventDefault();
+        void handlePwChangeClick();
       }
-    };
-    const handleKeyup = (e: KeyboardEvent) => {
-      keys[e.key] = false;
     };
 
     document.addEventListener("mouseup", handleClickOutside);
-    window.addEventListener("keydown", handleKeydown, false);
-    window.addEventListener("keyup", handleKeyup, false);
+    window.addEventListener("keydown", handleKeydown);
+
     return () => {
       document.removeEventListener("mouseup", handleClickOutside);
       window.removeEventListener("keydown", handleKeydown);
-      window.removeEventListener("keyup", handleKeyup);
     };
-  }, []);
+  }, [display, isLoading, handlePwClose, handlePwChangeClick]);
+
+  /**
+   * 모달 활성화 시 body 스크롤 제어
+   */
+  useEffect(() => {
+    if (!display) return;
+
+    const body = document.body;
+    previousOverflow.current = body.style.overflow;
+    body.style.overflow = "hidden";
+
+    return () => {
+      body.style.overflow = previousOverflow.current;
+    };
+  }, [display]);
 
   return (
-    <>
+    <AnimatePresence>
       {display && (
-        <div className="w-full h-full fixed left-0 top-0 z-40 pt-24 tlg:pt-16 tlg:px-4 flex flex-col justify-start items-center backdrop-blur">
+        <Motion
+          type="zoomIn"
+          className="w-full h-full fixed left-0 top-0 z-40 pt-24 tlg:pt-16 tlg:px-4 flex flex-col justify-start items-center backdrop-blur"
+        >
           <div
             ref={refSearchOutside}
-            className="w-96 txs:w-full p-6 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark text-theme-2 dark:text-theme-w bg-theme-e dark:bg-theme-d-3"
+            className="w-96 txs:w-full p-6 relative rounded-lg drop-shadow-default dark:drop-shadow-dark text-theme-2 dark:text-theme-w bg-theme-e dark:bg-theme-d-3"
           >
             <div className="w-full flex flex-col">
               <div className="font-medium">비밀번호 변경 안내</div>
@@ -302,8 +345,8 @@ export default function ChangePwModal(props: IProps) {
               </form>
             </div>
           </div>
-        </div>
+        </Motion>
       )}
-    </>
+    </AnimatePresence>
   );
 }

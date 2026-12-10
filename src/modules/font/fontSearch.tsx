@@ -4,9 +4,11 @@ import { searchFontsByKeyword } from "@/functions/fnApiFont";
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import { useQuery } from "@tanstack/react-query";
 import { debounce } from "lodash";
+import { AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
+import Motion from "../motion";
 
 interface IProps {
   deviceType: "WINDOWS" | "MAC" | "IOS" | "AOS" | null;
@@ -227,12 +229,15 @@ export default function FontSearch(props: IProps) {
   }, [activeEl]);
 
   return (
-    <>
-      {isSearchActive ? (
-        <div className="w-full h-full fixed left-0 top-0 z-40 pt-16 lg:pt-24 tlg:px-4 flex flex-col items-center backdrop-blur text-theme-2 dark:text-theme-w">
+    <AnimatePresence>
+      {isSearchActive && (
+        <Motion
+          type="zoomIn"
+          className="w-full h-full fixed left-0 top-0 z-40 pt-16 lg:pt-24 tlg:px-4 flex flex-col items-center backdrop-blur text-theme-2 dark:text-theme-w"
+        >
           <div
             ref={outsideRef}
-            className="w-full lg:w-180 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-theme-w dark:bg-theme-d-2"
+            className="w-full lg:w-180 relative rounded-lg drop-shadow-default dark:drop-shadow-dark bg-theme-w dark:bg-theme-d-2"
           >
             <div className="w-full flex flex-col">
               <div className="w-full h-14 tlg:h-12 px-14 relative flex justify-center items-center border-b border-theme-b dark:border-theme-d-6">
@@ -334,10 +339,8 @@ export default function FontSearch(props: IProps) {
               </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <></>
+        </Motion>
       )}
-    </>
+    </AnimatePresence>
   );
 }

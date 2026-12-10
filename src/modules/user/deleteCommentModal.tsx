@@ -2,9 +2,11 @@
 
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import Button from "@/modules/button";
+import { AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { deleteComment, deleteCommentByAdmin } from "../../functions/fnApiUser";
+import Motion from "../motion";
 
 interface IProps {
   display: boolean;
@@ -48,33 +50,25 @@ export default function DeleteCommentModal(props: IProps) {
    * 댓글 삭제
    * @returns {Promise<void>}
    */
-  const deleteCommentByUser = async (): Promise<void> => {
-    if (admin) {
-      try {
-        const res = await deleteCommentByAdmin({
-          font_id: font_id,
-          comment_id: comment_id,
-          bundle_id: bundle_id,
-        });
+  const deleteCommentByUser = useCallback(async (): Promise<void> => {
+    try {
+      const params = {
+        font_id,
+        comment_id,
+        bundle_id,
+      };
 
-        if (res.ok) router.refresh();
-      } finally {
-        close();
-      }
-    } else {
-      try {
-        const res = await deleteComment({
-          font_id: font_id,
-          comment_id: comment_id,
-          bundle_id: bundle_id,
-        });
+      const res = admin
+        ? await deleteCommentByAdmin(params)
+        : await deleteComment(params);
 
-        if (res.ok) router.refresh();
-      } finally {
-        close();
+      if (res.ok) {
+        router.refresh();
       }
+    } finally {
+      close();
     }
-  };
+  }, [admin, font_id, comment_id, bundle_id, router, close]);
 
   /**
    * =====================================================================
@@ -82,41 +76,42 @@ export default function DeleteCommentModal(props: IProps) {
    * =====================================================================
    */
   useEffect(() => {
+    if (!display) return;
+
     /**
      * 모달 영역 외 클릭 이벤트 핸들러
-     * @param {Event} e
-     * @returns {void}
      */
-    const handleClickOutside = (e: Event): void => {
-      if (thisModal?.current && !thisModal.current.contains(e.target as Node)) {
+    const handleClickOutside = (e: MouseEvent): void => {
+      if (thisModal.current && !thisModal.current.contains(e.target as Node)) {
         close();
       }
     };
 
-    // ESC 키 입력 시 모달창 닫기
-    const keys: any = [];
-    const handleKeydown = (e: KeyboardEvent) => {
-      keys[e.key] = true;
-      if (display === true && keys["Escape"]) {
+    /**
+     * 키보드 이벤트 핸들러
+     */
+    const handleKeydown = (e: KeyboardEvent): void => {
+      if (e.isComposing || e.repeat) return;
+
+      if (e.key === "Escape") {
         close();
       }
-      if (display === true && keys["Enter"]) {
-        deleteCommentByUser();
+
+      if (e.key === "Enter") {
+        e.preventDefault();
+        void deleteCommentByUser();
       }
-    };
-    const handleKeyup = (e: KeyboardEvent) => {
-      keys[e.key] = false;
     };
 
     document.addEventListener("mouseup", handleClickOutside);
-    window.addEventListener("keydown", handleKeydown, false);
-    window.addEventListener("keyup", handleKeyup, false);
+    window.addEventListener("keydown", handleKeydown);
+
     return () => {
       document.removeEventListener("mouseup", handleClickOutside);
       window.removeEventListener("keydown", handleKeydown);
-      window.removeEventListener("keyup", handleKeyup);
     };
-  }, []);
+  }, [display, close, deleteCommentByUser]);
+
   // 팝업 활성화 여부 변경 감지
   useEffect(() => {
     const body = document.body;
@@ -125,12 +120,15 @@ export default function DeleteCommentModal(props: IProps) {
   }, [display]);
 
   return (
-    <>
+    <AnimatePresence>
       {display && (
-        <div className="w-full h-full fixed left-0 top-0 z-40 pt-16 lg:pt-24 tlg:px-4 flex flex-col items-center backdrop-blur text-theme-2 dark:text-theme-w">
+        <Motion
+          type="zoomIn"
+          className="w-full h-full fixed left-0 top-0 z-40 pt-16 lg:pt-24 tlg:px-4 flex flex-col items-center backdrop-blur text-theme-2 dark:text-theme-w"
+        >
           <div
             ref={thisModal}
-            className="w-full sm:w-96 p-6 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-theme-e dark:bg-theme-d-3"
+            className="w-full sm:w-96 p-6 relative rounded-lg drop-shadow-default dark:drop-shadow-dark bg-theme-e dark:bg-theme-d-3"
           >
             <div className="w-full flex flex-col">
               <div className="font-medium">댓글 삭제</div>
@@ -171,8 +169,8 @@ export default function DeleteCommentModal(props: IProps) {
               </div>
             </div>
           </div>
-        </div>
+        </Motion>
       )}
-    </>
+    </AnimatePresence>
   );
 }

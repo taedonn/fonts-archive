@@ -1,6 +1,8 @@
+import { authOptions } from "@/libs/auth";
 import { getDeviceTypeServer } from "@/libs/common";
 import Footer from "@/modules/footer";
 import ToTop from "@/modules/toTop";
+import { getServerSession } from "next-auth";
 import { cookies, headers } from "next/headers";
 import Header from "../../modules/header";
 
@@ -22,10 +24,14 @@ export default async function MainLayoutServerProvider({
   const cookieStore = await cookies();
   // 컬러
   const theme = cookieStore.get("theme")?.value;
+  // 세션
+  const session = await getServerSession(authOptions);
+  // 유저
+  const user = session?.user as ISessionUser | undefined;
 
   return (
     <>
-      <Header deviceType={deviceType} theme={theme} />
+      <Header deviceType={deviceType} theme={theme} user={user} />
       {children}
       <Footer />
       <ToTop />

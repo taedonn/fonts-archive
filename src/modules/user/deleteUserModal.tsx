@@ -3,15 +3,18 @@
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import Button from "@/modules/button";
 import TextInput from "@/modules/textInput";
+import { AnimatePresence } from "motion/react";
 import { signOut } from "next-auth/react";
 import React, {
   Dispatch,
   SetStateAction,
+  useCallback,
   useEffect,
   useRef,
   useState,
 } from "react";
 import { deleteUserInfo } from "../../functions/fnApiUser";
+import Motion from "../motion";
 
 interface IProps {
   display: boolean;
@@ -33,6 +36,8 @@ export default function DeleteUserModal(props: IProps) {
    * =====================================================================
    */
   const refSearchOutside = useRef<HTMLDivElement>(null);
+  const isSubmitting = useRef<boolean>(false);
+  const previousOverflow = useRef<string>("");
 
   /**
    * =====================================================================
@@ -49,100 +54,137 @@ export default function DeleteUserModal(props: IProps) {
    * =====================================================================
    */
   /**
+   * 입력값 초기화
+   * @returns {void}
+   */
+  const resetInput = useCallback((): void => {
+    setInputVal("");
+    setInputChk("");
+  }, []);
+
+  /**
    * 회원 탈퇴 여부 변경 이벤트 핸들러
    * @param {React.ChangeEvent<HTMLInputElement>} e
    * @returns {void}
    */
-  const handleDeleteValChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ): void => {
-    setInputChk("");
-    setInputVal(e.target.value);
-  };
+  const handleDeleteValChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>): void => {
+      setInputChk("");
+      setInputVal(e.target.value);
+    },
+    [],
+  );
 
   /**
    * 회원 탈퇴 버튼 클릭 이벤트 핸들러
    * @returns {Promise<void>}
    */
-  const handleDeleteBtnClick = async (): Promise<void> => {
-    if (inputVal === "") {
-      // "입력칸이 비어있습니다." 표시
+  const handleDeleteBtnClick = useCallback(async (): Promise<void> => {
+    if (isSubmitting.current) return;
+
+    if (inputVal.trim() === "") {
       setInputChk("empty");
-    } else if (inputVal !== user.user_id + "/탈퇴한다") {
-      // "입력값이 일치하지 않습니다." 표시
-      setInputChk("wrong-val");
-    } else {
-      setIsLoading(true);
-
-      try {
-        const res = await deleteUserInfo({
-          user_no: user.user_no,
-          file_name: `fonts-archive-user-${user.user_no}-profile-img.`,
-        });
-
-        if (res.ok) signOut({ callbackUrl: "/" });
-      } finally {
-        setIsLoading(false);
-      }
+      return;
     }
-  };
+
+    if (inputVal !== `${user.user_id}/탈퇴한다`) {
+      setInputChk("wrong-val");
+      return;
+    }
+
+    isSubmitting.current = true;
+    setIsLoading(true);
+
+    try {
+      const res = await deleteUserInfo({
+        user_no: user.user_no,
+        file_name: `fonts-archive-user-${user.user_no}-profile-img.`,
+      });
+
+      if (res.ok) {
+        await signOut({ callbackUrl: "/" });
+      }
+    } finally {
+      isSubmitting.current = false;
+      setIsLoading(false);
+    }
+  }, [inputVal, user]);
+
+  /**
+   * 모달 닫기
+   * @returns {void}
+   */
+  const handleClose = useCallback((): void => {
+    resetInput();
+    setDisplay(false);
+  }, [resetInput, setDisplay]);
 
   /**
    * =====================================================================
    *  useEffect 선언부
    * =====================================================================
    */
+  /**
+   * 모달 외부 클릭 및 키보드 이벤트
+   */
   useEffect(() => {
-    /**
-     * 모달 영역 외 클릭 이벤트 핸들러
-     * @param {Event} e
-     * @returns {void}
-     */
-    const handleClickOutside = (e: Event): void => {
+    if (!display) return;
+
+    const handleClickOutside = (e: MouseEvent): void => {
       if (
-        refSearchOutside?.current &&
+        refSearchOutside.current &&
         !refSearchOutside.current.contains(e.target as Node)
       ) {
-        setInputVal("");
-        setInputChk("");
-        setDisplay(false);
+        handleClose();
       }
     };
 
-    // ESC 키 입력 시 모달창 닫기
-    const keys: any = [];
-    const handleKeydown = (e: KeyboardEvent) => {
-      keys[e.key] = true;
-      if (display === true && keys["Escape"]) {
-        setInputVal("");
-        setInputChk("");
-        setDisplay(false);
+    const handleKeydown = (e: KeyboardEvent): void => {
+      if (e.key === "Escape") {
+        handleClose();
+        return;
       }
-      if (display === true && keys["Enter"]) {
-        handleDeleteBtnClick();
+
+      if (e.key === "Enter") {
+        e.preventDefault();
+        void handleDeleteBtnClick();
       }
-    };
-    const handleKeyup = (e: KeyboardEvent) => {
-      keys[e.key] = false;
     };
 
-    document.addEventListener("mouseup", handleClickOutside);
-    window.addEventListener("keydown", handleKeydown, false);
-    window.addEventListener("keyup", handleKeyup, false);
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeydown);
+
     return () => {
-      document.removeEventListener("mouseup", handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
       window.removeEventListener("keydown", handleKeydown);
-      window.removeEventListener("keyup", handleKeyup);
     };
-  }, []);
+  }, [display, handleClose, handleDeleteBtnClick]);
+
+  /**
+   * 모달 활성화 시 body 스크롤 제어
+   */
+  useEffect(() => {
+    if (!display) return;
+
+    const body = document.body;
+    previousOverflow.current = body.style.overflow;
+    body.style.overflow = "hidden";
+
+    return () => {
+      body.style.overflow = previousOverflow.current;
+    };
+  }, [display]);
 
   return (
-    <>
+    <AnimatePresence>
       {display && (
-        <div className="w-full h-full fixed left-0 top-0 z-40 pt-24 tlg:pt-16 tlg:px-4 flex flex-col justify-start items-center backdrop-blur">
+        <Motion
+          type="zoomIn"
+          className="w-full h-full fixed left-0 top-0 z-40 pt-24 tlg:pt-16 tlg:px-4 flex flex-col justify-start items-center backdrop-blur"
+        >
           <div
             ref={refSearchOutside}
-            className="w-96 txs:w-full p-6 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-theme-e dark:bg-theme-d-3"
+            className="w-96 txs:w-full p-6 relative rounded-lg drop-shadow-default dark:drop-shadow-dark bg-theme-e dark:bg-theme-d-3"
           >
             <div className="w-full flex flex-col text-theme-2 dark:text-theme-w">
               <div className="font-medium text-theme-2 dark:text-theme-w">
@@ -199,8 +241,8 @@ export default function DeleteUserModal(props: IProps) {
               </Button>
             </div>
           </div>
-        </div>
+        </Motion>
       )}
-    </>
+    </AnimatePresence>
   );
 }

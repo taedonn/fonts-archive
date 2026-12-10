@@ -6,14 +6,20 @@ import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import AdSense from "@/modules/adSense";
 import DummyText from "@/modules/font/dummyText";
 import SkeletonBox from "@/modules/font/skeletonBox";
-import { ISearchFontsRes } from "@/types/fontTypes";
-import { InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
+import { ISearchFontsData, ISearchFontsRes } from "@/types/fontTypes";
+import {
+  InfiniteData,
+  useInfiniteQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { throttle } from "lodash";
+import { AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useMemo, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { searchFonts } from "../../functions/fnApiFont";
+import Motion from "../motion";
 
 interface IProps {
   expand: boolean;
@@ -26,18 +32,6 @@ interface IProps {
   searchword: string;
   text: string;
 }
-
-type IQueryKey = readonly [
-  "fonts",
-  {
-    license: string;
-    lang: string;
-    type: string;
-    sort: string;
-    searchword: string;
-    filter: string;
-  },
-];
 
 export default function FontBox(props: IProps) {
   /**
@@ -56,6 +50,8 @@ export default function FontBox(props: IProps) {
   const FontFaceObserver = require("fontfaceobserver");
   // 알럿 커스텀 훅
   const { showLoginAlert, hideLoginAlert } = useAlert();
+  // 쿼리 클라이언트
+  const queryClient = useQueryClient();
 
   /**
    * =====================================================================
@@ -116,19 +112,17 @@ export default function FontBox(props: IProps) {
     setHoverDisplay(false);
 
     try {
-      const params = {
+      const res = await updateLikes({
         code: e.target.id,
         id: String(user.id),
         email: user.email,
         provider: user.provider,
-      };
-
-      let hoverEl = e.target.nextSibling?.nextSibling as HTMLDivElement;
-
-      const res = await updateLikes(params);
+      });
       if (res.ok) {
-        if (res.like) hoverEl.innerText = "좋아요 해제";
-        else hoverEl.innerText = "좋아요";
+        await queryClient.invalidateQueries({
+          queryKey: ["searchFonts"],
+          type: "all",
+        });
       }
     } finally {
       setHoverDisplay(true);
@@ -136,15 +130,12 @@ export default function FontBox(props: IProps) {
   };
 
   /**
-   * 렌더링 시 좋아요 되어있는 폰트들은 체크된 상태로 변경
+   * 폰트 좋아요 여부
    * @param {number} fontId
    * @param {any} liked_user
    * @returns {boolean}
    */
-  const handleDefaultLike = (
-    fontId: number,
-    liked_user: ILikedUser[],
-  ): boolean => {
+  const handleLike = (fontId: number, liked_user: ILikedUser[]): boolean => {
     if (!user) return false;
     else {
       const liked = liked_user.some(
@@ -171,10 +162,20 @@ export default function FontBox(props: IProps) {
     ISearchFontsRes,
     Error,
     InfiniteData<ISearchFontsRes>,
-    IQueryKey,
+    (string | number | undefined)[],
     string
   >({
-    queryKey: ["fonts", { license, lang, type, sort, searchword, filter }],
+    queryKey: [
+      "searchFonts",
+      pathname,
+      user?.id,
+      license,
+      lang,
+      type,
+      sort,
+      searchword,
+      filter,
+    ],
     queryFn: async ({ pageParam }) => {
       try {
         const res = await searchFonts({
@@ -188,22 +189,24 @@ export default function FontBox(props: IProps) {
           filter: filter,
         });
 
-        return res;
-      } catch {
-        return {
-          ok: false,
-          msg: "",
-          fonts: [],
-          nextId: null,
-          sort: null,
-        };
-      }
+        if (res.ok && res.fonts) {
+          return res;
+        }
+      } catch {}
+
+      return {
+        ok: false,
+        msg: "",
+        fonts: [],
+        nextId: null,
+        sort: null,
+      };
     },
     initialPageParam: "",
-    getNextPageParam: (lastPage) =>
-      lastPage.nextId ? String(lastPage.nextId) : undefined,
+    getNextPageParam: (lastPage) => {
+      return lastPage.nextId ? String(lastPage.nextId) : undefined;
+    },
     refetchOnWindowFocus: false,
-    staleTime: 60 * 1000,
   });
 
   /**
@@ -298,108 +301,96 @@ export default function FontBox(props: IProps) {
             {data &&
               data.pages.map((page) => {
                 return (
-                  <React.Fragment key={page.nextId ?? "lastPage"}>
-                    {page.fonts?.map(
-                      (font: {
-                        code: number;
-                        name: string;
-                        lang: string;
-                        date: string;
-                        source: string;
-                        font_family: string;
-                        font_type: string;
-                        cdn_url: string;
-                        liked_user: ILikedUser[];
-                      }) => (
-                        <div
-                          aria-label="font-link"
-                          key={font.code}
-                          className="w-full group/wrap relative pt-6 lg:pt-8 pb-2 hover:rounded-lg border-t first:border-t-0 last:border-b border-theme-b dark:border-theme-d-6 hover:[&+div]:border-t-transparent hover:border-transparent hover:dark:border-transparent hover:bg-theme-e hover:dark:bg-theme-d-4 animate-fade-in-fontbox cursor-pointer"
-                        >
-                          <Link
-                            href={`/post/${font.font_family.replaceAll(
-                              " ",
-                              "+",
-                            )}`}
-                            className="w-full h-full absolute z-10 left-0 top-0"
-                          ></Link>
-                          <link
-                            href={font.cdn_url}
-                            rel="stylesheet"
-                            type="text/css"
-                            itemProp="url"
-                          ></link>
-                          <div className="w-max pl-4 lg:pl-8 lg:relative flex tlg:flex-col lg:items-center">
-                            <div className="text-lg lg:text-xl tlg:mb-2">
-                              {font.name}
-                            </div>
-                            <div className="lg:ml-3">
-                              by<span className="ml-2">{font.source}</span>
-                            </div>
-                            <div className="group absolute z-20 right-8 lg:-right-4 top-12 lg:top-1/2 translate-x-full -translate-y-1/2">
-                              <input
-                                onClick={handleLikeClick}
-                                onChange={handleLikeChange}
-                                type="checkbox"
-                                id={font.code.toString()}
-                                className="peer hidden"
-                                disabled={hoverDisplay ? false : true}
-                                defaultChecked={handleDefaultLike(
-                                  font.code,
-                                  font.liked_user,
-                                )}
-                              />
-                              <label
-                                htmlFor={font.code.toString()}
-                                onMouseDown={(e) => onMouseDown(e, 0.8, true)}
-                                onMouseUp={onMouseUp}
-                                onMouseOut={onMouseOut}
-                                className="block group cursor-pointer"
-                              >
-                                <i className="block group-peer-checked:hidden text-lg lg:text-xl bi bi-heart"></i>
-                                <i className="hidden group-peer-checked:block text-lg lg:text-xl text-theme-h-r bi bi-heart-fill"></i>
-                              </label>
-                              <div
-                                className={`${
-                                  hoverDisplay === true
-                                    ? "group-hover:block"
-                                    : "group-hover:hidden"
-                                } w-max absolute z-10 left-1/2 top-8 px-3 py-1.5 text-[0.813rem] leading-none origin-top rounded hidden group-hover:animate-hover-delay bg-theme-5 dark:bg-theme-d-4 text-theme-w dark:text-theme-f-8 dark:drop-shadow-dark`}
-                              >
-                                {handleDefaultLike(
-                                  font.code,
-                                  font.liked_user,
-                                ) === false
-                                  ? "좋아요"
-                                  : "좋아요 해제"}
-                              </div>
-                            </div>
+                  <AnimatePresence key={page.nextId ?? "lastPage"}>
+                    {page.fonts?.map((font: ISearchFontsData) => (
+                      <Motion
+                        aria-label="font-link"
+                        key={font.code}
+                        className="w-full group/wrap relative pt-6 lg:pt-8 pb-2 hover:rounded-lg border-t first:border-t-0 last:border-b border-theme-b dark:border-theme-d-6 hover:[&+div]:border-t-transparent hover:border-transparent hover:dark:border-transparent hover:bg-theme-e hover:dark:bg-theme-d-4 cursor-pointer"
+                      >
+                        <Link
+                          href={`/post/${font.font_family.replaceAll(
+                            " ",
+                            "+",
+                          )}`}
+                          className="w-full h-full absolute z-2 left-0 top-0"
+                        ></Link>
+                        <link
+                          href={font.cdn_url}
+                          rel="stylesheet"
+                          type="text/css"
+                          itemProp="url"
+                        ></link>
+                        <div className="w-max pl-4 lg:pl-8 lg:relative flex tlg:flex-col lg:items-center">
+                          <div className="text-lg lg:text-xl tlg:mb-2">
+                            {font.name}
                           </div>
-                          <div className="w-full relative py-4 lg:py-6 overflow-hidden">
-                            <div
-                              style={{
-                                fontFamily: "'" + font.font_family + "'",
-                              }}
-                              className="w-full pl-4 lg:pl-8 text-3xl lg:text-4xl text-normal"
+                          <div className="lg:ml-3">
+                            by<span className="ml-2">{font.source}</span>
+                          </div>
+                          <div className="group absolute z-3 right-8 lg:-right-4 top-12 lg:top-1/2 translate-x-full -translate-y-1/2">
+                            <input
+                              onClick={handleLikeClick}
+                              onChange={handleLikeChange}
+                              type="checkbox"
+                              id={font.code.toString()}
+                              className="peer hidden"
+                              disabled={hoverDisplay ? false : true}
+                              defaultChecked={handleLike(
+                                font.code,
+                                font.liked_user,
+                              )}
+                            />
+                            <label
+                              htmlFor={font.code.toString()}
+                              onMouseDown={(e) => onMouseDown(e, 0.8, true)}
+                              onMouseUp={onMouseUp}
+                              onMouseOut={onMouseOut}
+                              className="block group cursor-pointer"
                             >
-                              <p
-                                className={`${
-                                  font.code + "-text"
-                                } whitespace-nowrap text-theme-b dark:text-theme-d-6`}
-                              >
-                                <DummyText
-                                  lang={font.lang}
-                                  text={text}
-                                  num={randomNum}
-                                />
-                              </p>
+                              <i className="block group-peer-checked:hidden text-lg lg:text-xl bi bi-heart" />
+                              <i className="hidden group-peer-checked:block text-lg lg:text-xl text-theme-h-r bi bi-heart-fill" />
+                            </label>
+                            <div
+                              className={`${
+                                hoverDisplay === true
+                                  ? "group-hover:block"
+                                  : "group-hover:hidden"
+                              } w-max absolute z-10 left-1/2 top-8 px-3 py-1.5 text-[0.813rem] leading-none origin-top rounded hidden group-hover:animate-hover-delay bg-theme-5 dark:bg-theme-d-4 text-theme-w dark:text-theme-f-8 dark:drop-shadow-dark`}
+                            >
+                              <span className="hidden group-has-checked:inline">
+                                좋아요 해제
+                              </span>
+                              <span className="inline group-has-checked:hidden">
+                                좋아요
+                              </span>
                             </div>
-                            <div className="w-40 h-14 absolute right-0 top-1/2 -translate-y-1/2 bg-linear-to-l from-theme-w dark:from-theme-d-2 from-25% group-hover/wrap:from-theme-e group-hover/wrap:dark:from-theme-d-4"></div>
                           </div>
                         </div>
-                      ),
-                    )}
-                  </React.Fragment>
+                        <div className="w-full relative py-4 lg:py-6 overflow-hidden">
+                          <div
+                            style={{
+                              fontFamily: "'" + font.font_family + "'",
+                            }}
+                            className="w-full pl-4 lg:pl-8 text-3xl lg:text-4xl text-normal"
+                          >
+                            <p
+                              className={`${
+                                font.code + "-text"
+                              } whitespace-nowrap text-theme-b dark:text-theme-d-6`}
+                            >
+                              <DummyText
+                                lang={font.lang}
+                                text={text}
+                                num={randomNum}
+                              />
+                            </p>
+                          </div>
+                          <div className="w-40 h-14 absolute right-0 top-1/2 -translate-y-1/2 bg-linear-to-l from-theme-w dark:from-theme-d-2 from-25% group-hover/wrap:from-theme-e group-hover/wrap:dark:from-theme-d-4"></div>
+                        </div>
+                      </Motion>
+                    ))}
+                  </AnimatePresence>
                 );
               })}
           </div>
