@@ -91,9 +91,9 @@ export default function ToTop() {
       <div
         ref={button}
         onClick={goUp}
-        className="invisible opacity-0 w-full h-full rounded-full absolute right-0 bottom-0 flex flex-row justify-center items-center mt-2 tlg:mt-1.5 duration-200 cursor-pointer bg-h-e dark:bg-f-8 group-hover:bg-h-1 group-hover:dark:bg-f-9 drop-default-tooltip"
+        className="invisible opacity-0 w-full h-full rounded-full absolute right-0 bottom-0 flex flex-row justify-center items-center mt-2 tlg:mt-1.5 duration-200 cursor-pointer bg-theme-h-e dark:bg-theme-f-8 group-hover:bg-theme-h-1 group-hover:dark:bg-theme-f-9 drop-default-tooltip"
       >
-        <i className="text-lg text-h-1 dark:text-d-2 group-hover:text-white group-hover:dark:text-d-2 fa-solid fa-angle-up"></i>
+        <i className="text-lg text-theme-h-1 dark:text-theme-d-2 group-hover:text-theme-w group-hover:dark:text-theme-d-2 fa-solid fa-angle-up"></i>
       </div>
     </div>
   );

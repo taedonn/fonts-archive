@@ -33,8 +33,10 @@ export default function SearchInput(props: IProps) {
       style={{ marginTop: marginTop + "rem" }}
       defaultValue={value}
       className={`${
-        color === "" ? "bg-l-e dark:bg-d-4" : "bg-l-f dark:bg-d-3"
-      } w-80 px-3.5 py-3 text-base rounded-lg border-2 border-transparent focus:border-h-1 focus:dark:border-f-8 text-l-2 dark:text-white placeholder:text-l-5 dark:placeholder:text-d-c`}
+        color === ""
+          ? "bg-theme-e dark:bg-theme-d-4"
+          : "bg-theme-f dark:bg-theme-d-3"
+      } w-80 px-3.5 py-3 text-base rounded-lg border-2 border-transparent focus:border-theme-h-1 focus:dark:border-theme-f-8 text-theme-2 dark:text-theme-w placeholder:text-theme-5 dark:placeholder:text-theme-d-c`}
     />
   );
 }

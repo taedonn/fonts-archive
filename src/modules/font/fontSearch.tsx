@@ -229,52 +229,52 @@ export default function FontSearch(props: IProps) {
   return (
     <>
       {isSearchActive ? (
-        <div className="w-full h-full fixed left-0 top-0 z-40 pt-16 lg:pt-24 tlg:px-4 flex flex-col items-center backdrop-blur text-l-2 dark:text-white">
+        <div className="w-full h-full fixed left-0 top-0 z-40 pt-16 lg:pt-24 tlg:px-4 flex flex-col items-center backdrop-blur text-theme-2 dark:text-theme-w">
           <div
             ref={outsideRef}
-            className="w-full lg:w-180 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-white dark:bg-d-2"
+            className="w-full lg:w-180 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-theme-w dark:bg-theme-d-2"
           >
             <div className="w-full flex flex-col">
-              <div className="w-full h-14 tlg:h-12 px-14 relative flex justify-center items-center border-b border-l-b dark:border-d-6">
+              <div className="w-full h-14 tlg:h-12 px-14 relative flex justify-center items-center border-b border-theme-b dark:border-theme-d-6">
                 <i className="tlg:text-sm absolute left-5 top-1/2 -translate-y-1/2 fa-solid fa-magnifying-glass"></i>
                 <input
                   onChange={handleSearch}
                   type="text"
                   placeholder="폰트 검색하기..."
                   autoFocus
-                  className="w-full h-full leading-none placeholder-l-5 dark:placeholder-d-c bg-transparent"
+                  className="w-full h-full leading-none placeholder-theme-5 dark:placeholder-theme-d-c bg-transparent"
                 />
                 <button
                   onClick={handleClose}
-                  className="w-8 h-8 absolute right-3 top-1/2 -translate-y-1/2 rounded-full hover:bg-l-e hover:dark:bg-d-3"
+                  className="w-8 h-8 absolute right-3 top-1/2 -translate-y-1/2 rounded-full hover:bg-theme-e hover:dark:bg-theme-d-3"
                 >
                   <i className="fa-solid fa-xmark"></i>
                 </button>
-                <div className="w-[calc(100%-0.25rem)] h-6 absolute z-10 left-0 -bottom-px translate-y-full bg-linear-to-b from-white dark:from-d-2"></div>
+                <div className="w-[calc(100%-0.25rem)] h-6 absolute z-10 left-0 -bottom-px translate-y-full bg-linear-to-b from-theme-w dark:from-theme-d-2"></div>
               </div>
               <div
                 ref={parentRef}
-                className="custom-sm-scrollbar w-full min-h-30 lg:min-h-37.5 max-h-125 relative overflow-auto"
+                className="custom-sm-scrollbar w-full min-h-30 lg:min-h-37.5 max-theme-h-125 relative overflow-auto"
               >
                 {isLoading || isRefetching ? (
                   <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center">
-                    <span className="loader w-9 h-9 border-2 border-h-e dark:border-d-9 border-b-h-1 dark:border-b-f-8"></span>
+                    <span className="loader w-9 h-9 border-2 border-theme-h-e dark:border-theme-d-9 border-b-theme-h-1 dark:border-b-theme-f-8"></span>
                   </div>
                 ) : !data ? (
-                  <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center tlg:text-sm text-l-5 dark:text-d-c">
-                    <span className="text-l-2 dark:text-white font-medium mr-2">
+                  <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center tlg:text-sm text-theme-5 dark:text-theme-d-c">
+                    <span className="text-theme-2 dark:text-theme-w font-medium mr-2">
                       영문/한글 폰트 이름,
                     </span>{" "}
                     또는{" "}
-                    <span className="text-l-2 dark:text-white font-medium ml-2">
+                    <span className="text-theme-2 dark:text-theme-w font-medium ml-2">
                       회사 이름
                     </span>
                     을 검색해 주세요.
                   </div>
                 ) : data.length === 0 ? (
-                  <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center tlg:text-sm text-l-5 dark:text-d-c">
+                  <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center tlg:text-sm text-theme-5 dark:text-theme-d-c">
                     &quot;
-                    <span className="text-l-2 dark:text-white font-medium">
+                    <span className="text-theme-2 dark:text-theme-w font-medium">
                       {keyword}
                     </span>
                     &quot; 에 대한 검색 결과가 없습니다.
@@ -306,18 +306,18 @@ export default function FontSearch(props: IProps) {
                             onMouseDown={(e) => onMouseDown(e, 0.95, true)}
                             onMouseUp={onMouseUp}
                             onMouseOut={onMouseOut}
-                            className="px-4 mt-2.5 first:mt-0 w-full h-12 lg:h-16 gap-3 relative flex items-center rounded-lg bg-l-f dark:bg-d-3 cursor-pointer"
+                            className="px-4 mt-2.5 first:mt-0 w-full h-12 lg:h-16 gap-3 relative flex items-center rounded-lg bg-theme-f dark:bg-theme-d-3 cursor-pointer"
                           >
-                            <div className="when-active-1 w-6 h-6 rounded-md flex justify-center items-center bg-l-e dark:bg-d-4">
+                            <div className="when-active-1 w-6 h-6 rounded-md flex justify-center items-center bg-theme-e dark:bg-theme-d-4">
                               <i className="when-active-2 text-sm fa-solid fa-hashtag"></i>
                             </div>
                             <div className="when-active-3 font-medium">
                               {font.name}
                             </div>
-                            <div className="when-active-4 text-sm text-l-5 dark:text-d-c font-normal tlg:hidden">
+                            <div className="when-active-4 text-sm text-theme-5 dark:text-theme-d-c font-normal tlg:hidden">
                               {font.font_family}
                             </div>
-                            <div className="when-active-5 text-sm text-l-5 dark:text-d-c font-normal tlg:hidden">
+                            <div className="when-active-5 text-sm text-theme-5 dark:text-theme-d-c font-normal tlg:hidden">
                               {font.source}
                             </div>
                             <i className="when-active-6 text-sm absolute right-4 fa-solid fa-angle-right"></i>
@@ -328,9 +328,9 @@ export default function FontSearch(props: IProps) {
                   </div>
                 )}
               </div>
-              <div className="w-full h-12 lg:h-14 text-xs relative flex justify-end items-center px-6 border-t text-l-9 dark:text-d-9 border-l-b dark:border-d-6">
+              <div className="w-full h-12 lg:h-14 text-xs relative flex justify-end items-center px-6 border-t text-theme-9 dark:text-theme-d-9 border-theme-b dark:border-theme-d-6">
                 © 2023 - {new Date().getFullYear()}. 태돈, all rights reserved.
-                <div className="w-[calc(100%-0.25rem)] h-6 absolute z-10 left-0 -top-px -translate-y-full bg-linear-to-t from-white dark:from-d-2"></div>
+                <div className="w-[calc(100%-0.25rem)] h-6 absolute z-10 left-0 -top-px -translate-y-full bg-linear-to-t from-theme-w dark:from-theme-d-2"></div>
               </div>
             </div>
           </div>

@@ -148,13 +148,13 @@ export default function SelectBox(props: IProps) {
         htmlFor={`select-${value}`}
         id={`label-${value}`}
         style={{ height: height + "rem" }}
-        className="group px-4 flex justify-between items-center rounded-lg border-2 cursor-pointer text-l-2 dark:text-white hover:bg-l-e hover:dark:bg-d-4 peer-checked:hover:bg-transparent border-transparent peer-checked:border-h-1 peer-checked:dark:border-f-8"
+        className="group px-4 flex justify-between items-center rounded-lg border-2 cursor-pointer text-theme-2 dark:text-theme-w hover:bg-theme-e hover:dark:bg-theme-d-4 peer-checked:hover:bg-transparent border-transparent peer-checked:border-theme-h-1 peer-checked:dark:border-theme-f-8"
       >
         <div className="flex items-center gap-3">
           {icon !== "none" && <i className={`text-lg bi ${icon}`}></i>}
           <span className="font-medium selection:bg-transparent">
             {title}
-            <span className="ml-1 font-normal text-h-1 dark:text-f-8">
+            <span className="ml-1 font-normal text-theme-h-1 dark:text-theme-f-8">
               [{fetchOptionName(select)}]
             </span>
           </span>
@@ -168,7 +168,7 @@ export default function SelectBox(props: IProps) {
           height:
             options.length >= 5 ? "13.5rem" : options.length * 2.5 + 1 + "rem",
         }}
-        className="custom-sm-scrollbar hidden peer-checked:block h-0 peer-checked:h-max w-full absolute z-20 left-0 mt-1 py-2 rounded-lg overflow-y-auto duration-100 bg-white dark:bg-d-4 drop-shadow-default dark:drop-shadow-dark"
+        className="custom-sm-scrollbar hidden peer-checked:block h-0 peer-checked:h-max w-full absolute z-20 left-0 mt-1 py-2 rounded-lg overflow-y-auto duration-100 bg-theme-w dark:bg-theme-d-4 drop-shadow-default dark:drop-shadow-dark"
       >
         {options &&
           options.map((option: IOption) => {
@@ -188,7 +188,7 @@ export default function SelectBox(props: IProps) {
                 />
                 <label
                   htmlFor={`option-${value}-${option.value}`}
-                  className="w-full px-5 py-2.5 block selection:bg-transparent cursor-pointer hover:bg-l-e hover:dark:bg-d-6 peer-checked:bg-h-e peer-checked:dark:bg-f-8 text-l-2 dark:text-white peer-checked:dark:text-d-2"
+                  className="w-full px-5 py-2.5 block selection:bg-transparent cursor-pointer hover:bg-theme-e hover:dark:bg-theme-d-6 peer-checked:bg-theme-h-e peer-checked:dark:bg-theme-f-8 text-theme-2 dark:text-theme-w peer-checked:dark:text-theme-d-2"
                 >
                   {option.name}
                 </label>

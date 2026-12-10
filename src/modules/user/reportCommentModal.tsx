@@ -215,10 +215,10 @@ export default function ReportCommentModal(props: IProps) {
         <div className="w-full h-full fixed left-0 top-0 z-40 pt-24 tlg:pt-16 tlg:px-4 flex flex-col justify-start items-center backdrop-blur">
           <div
             ref={thisModal}
-            className="w-96 txs:w-full p-6 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-l-e dark:bg-d-3"
+            className="w-96 txs:w-full p-6 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-theme-e dark:bg-theme-d-3"
           >
             <div className="w-full flex flex-col">
-              <div className="font-medium text-l-2 dark:text-white">
+              <div className="font-medium text-theme-2 dark:text-theme-w">
                 신고하기
               </div>
               <button
@@ -226,11 +226,11 @@ export default function ReportCommentModal(props: IProps) {
                 onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                 onMouseUp={onMouseUp}
                 onMouseOut={onMouseOut}
-                className="w-8 h-8 absolute right-3 top-3 rounded-full text-l-2 dark:text-white hover:bg-l-d hover:dark:bg-d-6"
+                className="w-8 h-8 absolute right-3 top-3 rounded-full text-theme-2 dark:text-theme-w hover:bg-theme-d hover:dark:bg-theme-d-6"
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
-              <div className="w-full mt-5 p-5 rounded-lg text-l-2 dark:text-white bg-l-d dark:bg-d-4">
+              <div className="w-full mt-5 p-5 rounded-lg text-theme-2 dark:text-theme-w bg-theme-d dark:bg-theme-d-4">
                 <h2 className="font-medium mb-4">
                   어떤 사유로 신고하시는지 알려주세요.
                 </h2>
@@ -245,13 +245,13 @@ export default function ReportCommentModal(props: IProps) {
                       id="report-nickname"
                       className="peer hidden"
                     />
-                    <i className="block peer-checked:hidden text-lg leading-none text-h-1 dark:text-f-8 fa-regular fa-square-check"></i>
-                    <i className="hidden peer-checked:block text-lg leading-none text-h-1 dark:text-f-8 fa-solid fa-square-check"></i>
+                    <i className="block peer-checked:hidden text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check"></i>
+                    <i className="hidden peer-checked:block text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check"></i>
                     <div className="font-medium ml-2 select-none">
                       부적절한 닉네임
                     </div>
                   </label>
-                  <div className="text-sm ml-6 mt-1 text-l-5 dark:text-d-c">
+                  <div className="text-sm ml-6 mt-1 text-theme-5 dark:text-theme-d-c">
                     선정적이거나, 폭력적인 뜻이 내포된 닉네임
                   </div>
                   <label
@@ -264,13 +264,13 @@ export default function ReportCommentModal(props: IProps) {
                       id="report-propaganda"
                       className="peer hidden"
                     />
-                    <i className="block peer-checked:hidden text-lg leading-none text-h-1 dark:text-f-8 fa-regular fa-square-check"></i>
-                    <i className="hidden peer-checked:block text-lg leading-none text-h-1 dark:text-f-8 fa-solid fa-square-check"></i>
+                    <i className="block peer-checked:hidden text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check"></i>
+                    <i className="hidden peer-checked:block text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check"></i>
                     <div className="font-medium ml-2 select-none">
                       선동적인 발언
                     </div>
                   </label>
-                  <div className="text-sm ml-6 mt-1 text-l-5 dark:text-d-c">
+                  <div className="text-sm ml-6 mt-1 text-theme-5 dark:text-theme-d-c">
                     정치적, 문화적으로 편향된 발언
                   </div>
                   <label
@@ -283,11 +283,11 @@ export default function ReportCommentModal(props: IProps) {
                       id="report-lang"
                       className="peer hidden"
                     />
-                    <i className="block peer-checked:hidden text-lg leading-none text-h-1 dark:text-f-8 fa-regular fa-square-check"></i>
-                    <i className="hidden peer-checked:block text-lg leading-none text-h-1 dark:text-f-8 fa-solid fa-square-check"></i>
+                    <i className="block peer-checked:hidden text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check"></i>
+                    <i className="hidden peer-checked:block text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check"></i>
                     <div className="font-medium ml-2 select-none">욕설</div>
                   </label>
-                  <div className="text-sm ml-6 mt-1 text-l-5 dark:text-d-c">
+                  <div className="text-sm ml-6 mt-1 text-theme-5 dark:text-theme-d-c">
                     공격적, 폭력적인 언어 사용
                   </div>
                   <label
@@ -300,24 +300,24 @@ export default function ReportCommentModal(props: IProps) {
                       id="report-etc"
                       className="peer hidden"
                     />
-                    <i className="block peer-checked:hidden text-lg leading-none text-h-1 dark:text-f-8 fa-regular fa-square-check"></i>
-                    <i className="hidden peer-checked:block text-lg leading-none text-h-1 dark:text-f-8 fa-solid fa-square-check"></i>
+                    <i className="block peer-checked:hidden text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check"></i>
+                    <i className="hidden peer-checked:block text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check"></i>
                     <div className="font-medium ml-2 select-none">기타</div>
                   </label>
-                  <div className="text-sm ml-6 mt-1 text-l-5 dark:text-d-c">
+                  <div className="text-sm ml-6 mt-1 text-theme-5 dark:text-theme-d-c">
                     자세한 사유는 상세 입력칸에 적어주세요.
                   </div>
                   <textarea
                     onChange={reportTextChk}
                     placeholder="사유는 최대한 자세하게 기입해주세요..."
-                    className="custom-sm-scrollbar w-full h-24 resize-none mt-4 px-3 py-2 text-sm border-2 rounded-lg bg-l-e dark:bg-d-3 border-l-b dark:border-d-6 focus:border-h-1 focus:dark:border-f-8 text-l-2 dark:text-white placeholder-l-5 dark:placeholder-d-c"
+                    className="custom-sm-scrollbar w-full h-24 resize-none mt-4 px-3 py-2 text-sm border-2 rounded-lg bg-theme-e dark:bg-theme-d-3 border-theme-b dark:border-theme-d-6 focus:border-theme-h-1 focus:dark:border-theme-f-8 text-theme-2 dark:text-theme-w placeholder-theme-5 dark:placeholder-theme-d-c"
                   ></textarea>
                 </div>
                 {reportWarning && (
                   <div className="flex">
-                    <div className="w-full h-10 px-2.5 mt-3 flex justify-between items-center rounded-lg border-2 border-h-r text-xs text-l-2 dark:text-white bg-h-r/20">
+                    <div className="w-full h-10 px-2.5 mt-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs text-theme-2 dark:text-theme-w bg-theme-h-r/20">
                       <div className="flex items-center">
-                        <i className="text-sm text-h-r fa-regular fa-bell"></i>
+                        <i className="text-sm text-theme-h-r fa-regular fa-bell"></i>
                         <div className="ml-2">
                           신고 사유를 하나 이상 선택해주세요.
                         </div>
@@ -326,7 +326,7 @@ export default function ReportCommentModal(props: IProps) {
                         onClick={closeAlert}
                         className="flex justify-center items-center cursor-pointer"
                       >
-                        <i className="text-sm text-l-2 dark:text-white fa-solid fa-xmark"></i>
+                        <i className="text-sm text-theme-2 dark:text-theme-w fa-solid fa-xmark"></i>
                       </div>
                     </div>
                   </div>
@@ -347,7 +347,7 @@ export default function ReportCommentModal(props: IProps) {
                       className="w-full h-full"
                     >
                       {isLoading ? (
-                        <span className="loader border-2 border-h-e dark:border-d-6 border-b-h-1 dark:border-b-f-8 w-4 h-4"></span>
+                        <span className="loader border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8 w-4 h-4"></span>
                       ) : (
                         <>확인</>
                       )}

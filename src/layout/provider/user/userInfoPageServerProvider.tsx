@@ -1,4 +1,4 @@
-import { authOptions } from "@/libs/nextAuth";
+import { authOptions } from "@/libs/auth";
 import prisma from "@/libs/prisma";
 import { getServerSession } from "next-auth/next";
 import { notFound } from "next/navigation";

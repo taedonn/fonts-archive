@@ -18,13 +18,13 @@ export default function ErrorPage(props: IProps) {
 
   return (
     <>
-      <div className="w-full h-full absolute left-0 top-0 flex flex-col justify-center items-center text-center text-l-2 dark:text-white">
+      <div className="w-full h-full absolute left-0 top-0 flex flex-col justify-center items-center text-center text-theme-2 dark:text-theme-w">
         <div className="text-3xl leading-normal font-medium whitespace-pre-line">
           {msg}
         </div>
         <div
           style={{ fontFamily: "Intel One Mono" }}
-          className="w-90 h-16 mt-4 flex justify-center items-center rounded-lg text-sm bg-h-1/20 dark:bg-f-8/20 border border-dashed border-h-1 dark:border-f-8"
+          className="w-90 h-16 mt-4 flex justify-center items-center rounded-lg text-sm bg-theme-h-1/20 dark:bg-theme-f-8/20 border border-dashed border-theme-h-1 dark:border-theme-f-8"
         >
           {code}
         </div>
@@ -34,7 +34,7 @@ export default function ErrorPage(props: IProps) {
             onMouseDown={(e) => onMouseDown(e, 0.95, true)}
             onMouseUp={onMouseUp}
             onMouseOut={onMouseOut}
-            className="flex justify-center items-center w-32 h-9 rounded-lg text-sm border border-h-1 dark:border-f-8 hover:bg-h-1 hover:dark:bg-f-8 text-h-1 hover:text-white dark:text-f-8 hover:dark:text-d-2 cursor-pointer duration-100"
+            className="flex justify-center items-center w-32 h-9 rounded-lg text-sm border border-theme-h-1 dark:border-theme-f-8 hover:bg-theme-h-1 hover:dark:bg-theme-f-8 text-theme-h-1 hover:text-theme-w dark:text-theme-f-8 hover:dark:text-theme-d-2 cursor-pointer duration-100"
           >
             메인 페이지
           </Link>

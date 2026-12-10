@@ -360,14 +360,14 @@ export default function AdminFontEditPage(props: IProps) {
   }, []);
 
   return (
-    <div className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white">
+    <div className="w-full px-4 flex flex-col justify-center items-center text-theme-2 dark:text-theme-w">
       <div className="max-w-180 w-full flex flex-col justify-center items-start my-16 lg:my-24 mt-8 lg:mt-16">
         <h2 className="text-2xl font-bold mb-6">폰트 수정</h2>
         <div id="edit-btn-success" className="w-full">
           {editBtnSuccess === "success" ? (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-h-1 dark:border-f-8 text-xs bg-h-1/20 dark:bg-f-8/20">
+            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20">
               <div className="flex items-center">
-                <i className="text-sm text-h-1 dark:text-f-8 fa-regular fa-bell"></i>
+                <i className="text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"></i>
                 <div className="ml-2">폰트가 수정되었습니다.</div>
               </div>
               <div
@@ -378,9 +378,9 @@ export default function AdminFontEditPage(props: IProps) {
               </div>
             </div>
           ) : editBtnSuccess === "fail" ? (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-h-r text-xs bg-h-r/20">
+            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20">
               <div className="flex items-center">
-                <i className="text-sm text-h-r fa-regular fa-bell"></i>
+                <i className="text-sm text-theme-h-r fa-regular fa-bell"></i>
                 <div className="ml-2">폰트를 수정하는데 실패했습니다.</div>
               </div>
               <div
@@ -394,7 +394,7 @@ export default function AdminFontEditPage(props: IProps) {
             <></>
           )}
         </div>
-        <div className="w-full p-5 rounded-lg bg-l-e dark:bg-d-3 drop-shadow-default dark:drop-shadow-dark">
+        <div className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark">
           <div className="w-full relative">
             <label htmlFor="search-font" className="block ml-px font-medium">
               폰트 검색
@@ -408,12 +408,12 @@ export default function AdminFontEditPage(props: IProps) {
               id="search-font"
               tabIndex={1}
               placeholder="폰트명/회사명을 입력해 주세요..."
-              className={`w-full mt-2 px-3.5 py-3 rounded-lg border-2 placeholder-l-5 dark:placeholder-d-c border-l-d dark:border-d-4 focus:border-h-1 focus:dark:border-f-8 bg-l-d dark:bg-d-4`}
+              className={`w-full mt-2 px-3.5 py-3 rounded-lg border-2 placeholder-theme-5 dark:placeholder-theme-d-c border-theme-d dark:border-theme-d-4 focus:border-theme-h-1 focus:dark:border-theme-f-8 bg-theme-d dark:bg-theme-d-4`}
             />
             <div
               ref={refSearchResult}
               style={focus ? { display: "block" } : { display: "none" }}
-              className="custom-sm-scrollbar w-full h-44 py-2.5 overflow-y-auto absolute z-10 -bottom-1.5 translate-y-full rounded-lg text-sm drop-shadow-default dark:drop-shadow-dark bg-l-d dark:bg-d-4"
+              className="custom-sm-scrollbar w-full h-44 py-2.5 overflow-y-auto absolute z-10 -bottom-1.5 translate-y-full rounded-lg text-sm drop-shadow-default dark:drop-shadow-dark bg-theme-d dark:bg-theme-d-4"
             >
               {isLoading || isRefetching || !data ? (
                 <></>
@@ -426,18 +426,18 @@ export default function AdminFontEditPage(props: IProps) {
                   return (
                     <div
                       key={font.code}
-                      className="group relative w-full h-9 px-3 flex items-center gap-3 bg-transparent hover:bg-h-1 hover:dark:bg-f-8 hover:text-white hover:dark:text-d-2 cursor-pointer"
+                      className="group relative w-full h-9 px-3 flex items-center gap-3 bg-transparent hover:bg-theme-h-1 hover:dark:bg-theme-f-8 hover:text-theme-w hover:dark:text-theme-d-2 cursor-pointer"
                     >
                       <div
                         onClick={() => onFontClick(font.code)}
                         id={String(font.code)}
                         className="w-full h-full absolute z-10 left-0 top-0"
                       ></div>
-                      <div className="text-l-5 dark:text-d-c group-hover:text-white group-hover:dark:text-d-4">
+                      <div className="text-theme-5 dark:text-theme-d-c group-hover:text-theme-w group-hover:dark:text-theme-d-4">
                         {font.code}
                       </div>
                       <div className="font-medium shrink-0">{font.name}</div>
-                      <div className="ellipsed-text text-l-5 dark:text-d-c group-hover:text-white group-hover:dark:text-d-4">
+                      <div className="ellipsed-text text-theme-5 dark:text-theme-d-c group-hover:text-theme-w group-hover:dark:text-theme-d-4">
                         {font.source}
                       </div>
                     </div>
@@ -446,7 +446,7 @@ export default function AdminFontEditPage(props: IProps) {
               )}
             </div>
           </div>
-          <div className="w-full h-px my-6 bg-l-b dark:bg-d-6"></div>
+          <div className="w-full h-px my-6 bg-theme-b dark:bg-theme-d-6"></div>
           <div className="flex flex-col">
             <TextInput
               id="font-code"
@@ -457,7 +457,7 @@ export default function AdminFontEditPage(props: IProps) {
               disabled
             />
             <div className="mt-8 font-medium">폰트 보임/숨김</div>
-            <div className="w-max h-12 rounded-lg mt-2 px-3.5 flex items-center text-sm bg-l-d dark:bg-d-4">
+            <div className="w-max h-12 rounded-lg mt-2 px-3.5 flex items-center text-sm bg-theme-d dark:bg-theme-d-4">
               <div className="mr-1.5">숨김</div>
               <Switch
                 checked={showType}
@@ -465,7 +465,7 @@ export default function AdminFontEditPage(props: IProps) {
                 size="small"
               />
               <div
-                className={`${showType ? "text-h-1 dark:text-f-8" : ""} ml-1.5`}
+                className={`${showType ? "text-theme-h-1 dark:text-theme-f-8" : ""} ml-1.5`}
               >
                 보임
               </div>
@@ -489,7 +489,7 @@ export default function AdminFontEditPage(props: IProps) {
               className="mt-8 flex items-center font-medium"
             >
               폰트 언어
-              <div className="ml-2 font-normal text-sm text-h-1 dark:text-f-8">
+              <div className="ml-2 font-normal text-sm text-theme-h-1 dark:text-theme-f-8">
                 [KR, EN]
               </div>
             </label>
@@ -546,7 +546,7 @@ export default function AdminFontEditPage(props: IProps) {
               className="mt-8 flex items-center font-medium"
             >
               폰트 형태
-              <div className="ml-2 font-normal text-sm text-h-1 dark:text-f-8">
+              <div className="ml-2 font-normal text-sm text-theme-h-1 dark:text-theme-f-8">
                 [Sans Serif, Serif, Hand Writing, Display, Pixel]
               </div>
             </label>
@@ -627,7 +627,7 @@ export default function AdminFontEditPage(props: IProps) {
                 id="font-download-link-copy"
                 onClick={copyOnClick}
                 value="https://github.com/fonts-archive/NanumSquare/archive/refs/heads/main.zip"
-                className="flex items-center text-sm text-h-1 dark:text-f-8"
+                className="flex items-center text-sm text-theme-h-1 dark:text-theme-f-8"
               >
                 <span className="hover:underline">예시 복사하기</span>
                 <i className="copy_btn hidden ml-1 fa-solid fa-check"></i>
@@ -656,7 +656,7 @@ export default function AdminFontEditPage(props: IProps) {
                 id="font-cdn-css-copy"
                 onClick={copyOnClick}
                 value="font-family: 'Nanum Square';"
-                className="flex items-center text-sm text-h-1 dark:text-f-8"
+                className="flex items-center text-sm text-theme-h-1 dark:text-theme-f-8"
               >
                 <span className="hover:underline">예시 복사하기</span>
                 <i className="copy_btn hidden ml-1 fa-solid fa-check"></i>
@@ -685,7 +685,7 @@ export default function AdminFontEditPage(props: IProps) {
                 id="font-cdn-link-copy"
                 onClick={copyOnClick}
                 value='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/NanumSquare/NanumSquare.css" type="text/css"/>'
-                className="flex items-center text-sm text-h-1 dark:text-f-8"
+                className="flex items-center text-sm text-theme-h-1 dark:text-theme-f-8"
               >
                 <span className="hover:underline">예시 복사하기</span>
                 <i className="copy_btn hidden ml-1 fa-solid fa-check"></i>
@@ -714,7 +714,7 @@ export default function AdminFontEditPage(props: IProps) {
                 id="font-cdn-import-copy"
                 onClick={copyOnClick}
                 value="@import url('https://cdn.jsdelivr.net/gh/fonts-archive/NanumSquare/NanumSquare.css');"
-                className="flex items-center text-sm text-h-1 dark:text-f-8"
+                className="flex items-center text-sm text-theme-h-1 dark:text-theme-f-8"
               >
                 <span className="hover:underline">예시 복사하기</span>
                 <i className="copy_btn hidden ml-1 fa-solid fa-check"></i>
@@ -755,7 +755,7 @@ export default function AdminFontEditPage(props: IProps) {
             url('https://cdn.jsdelivr.net/gh/fonts-archive/NanumSquare/NanumSquare.otf') format('opentype'),
             url('https://cdn.jsdelivr.net/gh/fonts-archive/NanumSquare/NanumSquare.ttf') format('truetype');
 }`}
-                className="flex items-center text-sm text-h-1 dark:text-f-8"
+                className="flex items-center text-sm text-theme-h-1 dark:text-theme-f-8"
               >
                 <span className="hover:underline">예시 복사하기</span>
                 <i className="copy_btn hidden ml-1 fa-solid fa-check"></i>
@@ -791,7 +791,7 @@ export default function AdminFontEditPage(props: IProps) {
                 id="font-cdn-url-copy"
                 onClick={copyOnClick}
                 value="https://cdn.jsdelivr.net/gh/fonts-archive/NanumSquare/NanumSquare.css"
-                className="flex items-center text-sm text-h-1 dark:text-f-8"
+                className="flex items-center text-sm text-theme-h-1 dark:text-theme-f-8"
               >
                 <span className="hover:underline">예시 복사하기</span>
                 <i className="copy_btn hidden ml-1 fa-solid fa-check"></i>
@@ -868,7 +868,7 @@ export default function AdminFontEditPage(props: IProps) {
           <Button marginTop={1}>
             <button onClick={editBtnClick} className="w-full h-full">
               {editBtnLoading ? (
-                <span className="loader border-2 border-h-e dark:border-d-6 border-b-h-1 dark:border-b-f-8 w-4 h-4"></span>
+                <span className="loader border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8 w-4 h-4"></span>
               ) : (
                 <>수정하기</>
               )}

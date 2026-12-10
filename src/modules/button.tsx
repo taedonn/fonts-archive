@@ -38,12 +38,12 @@ export default function Button(props: IProps) {
       onMouseOut={onMouseOut}
       className={`${
         color === "main"
-          ? "bg-h-1 dark:bg-f-8  hover:bg-h-0 hover:dark:bg-f-9 text-white dark:text-d-2"
+          ? "bg-theme-h-1 dark:bg-theme-f-8  hover:bg-theme-h-0 hover:dark:bg-theme-f-9 text-theme-w dark:text-theme-d-2"
           : color === "red"
-            ? "bg-h-r hover:bg-h-r-h text-white"
+            ? "bg-theme-h-r hover:bg-theme-h-rh text-theme-w"
             : color === "light"
-              ? "bg-l-f dark:bg-d-3 hover:bg-l-e hover:dark:bg-d-4 text-l-2 dark:text-white"
-              : "bg-l-e dark:bg-d-4 hover:bg-l-d hover:dark:bg-d-6 text-l-2 dark:text-white"
+              ? "bg-theme-f dark:bg-theme-d-3 hover:bg-theme-e hover:dark:bg-theme-d-4 text-theme-2 dark:text-theme-w"
+              : "bg-theme-e dark:bg-theme-d-4 hover:bg-theme-d hover:dark:bg-theme-d-6 text-theme-2 dark:text-theme-w"
       } w-full flex justify-center items-center rounded-lg selection:bg-transparent`}
     >
       {children}

@@ -127,10 +127,10 @@ export default function DeleteCommentModal(props: IProps) {
   return (
     <>
       {display && (
-        <div className="w-full h-full fixed left-0 top-0 z-40 pt-16 lg:pt-24 tlg:px-4 flex flex-col items-center backdrop-blur text-l-2 dark:text-white">
+        <div className="w-full h-full fixed left-0 top-0 z-40 pt-16 lg:pt-24 tlg:px-4 flex flex-col items-center backdrop-blur text-theme-2 dark:text-theme-w">
           <div
             ref={thisModal}
-            className="w-full sm:w-96 p-6 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-l-e dark:bg-d-3"
+            className="w-full sm:w-96 p-6 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark bg-theme-e dark:bg-theme-d-3"
           >
             <div className="w-full flex flex-col">
               <div className="font-medium">댓글 삭제</div>
@@ -139,14 +139,14 @@ export default function DeleteCommentModal(props: IProps) {
                 onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                 onMouseUp={onMouseUp}
                 onMouseOut={onMouseOut}
-                className="w-8 h-8 absolute right-3 top-3 rounded-full text-l-2 dark:text-white hover:bg-l-d hover:dark:bg-d-6"
+                className="w-8 h-8 absolute right-3 top-3 rounded-full text-theme-2 dark:text-theme-w hover:bg-theme-d hover:dark:bg-theme-d-6"
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
-              <div className="w-full mt-5 px-5 py-4 rounded-lg bg-l-d dark:bg-d-4">
+              <div className="w-full mt-5 px-5 py-4 rounded-lg bg-theme-d dark:bg-theme-d-4">
                 <h2 className="font-medium mb-2">댓글을 삭제하시겠습니까?</h2>
-                <div className="w-full text-sm flex gap-1.5 items-center text-l-5 dark:text-d-c">
-                  <div className="w-1 h-1 rounded-full bg-l-5 dark:bg-d-c"></div>
+                <div className="w-full text-sm flex gap-1.5 items-center text-theme-5 dark:text-theme-d-c">
+                  <div className="w-1 h-1 rounded-full bg-theme-5 dark:bg-theme-d-c"></div>
                   <div>삭제된 댓글은 복구되지 않습니다.</div>
                 </div>
               </div>

@@ -5,17 +5,12 @@ import {
   createReply,
   updateComment,
 } from "@/functions/fnApiUser";
-import {
-  getIntFromString,
-  hideUserName,
-  onMouseDown,
-  onMouseOut,
-  onMouseUp,
-  timeFormat,
-} from "@/libs/common";
+import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import DeleteCommentModal from "@/modules/user/deleteCommentModal";
 import ReportCommentModal from "@/modules/user/reportCommentModal";
 import { ISearchFontDetailComments } from "@/types/fontTypes";
+import commUtil from "@/utils/commUtil";
+import dateUtil from "@/utils/dateUtil";
 import Image from "next/image";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
@@ -230,7 +225,7 @@ export default function Comments(props: IProps) {
     e: React.ChangeEvent<HTMLTextAreaElement>,
   ): void => {
     // 아이디 추출
-    const id = getIntFromString(e.target.id);
+    const id = commUtil.getIntFromStr(e.target.id);
     const button = document.getElementById(
       "comment-edit-btn-" + id,
     ) as HTMLButtonElement;
@@ -257,7 +252,7 @@ export default function Comments(props: IProps) {
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
   ): void => {
     // 아이디 추출
-    const id = getIntFromString(e.currentTarget.id);
+    const id = commUtil.getIntFromStr(e.currentTarget.id);
     const edit = document.getElementById(
       "comment-edit-" + id,
     ) as HTMLInputElement;
@@ -278,7 +273,7 @@ export default function Comments(props: IProps) {
     e: React.ChangeEvent<HTMLInputElement>,
   ): void => {
     // 아이디 추출
-    const id = getIntFromString(e.target.id);
+    const id = commUtil.getIntFromStr(e.target.id);
     const comment = document.getElementById("comment-" + id) as HTMLDivElement;
     const commentWrap = document.getElementById(
       "comment-btn-wrap-" + id,
@@ -316,7 +311,7 @@ export default function Comments(props: IProps) {
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
   ): void => {
     // 아이디 추출
-    const id = getIntFromString(e.currentTarget.id);
+    const id = commUtil.getIntFromStr(e.currentTarget.id);
     const comment = document.getElementById("comment-" + id) as HTMLDivElement;
     const commentWrap = document.getElementById(
       "comment-btn-wrap-" + id,
@@ -340,7 +335,7 @@ export default function Comments(props: IProps) {
   ): Promise<void> => {
     if (e.currentTarget.classList.contains("edit-btn-enabled")) {
       // 아이디 추출
-      const id = getIntFromString(e.currentTarget.id);
+      const id = commUtil.getIntFromStr(e.currentTarget.id);
       const textarea = document.getElementById(
         "comment-edit-textarea-" + id,
       ) as HTMLTextAreaElement;
@@ -374,7 +369,7 @@ export default function Comments(props: IProps) {
     e: React.ChangeEvent<HTMLInputElement>,
   ): void => {
     // 아이디 추출
-    const id = getIntFromString(e.target.id);
+    const id = commUtil.getIntFromStr(e.target.id);
     const reply = document.getElementById(
       "comment-reply-content-" + id,
     ) as HTMLDivElement;
@@ -400,7 +395,7 @@ export default function Comments(props: IProps) {
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
   ): void => {
     // 아이디 추출
-    const id = getIntFromString(e.currentTarget.id);
+    const id = commUtil.getIntFromStr(e.currentTarget.id);
     const reply = document.getElementById(
       "comment-reply-content-" + id,
     ) as HTMLDivElement;
@@ -418,7 +413,7 @@ export default function Comments(props: IProps) {
     e: React.ChangeEvent<HTMLTextAreaElement>,
   ): void => {
     // 아이디 추출
-    const id = getIntFromString(e.target.id);
+    const id = commUtil.getIntFromStr(e.target.id);
     const button = document.getElementById(
       "comment-reply-btn-" + id,
     ) as HTMLButtonElement;
@@ -443,7 +438,7 @@ export default function Comments(props: IProps) {
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
   ) => {
     // 아이디 추출
-    const id = getIntFromString(e.currentTarget.id);
+    const id = commUtil.getIntFromStr(e.currentTarget.id);
     const replyBtn = document.getElementById(
       "comment-reply-" + id,
     ) as HTMLInputElement;
@@ -471,7 +466,7 @@ export default function Comments(props: IProps) {
   ): Promise<void> => {
     if (e.currentTarget.classList.contains("edit-btn-enabled")) {
       // 아이디 추출
-      const id = getIntFromString(e.currentTarget.id);
+      const id = commUtil.getIntFromStr(e.currentTarget.id);
       const recipentEmail = e.currentTarget.dataset.email;
       const recipentAuth = e.currentTarget.dataset.auth;
       const commentId = Number(e.currentTarget.dataset.comment);
@@ -523,7 +518,7 @@ export default function Comments(props: IProps) {
     e: React.MouseEvent<HTMLButtonElement>,
   ): void => {
     setReportModalDisplay(true);
-    setCommentId(getIntFromString(e.currentTarget.id));
+    setCommentId(commUtil.getIntFromStr(e.currentTarget.id));
     setCommentUserId(Number(e.currentTarget.dataset.user));
   };
 
@@ -734,7 +729,7 @@ export default function Comments(props: IProps) {
         update={updateCommentsOnReport}
       />
 
-      <div className="w-max mb-3 flex gap-2 text-l-2 dark:text-white">
+      <div className="w-max mb-3 flex gap-2 text-theme-2 dark:text-theme-w">
         <label
           htmlFor={font.code.toString()}
           onMouseDown={(e) => onMouseDown(e, 0.9, true)}
@@ -743,14 +738,14 @@ export default function Comments(props: IProps) {
           className="cursor-pointer"
         >
           {!likedInput ? (
-            <div className="w-14 h-8 flex justify-center items-center rounded-lg bg-l-f hover:bg-l-e dark:bg-d-3 hover:dark:bg-d-4">
+            <div className="w-14 h-8 flex justify-center items-center rounded-lg bg-theme-f hover:bg-theme-e dark:bg-theme-d-3 hover:dark:bg-theme-d-4">
               <i className="text-sm bi bi-heart"></i>
               <div className="ml-1.5 text-[0.813rem] selection:bg-transparent">
                 {likedNum}
               </div>
             </div>
           ) : (
-            <div className="w-14 h-8 flex justify-center items-center rounded-lg bg-h-r text-white">
+            <div className="w-14 h-8 flex justify-center items-center rounded-lg bg-theme-h-r text-theme-w">
               <i className="text-sm bi bi-heart-fill"></i>
               <div className="ml-1.5 text-[0.813rem] selection:bg-transparent">
                 {likedNum}
@@ -771,7 +766,7 @@ export default function Comments(props: IProps) {
             onMouseDown={(e) => onMouseDown(e, 0.9, true)}
             onMouseUp={onMouseUp}
             onMouseOut={onMouseOut}
-            className="w-max h-8 px-3 text-[0.813rem] flex justify-center items-center cursor-pointer rounded-lg selection:bg-transparent bg-l-f hover:bg-l-e peer-checked:bg-l-e dark:bg-d-3 hover:dark:bg-d-4 peer-checked:dark:bg-d-4"
+            className="w-max h-8 px-3 text-[0.813rem] flex justify-center items-center cursor-pointer rounded-lg selection:bg-transparent bg-theme-f hover:bg-theme-e peer-checked:bg-theme-e dark:bg-theme-d-3 hover:dark:bg-theme-d-4 peer-checked:dark:bg-theme-d-4"
           >
             <i className="text-sm mr-2 fa-solid fa-share-nodes"></i>
             공유
@@ -779,7 +774,7 @@ export default function Comments(props: IProps) {
           {shareExpand && (
             <div
               ref={shareExpandContent}
-              className="p-4 rounded-lg absolute left-0 -top-2 -translate-y-full bg-l-f dark:bg-d-3"
+              className="p-4 rounded-lg absolute left-0 -top-2 -translate-y-full bg-theme-f dark:bg-theme-d-3"
             >
               <div className="w-full mb-4 relative rounded-lg flex items-center overflow-hidden">
                 <input
@@ -789,18 +784,18 @@ export default function Comments(props: IProps) {
                     " ",
                     "+",
                   )}`}
-                  className="w-full h-12 px-3 pr-10 py-2 rounded-r-lg text-sm placeholder-l-5 dark:placeholder-d-c bg-l-d/60 dark:bg-d-6/60"
+                  className="w-full h-12 px-3 pr-10 py-2 rounded-r-lg text-sm placeholder-theme-5 dark:placeholder-theme-d-c bg-theme-d/60 dark:bg-theme-d-6/60"
                 />
                 <label
                   onClick={copyUrl}
                   htmlFor="url"
-                  className="w-8 h-8 absolute z-10 right-1 flex justify-center items-center cursor-pointer hover:text-h-1 hover:dark:text-f-8"
+                  className="w-8 h-8 absolute z-10 right-1 flex justify-center items-center cursor-pointer hover:text-theme-h-1 hover:dark:text-theme-f-8"
                 >
                   <i className="url_copy_btn text-sm bi bi-clipboard"></i>
-                  <i className="url_copy_chk_btn text-sm hidden text-h-1 dark:text-f-8 bi bi-check-lg"></i>
+                  <i className="url_copy_chk_btn text-sm hidden text-theme-h-1 dark:text-theme-f-8 bi bi-check-lg"></i>
                 </label>
               </div>
-              <div className="gap-3 flex justify-center items-center text-xs text-l-5 dark:text-d-c">
+              <div className="gap-3 flex justify-center items-center text-xs text-theme-5 dark:text-theme-d-c">
                 <button
                   onClick={shareKakao}
                   id="share-kakao"
@@ -820,7 +815,7 @@ export default function Comments(props: IProps) {
                       />
                     </div>
                   </div>
-                  <div className="w-12 mt-2.5 text-center group-hover:text-l-2 group-hover:dark:text-white">
+                  <div className="w-12 mt-2.5 text-center group-hover:text-theme-2 group-hover:dark:text-theme-w">
                     카카오톡
                   </div>
                 </button>
@@ -842,7 +837,7 @@ export default function Comments(props: IProps) {
                       />
                     </div>
                   </div>
-                  <div className="w-12 mt-2.5 text-center group-hover:text-l-2 group-hover:dark:text-white">
+                  <div className="w-12 mt-2.5 text-center group-hover:text-theme-2 group-hover:dark:text-theme-w">
                     라인
                   </div>
                 </button>
@@ -862,7 +857,7 @@ export default function Comments(props: IProps) {
                       referrerPolicy="no-referrer"
                     />
                   </div>
-                  <div className="w-12 mt-2.5 text-center group-hover:text-l-2 group-hover:dark:text-white">
+                  <div className="w-12 mt-2.5 text-center group-hover:text-theme-2 group-hover:dark:text-theme-w">
                     페이스북
                   </div>
                 </button>
@@ -884,7 +879,7 @@ export default function Comments(props: IProps) {
                       />
                     </div>
                   </div>
-                  <div className="w-12 mt-2.5 text-center group-hover:text-l-2 group-hover:dark:text-white">
+                  <div className="w-12 mt-2.5 text-center group-hover:text-theme-2 group-hover:dark:text-theme-w">
                     엑스
                   </div>
                 </button>
@@ -893,18 +888,18 @@ export default function Comments(props: IProps) {
           )}
         </div>
       </div>
-      <div className="w-full h-px bg-l-b dark:bg-d-6 mb-5"></div>
+      <div className="w-full h-px bg-theme-b dark:bg-theme-d-6 mb-5"></div>
       <h2 className="font-medium mb-4">
         댓글 {!comments ? 0 : comments.length}개
       </h2>
       <div className="w-full mb-8 lg:mb-10">
         <div className="w-full flex">
           {!user ? (
-            <div className="w-full flex items-center gap-4 text-l-5 dark:text-d-c">
-              <i className="text-3xl lg:text-4xl text-l-2 dark:text-white bi bi-person-circle"></i>
+            <div className="w-full flex items-center gap-4 text-theme-5 dark:text-theme-d-c">
+              <i className="text-3xl lg:text-4xl text-theme-2 dark:text-theme-w bi bi-person-circle"></i>
               <div className="w-full text-sm">
                 <div>로그인 후 댓글 이용 가능합니다.</div>
-                <div className="w-full h-px mt-1.5 bg-l-b dark:bg-d-6"></div>
+                <div className="w-full h-px mt-1.5 bg-theme-b dark:bg-theme-d-6"></div>
               </div>
             </div>
           ) : (
@@ -925,8 +920,10 @@ export default function Comments(props: IProps) {
               </div>
               <div className="w-full flex flex-col mt-0.5 lg:mt-1.5">
                 <div
-                  className={`relative w-full flex items-center pb-1.5 border-b hover:border-theme-9 ${
-                    commentFocus ? "border-theme-9" : "border-theme-b"
+                  className={`relative w-full flex items-center pb-1.5 border-b hover:border-theme-9 hover:dark:border-theme-d-9 ${
+                    commentFocus
+                      ? "border-theme-9 dark:border-theme-d-9"
+                      : "border-theme-b dark:border-theme-d-6"
                   }`}
                 >
                   <textarea
@@ -936,7 +933,7 @@ export default function Comments(props: IProps) {
                     onFocus={commentOnFocus}
                     onBlur={commentOnBlur}
                     placeholder="댓글 달기..."
-                    className="w-full h-7 resize-none placeholder-l-5 dark:placeholder-d-c bg-transparent"
+                    className="w-full h-7 resize-none placeholder-theme-5 dark:placeholder-theme-d-c bg-transparent"
                   />
                 </div>
                 {commentFocus && (
@@ -946,15 +943,15 @@ export default function Comments(props: IProps) {
                       onMouseDown={newComment}
                       className={`${
                         commentBtn
-                          ? "comment-enabled text-white dark:text-f-1 bg-h-1 hover:bg-h-0 dark:bg-f-8 hover:dark:bg-f-9 cursor-pointer"
-                          : "comment-disabled text-l-9 dark:text-d-9 bg-l-f dark:bg-d-3 cursor-default"
+                          ? "comment-enabled text-theme-w dark:text-theme-f-1 bg-theme-h-1 hover:bg-theme-h-0 dark:bg-theme-f-8 hover:dark:bg-theme-f-9 cursor-pointer"
+                          : "comment-disabled text-theme-9 dark:text-theme-d-9 bg-theme-f dark:bg-theme-d-3 cursor-default"
                       } w-14 h-8 rounded-lg`}
                     >
                       댓글
                     </button>
                     <button
                       onMouseDown={commentCancelBtnOnMouseDown}
-                      className="w-14 h-8 rounded-lg hover:bg-l-f hover:dark:bg-d-3"
+                      className="w-14 h-8 rounded-lg hover:bg-theme-f hover:dark:bg-theme-d-3"
                     >
                       취소
                     </button>
@@ -967,7 +964,7 @@ export default function Comments(props: IProps) {
       </div>
       <div className="w-full min-h-30 mb-36 lg:mb-40 lg:pl-10">
         {!comments || comments.length === 0 ? (
-          <div className="w-full mt-4 text-center text-l-5 dark:text-d-c">
+          <div className="w-full mt-4 text-center text-theme-5 dark:text-theme-d-c">
             아직 댓글이 없습니다.
           </div>
         ) : (
@@ -998,12 +995,15 @@ export default function Comments(props: IProps) {
                         <div className="font-medium">
                           {comment.user_auth !== "credentials" &&
                           comment.user_privacy
-                            ? hideUserName(comment.user_name, 1)
+                            ? commUtil.maskUserName(comment.user_name, 1)
                             : comment.user_name}
                         </div>
                         <div className="flex gap-3 items-center">
-                          <div className="text-sm text-l-5 dark:text-d-c">
-                            {timeFormat(comment.created_at.toString())}
+                          <div className="text-sm text-theme-5 dark:text-theme-d-c">
+                            {dateUtil.setDate(
+                              comment.created_at,
+                              "YYYY.MM.DD HH:mm",
+                            )}
                           </div>
                           {user ? (
                             comment.user_id !== user.id &&
@@ -1014,14 +1014,14 @@ export default function Comments(props: IProps) {
                                   id={`report-comment-${comment.comment_id}`}
                                   data-user={comment.user_id}
                                   onClick={reportCommentModalOpen}
-                                  className="flex gap-1 items-center hover:text-h-1 hover:dark:text-f-8"
+                                  className="flex gap-1 items-center hover:text-theme-h-1 hover:dark:text-theme-f-8"
                                 >
                                   {comment.reports.toString()}
                                   <i className="text-xs fa-regular fa-bell"></i>
                                   신고
                                 </button>
                               ) : (
-                                <div className="text-sm text-l-5 dark:text-d-c">
+                                <div className="text-sm text-theme-5 dark:text-theme-d-c">
                                   댓글이 신고되었습니다.
                                 </div>
                               )
@@ -1040,18 +1040,18 @@ export default function Comments(props: IProps) {
                                 />
                                 <label
                                   htmlFor={`comment-edit-${comment.comment_id}`}
-                                  className="flex gap-1 items-center cursor-pointer hover:text-h-1 hover:dark:text-f-8"
+                                  className="flex gap-1 items-center cursor-pointer hover:text-theme-h-1 hover:dark:text-theme-f-8"
                                 >
                                   <i className="text-[0.5rem] fa-solid fa-pen"></i>
                                   수정
                                 </label>
-                                <div className="w-px h-3 bg-l-2 dark:bg-white"></div>
+                                <div className="w-px h-3 bg-theme-2 dark:bg-theme-w"></div>
                                 <button
                                   id={`delete-comment-${comment.comment_id}`}
                                   data-comment={comment.comment_id}
                                   data-bundle={comment.bundle_id}
                                   onClick={deleteCommentModalOpen}
-                                  className="flex gap-1 items-center hover:text-h-1 hover:dark:text-f-8"
+                                  className="flex gap-1 items-center hover:text-theme-h-1 hover:dark:text-theme-f-8"
                                 >
                                   <i className="text-[0.625rem] fa-regular fa-trash-can"></i>
                                   삭제
@@ -1070,11 +1070,11 @@ export default function Comments(props: IProps) {
                         className="mt-2"
                       >
                         {comment.is_deleted_with_reply ? (
-                          <div className="text-l-5 dark:text-d-c">
+                          <div className="text-theme-5 dark:text-theme-d-c">
                             [삭제된 댓글입니다]
                           </div>
                         ) : comment.is_deleted_by_reports ? (
-                          <div className="text-l-5 dark:text-d-c">
+                          <div className="text-theme-5 dark:text-theme-d-c">
                             [신고로 삭제된 댓글입니다]
                           </div>
                         ) : (
@@ -1092,7 +1092,7 @@ export default function Comments(props: IProps) {
                           htmlFor={`comment-reply-${comment.comment_id}`}
                           className={`${
                             user ? "block" : "hidden"
-                          } peer-checked:hidden mt-3 text-h-1 dark:text-f-8 hover:underline cursor-pointer`}
+                          } peer-checked:hidden mt-3 text-theme-h-1 dark:text-theme-f-8 hover:underline cursor-pointer`}
                         >
                           답글
                         </label>
@@ -1102,7 +1102,7 @@ export default function Comments(props: IProps) {
                         id={`comment-editor-${comment.comment_id}`}
                         className="hidden mt-3"
                       >
-                        <div className="w-full items-center px-4 pt-3 pb-1.5 rounded-lg bg-l-f dark:bg-d-3">
+                        <div className="w-full items-center px-4 pt-3 pb-1.5 rounded-lg bg-theme-f dark:bg-theme-d-3">
                           <textarea
                             id={`comment-edit-textarea-${comment.comment_id}`}
                             onChange={commentEditOnChange}
@@ -1110,7 +1110,7 @@ export default function Comments(props: IProps) {
                             onFocus={commentEditOnFocus}
                             placeholder="댓글 수정하기..."
                             defaultValue={comment.comment}
-                            className="w-full h-7 resize-none placeholder-l-5 dark:placeholder-d-c bg-transparent"
+                            className="w-full h-7 resize-none placeholder-theme-5 dark:placeholder-theme-d-c bg-transparent"
                           />
                         </div>
                         <div className="flex gap-2 text-sm mt-3">
@@ -1140,7 +1140,7 @@ export default function Comments(props: IProps) {
                             onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                             onMouseUp={onMouseUp}
                             onMouseOut={onMouseOut}
-                            className="w-14 h-8 rounded-lg hover:bg-l-f hover:dark:bg-d-3"
+                            className="w-14 h-8 rounded-lg hover:bg-theme-f hover:dark:bg-theme-d-3"
                           >
                             취소
                           </button>
@@ -1169,14 +1169,14 @@ export default function Comments(props: IProps) {
                               />
                             </div>
                             <div className="w-full">
-                              <div className="relative w-full flex items-center pb-1.5 border-b border-l-b dark:border-d-6">
+                              <div className="relative w-full flex items-center pb-1.5 border-b border-theme-b dark:border-theme-d-6">
                                 <textarea
                                   onInput={handleHeightChange}
                                   onChange={commentReplyOnChange}
                                   onFocus={commentReplyOnChange}
                                   id={`comment-reply-textarea-${comment.comment_id}`}
                                   placeholder="답글 달기..."
-                                  className="w-full h-7 resize-none mt-1.5 placeholder-l-5 dark:placeholder-d-c bg-transparent"
+                                  className="w-full h-7 resize-none mt-1.5 placeholder-theme-5 dark:placeholder-theme-d-c bg-transparent"
                                 />
                               </div>
                               <div className="flex gap-2 text-sm mt-3">
@@ -1200,7 +1200,7 @@ export default function Comments(props: IProps) {
                                   }
                                   onMouseUp={onMouseUp}
                                   onMouseOut={onMouseOut}
-                                  className="edit-btn-disabled w-14 h-8 rounded-lg bg-l-f dark:bg-d-3 text-l-9 dark:text-d-9 cursor-default"
+                                  className="edit-btn-disabled w-14 h-8 rounded-lg bg-theme-f dark:bg-theme-d-3 text-theme-9 dark:text-theme-d-9 cursor-default"
                                 >
                                   답글
                                 </button>
@@ -1210,7 +1210,7 @@ export default function Comments(props: IProps) {
                                   onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                                   onMouseUp={onMouseUp}
                                   onMouseOut={onMouseOut}
-                                  className="w-14 h-8 rounded-lg hover:bg-l-f hover:dark:bg-d-3"
+                                  className="w-14 h-8 rounded-lg hover:bg-theme-f hover:dark:bg-theme-d-3"
                                 >
                                   취소
                                 </button>
@@ -1223,7 +1223,7 @@ export default function Comments(props: IProps) {
                       )}
                     </div>
                   </div>
-                  <div className="w-full h-px mt-5 tlg:mt-4 bg-l-b dark:bg-d-6"></div>
+                  <div className="w-full h-px mt-5 tlg:mt-4 bg-theme-b dark:bg-theme-d-6"></div>
                 </div>
               );
             })}

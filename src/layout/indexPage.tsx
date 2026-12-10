@@ -272,24 +272,26 @@ export default function IndexPage() {
           enableReset={enableReset}
           handleReset={handleReset}
         >
-          <h2 className="font-bold mb-4 text-l-2 dark:text-white">
+          <h2 className="font-bold mb-4 text-theme-2 dark:text-theme-w">
             폰트 미리보기
           </h2>
           <textarea
             id="text-p"
-            className="custom-sm-scrollbar resize-none w-full h-48 px-3.5 py-3 rounded-lg border-2 border-transparent focus:border-h-1 focus:dark:border-f-8 dark:text-white bg-h-e dark:bg-d-4 placeholder-l-5 dark:placeholder-d-c"
+            className="custom-sm-scrollbar resize-none w-full h-48 px-3.5 py-3 rounded-lg border-2 border-transparent focus:border-theme-h-1 focus:dark:border-theme-f-8 dark:text-theme-w bg-theme-h-e dark:bg-theme-d-4 placeholder-theme-5 dark:placeholder-theme-d-c"
             placeholder="원하는 문구를 적어보세요."
             onChange={handleTextChange}
           ></textarea>
-          <div className="w-full h-px my-4 mb-8 bg-l-b dark:bg-d-6"></div>
-          <h2 className="font-bold mb-4 text-l-2 dark:text-white">필터</h2>
+          <div className="w-full h-px my-4 mb-8 bg-theme-b dark:bg-theme-d-6"></div>
+          <h2 className="font-bold mb-4 text-theme-2 dark:text-theme-w">
+            필터
+          </h2>
           <input
             id="text-s"
             onChange={handleSearch}
             type="text"
             placeholder="폰트, 회사명을 검색해 보세요."
             defaultValue={search}
-            className="w-full px-3.5 py-3 mb-2 rounded-lg border-2 border-transparent text-l-2 dark:text-white focus:border-h-1 focus:dark:border-f-8 bg-h-e dark:bg-d-4 placeholder-l-5 dark:placeholder-d-c"
+            className="w-full px-3.5 py-3 mb-2 rounded-lg border-2 border-transparent text-theme-2 dark:text-theme-w focus:border-theme-h-1 focus:dark:border-theme-f-8 bg-theme-h-e dark:bg-theme-d-4 placeholder-theme-5 dark:placeholder-theme-d-c"
           />
           <SelectBox
             title="언어 선택"
@@ -348,12 +350,14 @@ export default function IndexPage() {
             ]}
             optionChange={handleSortOptionChange}
           />
-          <h2 className="font-bold mt-8 mb-4 text-l-2 dark:text-white">약관</h2>
+          <h2 className="font-bold mt-8 mb-4 text-theme-2 dark:text-theme-w">
+            약관
+          </h2>
           <div className="w-full">
             <Link
               href="/terms"
               rel="noopener noreferrer"
-              className="w-full h-16 px-4 flex justify-between items-center rounded-lg cursor-pointer border-2 border-transparent text-l-2 dark:text-white hover:bg-l-e hover:dark:bg-d-4"
+              className="w-full h-16 px-4 flex justify-between items-center rounded-lg cursor-pointer border-2 border-transparent text-theme-2 dark:text-theme-w hover:bg-theme-e hover:dark:bg-theme-d-4"
               onMouseDown={onSideMenuMouseDown}
               onMouseUp={onSideMenuMouseUp}
               onMouseOut={onSideMenuMouseUp}
@@ -367,7 +371,7 @@ export default function IndexPage() {
             <Link
               href="/privacy"
               rel="noopener noreferrer"
-              className="w-full h-16 px-4 flex justify-between items-center rounded-lg cursor-pointer border-2 border-transparent text-l-2 dark:text-white hover:bg-l-e hover:dark:bg-d-4"
+              className="w-full h-16 px-4 flex justify-between items-center rounded-lg cursor-pointer border-2 border-transparent text-theme-2 dark:text-theme-w hover:bg-theme-e hover:dark:bg-theme-d-4"
               onMouseDown={onSideMenuMouseDown}
               onMouseUp={onSideMenuMouseUp}
               onMouseOut={onSideMenuMouseUp}

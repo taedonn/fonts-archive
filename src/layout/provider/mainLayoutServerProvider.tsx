@@ -16,10 +16,6 @@ export default async function MainLayoutServerProvider({
    */
   // 헤더
   const headersList = await headers();
-  // 경로
-  const pathname = headersList.get("x-pathname");
-  // 메인 페이지 여부
-  const isMain = pathname === "/";
   // 기기
   const deviceType = getDeviceTypeServer(headersList);
   // 쿠키
@@ -31,7 +27,7 @@ export default async function MainLayoutServerProvider({
     <>
       <Header deviceType={deviceType} theme={theme} />
       {children}
-      {!isMain && <Footer />}
+      <Footer />
       <ToTop />
     </>
   );

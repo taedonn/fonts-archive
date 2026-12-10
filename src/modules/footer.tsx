@@ -2,12 +2,22 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function Footer() {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  const pathname = usePathname();
+
+  if (pathname === "/") return null;
+
   return (
     <>
       <div className="h-20"></div>
-      <footer className="w-full h-20 px-4 absolute left-0 bottom-0 flex justify-center items-center border-t-2 border-l-e dark:border-d-3 text-l-2 dark:text-white">
+      <footer className="w-full h-20 px-4 absolute left-0 bottom-0 flex justify-center items-center border-t-2 border-theme-e dark:border-theme-d-3 text-theme-2 dark:text-theme-w">
         <div className="flex tlg:flex-col-reverse tlg:gap-2.5 items-center">
           <div className="flex items-center">
             <div className="w-5 h-5 lg:w-6 lg:h-6 mr-2 relative">
@@ -33,7 +43,7 @@ export default function Footer() {
               </h3>
             </div>
           </div>
-          <div className="text-xs lg:text-sm flex gap-3 lg:gap-4 lg:ml-8 text-h-1 dark:text-f-8">
+          <div className="text-xs lg:text-sm flex gap-3 lg:gap-4 lg:ml-8 text-theme-h-1 dark:text-theme-f-8">
             <Link
               href="/terms"
               rel="noopener noreferrer"

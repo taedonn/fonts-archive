@@ -145,18 +145,18 @@ export default function UserFindpwPage() {
           }}
         />
       </div>
-      <div className="w-90 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16 text-l-2 dark:text-white">
+      <div className="w-90 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16 text-theme-2 dark:text-theme-w">
         <h2 className="text-2xl font-bold mb-6">비밀번호 찾기</h2>
         {alertDisplay === true ? (
           isValid ? (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-h-1 dark:border-f-8 text-xs bg-h-1/20 dark:bg-f-8/20">
+            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20">
               <div className="flex items-center">
-                <i className="text-sm text-h-1 dark:text-f-8 fa-regular fa-bell"></i>
+                <i className="text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"></i>
                 <div className="ml-2">
                   이메일로 임시 비밀번호가 발급되었습니다.{" "}
                   <Link
                     href="/user/login"
-                    className="ml-2 text-h-1 dark:text-f-8 hover:underline"
+                    className="ml-2 text-theme-h-1 dark:text-theme-f-8 hover:underline"
                   >
                     로그인 하기
                   </Link>
@@ -170,9 +170,9 @@ export default function UserFindpwPage() {
               </div>
             </div>
           ) : (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-h-r text-xs bg-h-r/20">
+            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20">
               <div className="flex items-center">
-                <i className="text-sm text-h-r fa-regular fa-bell"></i>
+                <i className="text-sm text-theme-h-r fa-regular fa-bell"></i>
                 <div className="ml-2">일치하는 유저가 없습니다.</div>
               </div>
               <div
@@ -188,7 +188,7 @@ export default function UserFindpwPage() {
         )}
         <form
           onSubmit={(e) => e.preventDefault()}
-          className="w-full p-5 rounded-lg bg-l-e dark:bg-d-3 drop-shadow-default dark:drop-shadow-dark"
+          className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark"
         >
           <TextInput
             onchange={handleNameChange}
@@ -221,14 +221,14 @@ export default function UserFindpwPage() {
               className="w-full h-full flex justify-center items-center"
             >
               {isLoading ? (
-                <span className="loader border-2 border-h-e dark:border-d-6 border-b-h-1 dark:border-b-f-8 w-4 h-4"></span>
+                <span className="loader border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8 w-4 h-4"></span>
               ) : (
                 "다음"
               )}
             </button>
           </Button>
         </form>
-        <div className="w-full flex justify-center items-center text-sm mt-6 text-l-5 dark:text-d-c">
+        <div className="w-full flex justify-center items-center text-sm mt-6 text-theme-5 dark:text-theme-d-c">
           <Link
             href="/terms"
             target="_blank"

@@ -1,9 +1,10 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp, timeFormat } from "@/libs/common";
+import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import Button from "@/modules/button";
 import TextArea from "@/modules/textArea";
 import TextInput from "@/modules/textInput";
+import dateUtil from "@/utils/dateUtil";
 import { Switch } from "@mui/material";
 import Image from "next/image";
 import Link from "next/link";
@@ -222,25 +223,26 @@ export default function AdminIssuePage(props: IProps) {
 
   return (
     <>
-      <div className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white">
+      <div className="w-full px-4 flex flex-col justify-center items-center text-theme-2 dark:text-theme-w">
         <div className="relative max-w-180 w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
           <Link
             href="/admin/issue/list"
-            className="absolute left-0 -top-10 hidden lg:block border-b border-transparent text-sm text-l-5 dark:text-d-c hover:text-l-2 hover:dark:text-white hover:border-b-l-2 hover:dark:border-b-white"
+            className="absolute left-0 -top-10 hidden lg:block border-b border-transparent text-sm text-theme-5 dark:text-theme-d-c hover:text-theme-2 hover:dark:text-theme-w hover:border-b-theme-2 hover:dark:border-b-theme-w"
           >
             <div className="inline-block mr-1">&#60;</div> 목록으로 돌아가기
           </Link>
           <h2 className="text-2xl font-bold mb-6">문의 사항</h2>
-          <div className="mb-2.5 text-sm text-l-5 dark:text-d-c">
-            {timeFormat(issue.issue_created_at) ===
-            timeFormat(issue.issue_closed_at)
-              ? timeFormat(issue.issue_created_at) + "에 생성됨"
-              : timeFormat(issue.issue_closed_at) + "에 수정됨"}
+          <div className="mb-2.5 text-sm text-theme-5 dark:text-theme-d-c">
+            {dateUtil.isSame(issue.issue_created_at, issue.issue_closed_at)
+              ? dateUtil.setDate(issue.issue_created_at, "YYYY.MM.DD HH:mm") +
+                "에 생성됨"
+              : dateUtil.setDate(issue.issue_closed_at, "YYYY.MM.DD HH:mm") +
+                "에 수정됨"}
           </div>
           {replySuccess === "success" ? (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-h-1 dark:border-f-8 text-xs bg-h-1/20 dark:bg-f-8/20">
+            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20">
               <div className="flex items-center">
-                <i className="text-sm text-h-1 dark:text-f-8 fa-regular fa-bell"></i>
+                <i className="text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"></i>
                 <div className="ml-2">답변이 완료되었습니다.</div>
               </div>
               <div
@@ -251,9 +253,9 @@ export default function AdminIssuePage(props: IProps) {
               </div>
             </div>
           ) : replySuccess === "fail" ? (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-h-r text-xs bg-h-r/20">
+            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20">
               <div className="flex items-center">
-                <i className="text-sm text-h-r fa-regular fa-bell"></i>
+                <i className="text-sm text-theme-h-r fa-regular fa-bell"></i>
                 <div className="ml-2">답변 전송에 실패했습니다.</div>
               </div>
               <div
@@ -266,7 +268,7 @@ export default function AdminIssuePage(props: IProps) {
           ) : (
             <></>
           )}
-          <div className="w-full p-5 rounded-lg bg-l-e dark:bg-d-3 drop-shadow-default dark:drop-shadow-dark">
+          <div className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark">
             <TextInput
               value={
                 issue.issue_type === "font"
@@ -305,7 +307,7 @@ export default function AdminIssuePage(props: IProps) {
               marginTop={2}
             />
             <div className="mt-8 font-medium">첨부한 이미지</div>
-            <div className="w-full min-h-24 flex items-center px-4 mt-2 rounded-lg bg-l-d dark:bg-d-4">
+            <div className="w-full min-h-24 flex items-center px-4 mt-2 rounded-lg bg-theme-d dark:bg-theme-d-4">
               {issue.issue_img_length > 0 ? (
                 <div className="w-full flex justify-center items-center gap-x-2.5 my-6">
                   {issue.issue_img_1 !== "null" && (
@@ -324,7 +326,7 @@ export default function AdminIssuePage(props: IProps) {
                         referrerPolicy="no-referrer"
                         onClick={handleOnImgFocus}
                         id="img_1"
-                        className="rounded-lg border-2 border-l-b dark:border-d-6 object-cover cursor-pointer"
+                        className="rounded-lg border-2 border-theme-b dark:border-theme-d-6 object-cover cursor-pointer"
                       />
                     </div>
                   )}
@@ -344,7 +346,7 @@ export default function AdminIssuePage(props: IProps) {
                         referrerPolicy="no-referrer"
                         onClick={handleOnImgFocus}
                         id="img_2"
-                        className="rounded-lg border-2 border-l-b dark:border-d-6 object-cover cursor-pointer"
+                        className="rounded-lg border-2 border-theme-b dark:border-theme-d-6 object-cover cursor-pointer"
                       />
                     </div>
                   )}
@@ -364,7 +366,7 @@ export default function AdminIssuePage(props: IProps) {
                         referrerPolicy="no-referrer"
                         onClick={handleOnImgFocus}
                         id="img_3"
-                        className="rounded-lg border-2 border-l-b dark:border-d-6 object-cover cursor-pointer"
+                        className="rounded-lg border-2 border-theme-b dark:border-theme-d-6 object-cover cursor-pointer"
                       />
                     </div>
                   )}
@@ -384,7 +386,7 @@ export default function AdminIssuePage(props: IProps) {
                         referrerPolicy="no-referrer"
                         onClick={handleOnImgFocus}
                         id="img_4"
-                        className="rounded-lg border-2 border-l-b dark:border-d-6 object-cover cursor-pointer"
+                        className="rounded-lg border-2 border-theme-b dark:border-theme-d-6 object-cover cursor-pointer"
                       />
                     </div>
                   )}
@@ -404,7 +406,7 @@ export default function AdminIssuePage(props: IProps) {
                         referrerPolicy="no-referrer"
                         onClick={handleOnImgFocus}
                         id="img_5"
-                        className="rounded-lg border-2 border-l-b dark:border-d-6 object-cover cursor-pointer"
+                        className="rounded-lg border-2 border-theme-b dark:border-theme-d-6 object-cover cursor-pointer"
                       />
                     </div>
                   )}
@@ -415,9 +417,9 @@ export default function AdminIssuePage(props: IProps) {
                 </div>
               )}
             </div>
-            <div className="w-full h-px my-6 bg-l-b dark:bg-d-6"></div>
+            <div className="w-full h-px my-6 bg-theme-b dark:bg-theme-d-6"></div>
             <div className="font-medium">답변 여부</div>
-            <div className="w-max h-12 rounded-lg mt-2 px-3.5 flex items-center text-sm bg-l-d dark:bg-d-4">
+            <div className="w-max h-12 rounded-lg mt-2 px-3.5 flex items-center text-sm bg-theme-d dark:bg-theme-d-4">
               <div className="mr-1.5">답변 중</div>
               <Switch
                 checked={issueClosed}
@@ -426,7 +428,7 @@ export default function AdminIssuePage(props: IProps) {
               />
               <div
                 className={`${
-                  issueClosed ? "text-h-1 dark:text-f-8" : ""
+                  issueClosed ? "text-theme-h-1 dark:text-theme-f-8" : ""
                 } ml-1.5`}
               >
                 답변 완료
@@ -449,7 +451,7 @@ export default function AdminIssuePage(props: IProps) {
             <Button marginTop={1}>
               <button onClick={handleBtnClick} className="w-full h-full">
                 {isLoading ? (
-                  <span className="loader border-2 border-h-e dark:border-d-6 border-b-h-1 dark:border-b-f-8 w-4 h-4"></span>
+                  <span className="loader border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8 w-4 h-4"></span>
                 ) : (
                   <>답변하기</>
                 )}
@@ -468,7 +470,7 @@ export default function AdminIssuePage(props: IProps) {
               onMouseDown={(e) => onMouseDown(e, 0.9, true)}
               onMouseUp={onMouseUp}
               onMouseOut={onMouseOut}
-              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-l-d hover:dark:bg-d-4 absolute right-23 tlg:right-16 tsm:right-10 -top-12 tlg:-top-10 flex justify-center items-center"
+              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-4 absolute right-23 tlg:right-16 tsm:right-10 -top-12 tlg:-top-10 flex justify-center items-center"
             >
               <i className="text-2xl fa-solid fa-xmark"></i>
             </button>
@@ -477,7 +479,7 @@ export default function AdminIssuePage(props: IProps) {
               onMouseDown={(e) => onMouseDown(e, 0.9, true)}
               onMouseUp={onMouseUp}
               onMouseOut={onMouseOut}
-              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-l-d hover:dark:bg-d-4 mr-15 tlg:mr-10 tsm:mr-4 flex justify-center items-center"
+              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-4 mr-15 tlg:mr-10 tsm:mr-4 flex justify-center items-center"
             >
               <i className="text-2xl -translate-x-px fa-solid fa-angle-left"></i>
             </button>
@@ -491,7 +493,7 @@ export default function AdminIssuePage(props: IProps) {
               onMouseDown={(e) => onMouseDown(e, 0.9, true)}
               onMouseUp={onMouseUp}
               onMouseOut={onMouseOut}
-              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-l-d hover:dark:bg-d-4 ml-15 tlg:ml-10 tsm:ml-4 flex justify-center items-center"
+              className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-4 ml-15 tlg:ml-10 tsm:ml-4 flex justify-center items-center"
             >
               <i className="text-2xl translate-x-px fa-solid fa-angle-right"></i>
             </button>

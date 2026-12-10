@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  changeNumberUnit,
   getDeviceTypeClient,
   onMouseDown,
   onMouseOut,
   onMouseUp,
 } from "@/libs/common";
 import { ISearchFontDetailFonts } from "@/types/fontTypes";
+import commUtil from "@/utils/commUtil";
 import { Slider } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { throttle } from "lodash";
@@ -448,14 +448,14 @@ export default function PostPage(props: IProps) {
     <>
       {/* 로그인 중이 아닐 때 좋아요 alert창 팝업 */}
       {alertDisplay && (
-        <div className="fixed z-20 top-6 right-8 tlg:right-4 w-max h-16 px-4 flex justify-between items-center rounded-lg text-sm text-l-2 dark:text-white bg-l-e dark:bg-d-4">
+        <div className="fixed z-20 top-6 right-8 tlg:right-4 w-max h-16 px-4 flex justify-between items-center rounded-lg text-sm text-theme-2 dark:text-theme-w bg-theme-e dark:bg-theme-d-4">
           <div className="flex flex-row justify-start items-center">
-            <i className="text-lg text-h-1 dark:text-f-8 bi bi-stars"></i>
+            <i className="text-lg text-theme-h-1 dark:text-theme-f-8 bi bi-stars"></i>
             <div className="ml-3">
               좋아요 기능은 로그인 시 이용 가능합니다. <br />
               <Link
                 href="/user/login"
-                className="text-h-1 dark:text-f-8 hover:underline"
+                className="text-theme-h-1 dark:text-theme-f-8 hover:underline"
               >
                 로그인 하러 가기
               </Link>
@@ -481,11 +481,11 @@ export default function PostPage(props: IProps) {
           enableReset={enableReset}
           handleReset={handleReset}
         >
-          <div className="text-l-2 dark:text-white">
+          <div className="text-theme-2 dark:text-theme-w">
             <h2 className="font-bold mb-4">폰트 미리보기</h2>
             <textarea
               id="text-p"
-              className="custom-sm-scrollbar resize-none w-full h-36 px-3.5 py-3 rounded-lg border-2 border-transparent focus:border-h-1 focus:dark:border-f-8 dark:text-white bg-h-e dark:bg-d-4 placeholder-l-5 dark:placeholder-d-c"
+              className="custom-sm-scrollbar resize-none w-full h-36 px-3.5 py-3 rounded-lg border-2 border-transparent focus:border-theme-h-1 focus:dark:border-theme-f-8 dark:text-theme-w bg-theme-h-e dark:bg-theme-d-4 placeholder-theme-5 dark:placeholder-theme-d-c"
               placeholder="원하는 문구를 적어보세요."
               onChange={handleFontChange}
               value={text}
@@ -636,14 +636,14 @@ export default function PostPage(props: IProps) {
               <input id="rcp-text" type="checkbox" className="peer hidden" />
               <label
                 htmlFor="rcp-text"
-                className="group w-full h-14 px-4 flex justify-between items-center rounded-lg cursor-pointer border-2 border-transparent hover:border-l-e hover:dark:border-d-4 peer-checked:hover:bg-transparent peer-checked:dark:hover:bg-transparent peer-checked:border-h-1 peer-checked:dark:border-f-8 hover:bg-l-e hover:dark:bg-d-4"
+                className="group w-full h-14 px-4 flex justify-between items-center rounded-lg cursor-pointer border-2 border-transparent hover:border-theme-e hover:dark:border-theme-d-4 peer-checked:hover:bg-transparent peer-checked:dark:hover:bg-transparent peer-checked:border-theme-h-1 peer-checked:dark:border-theme-f-8 hover:bg-theme-e hover:dark:bg-theme-d-4"
               >
                 <div className="font-medium selection:bg-transparent">
                   폰트색
-                  <span className="inline group-peer-checked:hidden ml-1 font-medium text-h-1 dark:text-f-8">
+                  <span className="inline group-peer-checked:hidden ml-1 font-medium text-theme-h-1 dark:text-theme-f-8">
                     [펼치기]
                   </span>
-                  <span className="hidden group-peer-checked:inline ml-1 font-medium text-h-1 dark:text-f-8">
+                  <span className="hidden group-peer-checked:inline ml-1 font-medium text-theme-h-1 dark:text-theme-f-8">
                     [접기]
                   </span>
                 </div>
@@ -662,14 +662,14 @@ export default function PostPage(props: IProps) {
               <input id="rcp-bg" type="checkbox" className="peer hidden" />
               <label
                 htmlFor="rcp-bg"
-                className="group w-full h-14 px-4 flex justify-between items-center rounded-lg cursor-pointer border-2 border-transparent hover:border-l-e hover:dark:border-d-4 peer-checked:hover:bg-transparent peer-checked:dark:hover:bg-transparent peer-checked:border-h-1 peer-checked:dark:border-f-8 hover:bg-l-e hover:dark:bg-d-4"
+                className="group w-full h-14 px-4 flex justify-between items-center rounded-lg cursor-pointer border-2 border-transparent hover:border-theme-e hover:dark:border-theme-d-4 peer-checked:hover:bg-transparent peer-checked:dark:hover:bg-transparent peer-checked:border-theme-h-1 peer-checked:dark:border-theme-f-8 hover:bg-theme-e hover:dark:bg-theme-d-4"
               >
                 <div className="font-medium selection:bg-transparent">
                   배경색
-                  <span className="inline group-peer-checked:hidden ml-1 font-medium text-h-1 dark:text-f-8">
+                  <span className="inline group-peer-checked:hidden ml-1 font-medium text-theme-h-1 dark:text-theme-f-8">
                     [펼치기]
                   </span>
-                  <span className="hidden group-peer-checked:inline ml-1 font-medium text-h-1 dark:text-f-8">
+                  <span className="hidden group-peer-checked:inline ml-1 font-medium text-theme-h-1 dark:text-theme-f-8">
                     [접기]
                   </span>
                 </div>
@@ -684,7 +684,7 @@ export default function PostPage(props: IProps) {
                 />
               </div>
             </div>
-            <div className="w-full h-px mt-4 mb-8 bg-l-b dark:bg-d-6"></div>
+            <div className="w-full h-px mt-4 mb-8 bg-theme-b dark:bg-theme-d-6"></div>
             <h2 className="font-bold mb-4">제작사의 다른 폰트</h2>
             <div className="w-full text-sm">
               {groupedFonts && groupedFonts.length > 0 ? (
@@ -694,7 +694,7 @@ export default function PostPage(props: IProps) {
                       <Link
                         key={font.name}
                         href={`/post/${font.font_family.replaceAll(" ", "+")}`}
-                        className="w-full relative px-4 py-3 rounded-xl hover:font-bold hover:text-h-1 hover:dark:text-f-8 hover:bg-l-e hover:dark:bg-d-4"
+                        className="w-full relative px-4 py-3 rounded-xl hover:font-bold hover:text-theme-h-1 hover:dark:text-theme-f-8 hover:bg-theme-e hover:dark:bg-theme-d-4"
                       >
                         {font.name}
                       </Link>
@@ -710,7 +710,7 @@ export default function PostPage(props: IProps) {
         <div
           className={`${
             expand ? "w-full lg:w-[calc(100%-320px)]" : "w-full"
-          } relative mt-20 px-4 lg:px-8 text-l-2 dark:text-white`}
+          } relative mt-20 px-4 lg:px-8 text-theme-2 dark:text-theme-w`}
         >
           <link
             href={font.cdn_url}
@@ -743,14 +743,14 @@ export default function PostPage(props: IProps) {
                   className="group block cursor-pointer"
                 >
                   <i className="block group-peer-checked:hidden text-xl bi bi-heart"></i>
-                  <i className="hidden group-peer-checked:block text-xl text-h-r bi bi-heart-fill"></i>
+                  <i className="hidden group-peer-checked:block text-xl text-theme-h-r bi bi-heart-fill"></i>
                 </label>
                 <div
                   className={`${
                     hoverDisplay === true
                       ? "group-hover:block"
                       : "group-hover:hidden"
-                  } w-max absolute z-10 left-1/2 top-8 px-3 py-1.5 text-[0.813rem] leading-none origin-top rounded hidden group-hover:animate-hover-delay bg-l-5 dark:bg-d-4 text-white dark:text-f-8 dark:drop-shadow-dark selection:bg-transparent`}
+                  } w-max absolute z-10 left-1/2 top-8 px-3 py-1.5 text-[0.813rem] leading-none origin-top rounded hidden group-hover:animate-hover-delay bg-theme-5 dark:bg-theme-d-4 text-theme-w dark:text-theme-f-8 dark:drop-shadow-dark selection:bg-transparent`}
                 >
                   {likedInput ? "좋아요 해제" : "좋아요"}
                 </div>
@@ -761,10 +761,10 @@ export default function PostPage(props: IProps) {
                 <span>제작</span>
                 <Link
                   href={{ pathname: "/", query: { search: font.source } }}
-                  className="relative group border-b border-h-1 dark:border-f-8 text-h-1 dark:text-f-8"
+                  className="relative group border-b border-theme-h-1 dark:border-theme-f-8 text-theme-h-1 dark:text-theme-f-8"
                 >
                   {font.source}
-                  <div className="w-max absolute z-10 left-1/2 top-8 px-3 py-1.5 text-[0.813rem] leading-none origin-top rounded hidden group-hover:block group-hover:animate-hover-delay bg-l-5 dark:bg-d-4 text-white dark:text-f-8 dark:drop-shadow-dark selection:bg-transparent">
+                  <div className="w-max absolute z-10 left-1/2 top-8 px-3 py-1.5 text-[0.813rem] leading-none origin-top rounded hidden group-hover:block group-hover:animate-hover-delay bg-theme-5 dark:bg-theme-d-4 text-theme-w dark:text-theme-f-8 dark:drop-shadow-dark selection:bg-transparent">
                     제작사의 다른 폰트 보기
                   </div>
                 </Link>
@@ -776,7 +776,7 @@ export default function PostPage(props: IProps) {
                   } tlg:text-sm`}
                 >
                   형태
-                  <span className="text-l-5 dark:text-d-c ml-2">
+                  <span className="text-theme-5 dark:text-theme-d-c ml-2">
                     {font.font_type === "Sans Serif"
                       ? "고딕"
                       : font.font_type === "Serif"
@@ -794,8 +794,8 @@ export default function PostPage(props: IProps) {
                   } tlg:text-sm`}
                 >
                   조회수
-                  <span className="text-l-5 dark:text-d-c ml-2">
-                    {changeNumberUnit(font.view)}
+                  <span className="text-theme-5 dark:text-theme-d-c ml-2">
+                    {commUtil.changeNumberUnit(font.view)}
                   </span>
                 </div>
                 <div
@@ -804,8 +804,8 @@ export default function PostPage(props: IProps) {
                   } tlg:text-sm`}
                 >
                   좋아요 수
-                  <span className="text-l-5 dark:text-d-c ml-2">
-                    {changeNumberUnit(likedNum)}
+                  <span className="text-theme-5 dark:text-theme-d-c ml-2">
+                    {commUtil.changeNumberUnit(likedNum)}
                   </span>
                 </div>
               </div>
@@ -828,7 +828,7 @@ export default function PostPage(props: IProps) {
               />
             </div>
 
-            <div className="w-full h-px mb-4 bg-l-b dark:bg-d-6"></div>
+            <div className="w-full h-px mb-4 bg-theme-b dark:bg-theme-d-6"></div>
           </div>
           <div className="flex gap-2 justify-start items-center mb-16 lg:mb-20">
             <div className="w-40">
@@ -879,7 +879,7 @@ export default function PostPage(props: IProps) {
                   onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                   onMouseUp={onMouseUp}
                   onMouseOut={onMouseOut}
-                  className="w-26 h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/css:bg-h-1 peer-checked/css:dark:bg-f-8 peer-checked/css:text-white peer-checked/css:dark:text-d-2 bg-l-f hover:bg-l-e dark:bg-d-3 dark:hover:bg-d-4"
+                  className="w-26 h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/css:bg-theme-h-1 peer-checked/css:dark:bg-theme-f-8 peer-checked/css:text-theme-w peer-checked/css:dark:text-theme-d-2 bg-theme-f hover:bg-theme-e dark:bg-theme-d-3 dark:hover:bg-theme-d-4"
                 >
                   CSS
                 </label>
@@ -896,7 +896,7 @@ export default function PostPage(props: IProps) {
                   onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                   onMouseUp={onMouseUp}
                   onMouseOut={onMouseOut}
-                  className="w-26 h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/link:bg-h-1 peer-checked/link:dark:bg-f-8 peer-checked/link:text-white peer-checked/link:dark:text-d-2 bg-l-f hover:bg-l-e dark:bg-d-3 dark:hover:bg-d-4"
+                  className="w-26 h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/link:bg-theme-h-1 peer-checked/link:dark:bg-theme-f-8 peer-checked/link:text-theme-w peer-checked/link:dark:text-theme-d-2 bg-theme-f hover:bg-theme-e dark:bg-theme-d-3 dark:hover:bg-theme-d-4"
                 >
                   &#60;link/&#62;
                 </label>
@@ -913,7 +913,7 @@ export default function PostPage(props: IProps) {
                   onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                   onMouseUp={onMouseUp}
                   onMouseOut={onMouseOut}
-                  className="w-26 h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/import:bg-h-1 peer-checked/import:dark:bg-f-8 peer-checked/import:text-white peer-checked/import:dark:text-d-2 bg-l-f hover:bg-l-e dark:bg-d-3 dark:hover:bg-d-4"
+                  className="w-26 h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/import:bg-theme-h-1 peer-checked/import:dark:bg-theme-f-8 peer-checked/import:text-theme-w peer-checked/import:dark:text-theme-d-2 bg-theme-f hover:bg-theme-e dark:bg-theme-d-3 dark:hover:bg-theme-d-4"
                 >
                   @import
                 </label>
@@ -930,12 +930,12 @@ export default function PostPage(props: IProps) {
                   onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                   onMouseUp={onMouseUp}
                   onMouseOut={onMouseOut}
-                  className="w-26 h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/font-face:bg-h-1 peer-checked/font-face:dark:bg-f-8 peer-checked/font-face:text-white peer-checked/font-face:dark:text-d-2 bg-l-f hover:bg-l-e dark:bg-d-3 dark:hover:bg-d-4"
+                  className="w-26 h-9 rounded-full flex justify-center items-center cursor-pointer peer-checked/font-face:bg-theme-h-1 peer-checked/font-face:dark:bg-theme-f-8 peer-checked/font-face:text-theme-w peer-checked/font-face:dark:text-theme-d-2 bg-theme-f hover:bg-theme-e dark:bg-theme-d-3 dark:hover:bg-theme-d-4"
                 >
                   @font-face
                 </label>
               </div>
-              <div className="w-full tlg:text-sm rounded-lg bg-l-f dark:bg-d-3">
+              <div className="w-full tlg:text-sm rounded-lg bg-theme-f dark:bg-theme-d-3">
                 {webFont === "CSS" ? (
                   <div className="w-full relative pl-6 lg:pl-8 pr-15 lg:pr-16 overflow-hidden">
                     <div className="cdn-pre no-scrollbar w-full h-16 flex items-center overflow-x-auto">
@@ -944,11 +944,11 @@ export default function PostPage(props: IProps) {
                     <div className="w-7 h-7 lg:w-8 lg:h-8 absolute z-10 right-4 top-1/2 -translate-y-1/2 rounded-md cursor-pointer">
                       <div
                         onClick={copyOnClick}
-                        className="copy_btn w-full h-full flex justify-center items-center rounded-md hover:bg-h-1/20 hover:dark:bg-f-8/20 text-h-1 dark:text-f-8"
+                        className="copy_btn w-full h-full flex justify-center items-center rounded-md hover:bg-theme-h-1/20 hover:dark:bg-theme-f-8/20 text-theme-h-1 dark:text-theme-f-8"
                       >
                         <i className="text-base bi bi-clipboard"></i>
                       </div>
-                      <div className="copy_chk_btn w-full h-full hidden justify-center items-center rounded-md bg-h-1/20 dark:bg-f-8/20 text-h-1 dark:text-f-8">
+                      <div className="copy_chk_btn w-full h-full hidden justify-center items-center rounded-md bg-theme-h-1/20 dark:bg-theme-f-8/20 text-theme-h-1 dark:text-theme-f-8">
                         <i className="text-base bi bi-check-lg"></i>
                       </div>
                     </div>
@@ -961,11 +961,11 @@ export default function PostPage(props: IProps) {
                     <div className="w-7 h-7 lg:w-8 lg:h-8 absolute z-10 right-4 top-1/2 -translate-y-1/2 rounded-md cursor-pointer">
                       <div
                         onClick={copyOnClick}
-                        className="copy_btn w-full h-full flex justify-center items-center rounded-md hover:bg-h-1/20 hover:dark:bg-f-8/20 text-h-1 dark:text-f-8"
+                        className="copy_btn w-full h-full flex justify-center items-center rounded-md hover:bg-theme-h-1/20 hover:dark:bg-theme-f-8/20 text-theme-h-1 dark:text-theme-f-8"
                       >
                         <i className="text-base bi bi-clipboard"></i>
                       </div>
-                      <div className="copy_chk_btn w-full h-full hidden justify-center items-center rounded-md bg-h-1/20 dark:bg-f-8/20 text-h-1 dark:text-f-8">
+                      <div className="copy_chk_btn w-full h-full hidden justify-center items-center rounded-md bg-theme-h-1/20 dark:bg-theme-f-8/20 text-theme-h-1 dark:text-theme-f-8">
                         <i className="text-base bi bi-check-lg"></i>
                       </div>
                     </div>
@@ -978,11 +978,11 @@ export default function PostPage(props: IProps) {
                     <div className="w-7 h-7 lg:w-8 lg:h-8 absolute z-10 right-4 top-1/2 -translate-y-1/2 rounded-md cursor-pointer">
                       <div
                         onClick={copyOnClick}
-                        className="copy_btn w-full h-full flex justify-center items-center rounded-md hover:bg-h-1/20 hover:dark:bg-f-8/20 text-h-1 dark:text-f-8"
+                        className="copy_btn w-full h-full flex justify-center items-center rounded-md hover:bg-theme-h-1/20 hover:dark:bg-theme-f-8/20 text-theme-h-1 dark:text-theme-f-8"
                       >
                         <i className="text-base bi bi-clipboard"></i>
                       </div>
-                      <div className="copy_chk_btn w-full h-full hidden justify-center items-center rounded-md bg-h-1/20 dark:bg-f-8/20 text-h-1 dark:text-f-8">
+                      <div className="copy_chk_btn w-full h-full hidden justify-center items-center rounded-md bg-theme-h-1/20 dark:bg-theme-f-8/20 text-theme-h-1 dark:text-theme-f-8">
                         <i className="text-base bi bi-check-lg"></i>
                       </div>
                     </div>
@@ -997,11 +997,11 @@ export default function PostPage(props: IProps) {
                     <div className="w-7 h-7 lg:w-8 lg:h-8 absolute z-10 right-4 top-8 -translate-y-1/2 cursor-pointer">
                       <div
                         onClick={copyOnClick}
-                        className="copy_btn w-full h-full flex justify-center items-center rounded-md hover:bg-h-1/20 hover:dark:bg-f-8/20 text-h-1 dark:text-f-8"
+                        className="copy_btn w-full h-full flex justify-center items-center rounded-md hover:bg-theme-h-1/20 hover:dark:bg-theme-f-8/20 text-theme-h-1 dark:text-theme-f-8"
                       >
                         <i className="text-base bi bi-clipboard"></i>
                       </div>
-                      <div className="copy_chk_btn w-full h-full hidden justify-center items-center rounded-md bg-h-1/20 dark:bg-f-8/20 text-h-1 dark:text-f-8">
+                      <div className="copy_chk_btn w-full h-full hidden justify-center items-center rounded-md bg-theme-h-1/20 dark:bg-theme-f-8/20 text-theme-h-1 dark:text-theme-f-8">
                         <i className="text-base bi bi-check-lg"></i>
                       </div>
                     </div>
@@ -1012,13 +1012,13 @@ export default function PostPage(props: IProps) {
           )}
           <div className="w-full max-w-232 flex flex-col mb-16 lg:mb-20">
             <h2 className="text-2xl font-medium mb-6">폰트 미리보기</h2>
-            <div className="w-full px-4 py-2 mb-4 border-b border-l-b dark:border-d-6">
+            <div className="w-full px-4 py-2 mb-4 border-b border-theme-b dark:border-theme-d-6">
               <textarea
                 ref={textareaRef}
                 onChange={handleFontChange}
                 value={text}
                 placeholder="원하는 문구를 적어보세요."
-                className="w-full h-6 resize-none placeholder-l-5 dark:placeholder-d-c bg-transparent"
+                className="w-full h-6 resize-none placeholder-theme-5 dark:placeholder-theme-d-c bg-transparent"
               />
             </div>
             <div
@@ -1303,7 +1303,7 @@ export default function PostPage(props: IProps) {
             <h2 className="text-2xl font-medium mb-6">라이센스 사용 범위</h2>
             <div className="mb-16 lg:mb-20">
               <div className="w-full flex flex-col gap-4 items-start lg:items-stretch">
-                <div className="w-full max-w-232 rounded-lg bg-l-f dark:bg-d-3">
+                <div className="w-full max-w-232 rounded-lg bg-theme-f dark:bg-theme-d-3">
                   <div className="w-full p-6 tlg:px-0 pb-3 flex flex-col gap-4 text-sm">
                     <div className="w-full flex items-center font-medium">
                       <div className="w-28 lg:w-32 shrink-0 text-center">
@@ -1313,7 +1313,7 @@ export default function PostPage(props: IProps) {
                       <div className="w-28 shrink-0 text-center">허용 여부</div>
                     </div>
                     <div className="w-full">
-                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-theme-d dark:border-theme-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-print"></i>
                           <div>인쇄물</div>
@@ -1325,7 +1325,7 @@ export default function PostPage(props: IProps) {
                               인쇄물
                             </span>
                           ) : (
-                            <span className="ellipsed-text text-h-r line-through">
+                            <span className="ellipsed-text text-theme-h-r line-through">
                               브로슈어, 포스터, 책, 잡지, 간판 등 출판용 인쇄물
                             </span>
                           )}
@@ -1334,15 +1334,15 @@ export default function PostPage(props: IProps) {
                           {font.license_print === "Y" ? (
                             <i className="text-sm fa-regular fa-circle"></i>
                           ) : font.license_print === "H" ? (
-                            <i className="text-lg text-h-r fa-solid fa-not-equal"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-not-equal"></i>
                           ) : font.license_print === "N" ? (
-                            <i className="text-lg text-h-r fa-solid fa-xmark"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-xmark"></i>
                           ) : (
                             <></>
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-theme-d dark:border-theme-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-laptop"></i>
                           <div>웹 서비스</div>
@@ -1354,7 +1354,7 @@ export default function PostPage(props: IProps) {
                               폰트 등
                             </span>
                           ) : (
-                            <span className="ellipsed-text text-h-r line-through">
+                            <span className="ellipsed-text text-theme-h-r line-through">
                               웹페이지, 광고 배너, 메일, E-브로슈어, 웹서버용
                               폰트 등
                             </span>
@@ -1364,15 +1364,15 @@ export default function PostPage(props: IProps) {
                           {font.license_web === "Y" ? (
                             <i className="text-sm fa-regular fa-circle"></i>
                           ) : font.license_web === "H" ? (
-                            <i className="text-lg text-h-r fa-solid fa-not-equal"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-not-equal"></i>
                           ) : font.license_web === "N" ? (
-                            <i className="text-lg text-h-r fa-solid fa-xmark"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-xmark"></i>
                           ) : (
                             <></>
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-theme-d dark:border-theme-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-film"></i>
                           <div>영상물</div>
@@ -1384,7 +1384,7 @@ export default function PostPage(props: IProps) {
                               오프닝/엔딩크레딧 자막 등
                             </span>
                           ) : (
-                            <span className="ellipsed-text text-h-r line-through">
+                            <span className="ellipsed-text text-theme-h-r line-through">
                               방송 및 영상물 자막, 영상 광고, 영화
                               오프닝/엔딩크레딧 자막 등
                             </span>
@@ -1394,15 +1394,15 @@ export default function PostPage(props: IProps) {
                           {font.license_video === "Y" ? (
                             <i className="text-sm fa-regular fa-circle"></i>
                           ) : font.license_video === "H" ? (
-                            <i className="text-lg text-h-r fa-solid fa-not-equal"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-not-equal"></i>
                           ) : font.license_video === "N" ? (
-                            <i className="text-lg text-h-r fa-solid fa-xmark"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-xmark"></i>
                           ) : (
                             <></>
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-theme-d dark:border-theme-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-cube"></i>
                           <div>포장지</div>
@@ -1413,7 +1413,7 @@ export default function PostPage(props: IProps) {
                               판매용 상품의 패키지
                             </span>
                           ) : (
-                            <span className="ellipsed-text text-h-r line-through">
+                            <span className="ellipsed-text text-theme-h-r line-through">
                               판매용 상품의 패키지
                             </span>
                           )}
@@ -1422,15 +1422,15 @@ export default function PostPage(props: IProps) {
                           {font.license_package === "Y" ? (
                             <i className="text-sm fa-regular fa-circle"></i>
                           ) : font.license_package === "H" ? (
-                            <i className="text-lg text-h-r fa-solid fa-not-equal"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-not-equal"></i>
                           ) : font.license_package === "N" ? (
-                            <i className="text-lg text-h-r fa-solid fa-xmark"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-xmark"></i>
                           ) : (
                             <></>
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-theme-d dark:border-theme-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-code"></i>
                           <div>임베딩</div>
@@ -1442,7 +1442,7 @@ export default function PostPage(props: IProps) {
                               제작
                             </span>
                           ) : (
-                            <span className="ellipsed-text text-h-r line-through">
+                            <span className="ellipsed-text text-theme-h-r line-through">
                               웹사이트 및 프로그램 서버 내 폰트 탑재, E-book
                               제작
                             </span>
@@ -1452,11 +1452,11 @@ export default function PostPage(props: IProps) {
                           {font.license_embed === "Y" ? (
                             <i className="text-sm fa-regular fa-circle"></i>
                           ) : (
-                            <i className="text-lg text-h-r fa-solid fa-xmark"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-xmark"></i>
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-theme-d dark:border-theme-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-regular fa-building"></i>
                           <div>BI/CI</div>
@@ -1468,7 +1468,7 @@ export default function PostPage(props: IProps) {
                               캐치프레이즈
                             </span>
                           ) : (
-                            <span className="ellipsed-text text-h-r line-through">
+                            <span className="ellipsed-text text-theme-h-r line-through">
                               회사명, 브랜드명, 상품명, 로고, 마크, 슬로건,
                               캐치프레이즈
                             </span>
@@ -1478,15 +1478,15 @@ export default function PostPage(props: IProps) {
                           {font.license_bici === "Y" ? (
                             <i className="text-sm fa-regular fa-circle"></i>
                           ) : font.license_bici === "H" ? (
-                            <i className="text-lg text-h-r fa-solid fa-not-equal"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-not-equal"></i>
                           ) : font.license_bici === "N" ? (
-                            <i className="text-lg text-h-r fa-solid fa-xmark"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-xmark"></i>
                           ) : (
                             <></>
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-theme-d dark:border-theme-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-lock-open"></i>
                           <div>OFL</div>
@@ -1502,7 +1502,7 @@ export default function PostPage(props: IProps) {
                               폰트 파일의 수정, 편집 및 유료 판매 금지
                             </span>
                           ) : (
-                            <span className="ellipsed-text text-h-r line-through">
+                            <span className="ellipsed-text text-theme-h-r line-through">
                               폰트 파일의 수정, 편집 재배포 및 유료 판매 금지
                             </span>
                           )}
@@ -1511,13 +1511,13 @@ export default function PostPage(props: IProps) {
                           {font.license_ofl === "Y" ? (
                             <i className="text-sm fa-regular fa-circle"></i>
                           ) : font.license_ofl === "H" ? (
-                            <i className="text-lg text-h-r fa-solid fa-not-equal"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-not-equal"></i>
                           ) : (
-                            <i className="text-lg text-h-r fa-solid fa-xmark"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-xmark"></i>
                           )}
                         </div>
                       </div>
-                      <div className="w-full h-18 flex items-center border-b border-l-d dark:border-d-6">
+                      <div className="w-full h-18 flex items-center border-b border-theme-d dark:border-theme-d-6">
                         <div className="w-28 lg:w-32 shrink-0 flex flex-col justify-center items-center">
                           <i className="text-lg mb-1 fa-solid fa-user-check"></i>
                           <div>용도</div>
@@ -1528,7 +1528,7 @@ export default function PostPage(props: IProps) {
                               개인적, 상업적 용도 모두 사용 가능
                             </span>
                           ) : (
-                            <span className="ellipsed-text text-h-r line-through">
+                            <span className="ellipsed-text text-theme-h-r line-through">
                               개인적 용도 사용 가능, 상업적 용도 사용 금지
                             </span>
                           )}
@@ -1537,7 +1537,7 @@ export default function PostPage(props: IProps) {
                           {font.license_purpose === "Y" ? (
                             <i className="text-sm fa-regular fa-circle"></i>
                           ) : (
-                            <i className="text-lg text-h-r fa-solid fa-xmark"></i>
+                            <i className="text-lg text-theme-h-r fa-solid fa-xmark"></i>
                           )}
                         </div>
                       </div>
@@ -1558,7 +1558,7 @@ export default function PostPage(props: IProps) {
                     </div>
                   </div>
                 </div>
-                <div className="w-full max-w-232 flex flex-col rounded-lg overflow-hidden bg-l-f dark:bg-d-3">
+                <div className="w-full max-w-232 flex flex-col rounded-lg overflow-hidden bg-theme-f dark:bg-theme-d-3">
                   <input
                     id="license-text"
                     type="checkbox"
@@ -1571,14 +1571,14 @@ export default function PostPage(props: IProps) {
                   />
                   <label
                     htmlFor="license-text"
-                    className="group w-full text-base lg:text-lg py-6 lg:py-8 p-8 flex justify-between items-center font-medium rounded-lg cursor-pointer hover:bg-l-e dark:hover:bg-d-4"
+                    className="group w-full text-base lg:text-lg py-6 lg:py-8 p-8 flex justify-between items-center font-medium rounded-lg cursor-pointer hover:bg-theme-e dark:hover:bg-theme-d-4"
                   >
                     <div className="flex gap-2 selection:bg-transparent">
                       라이센스 본문
-                      <span className="block group-peer-checked:hidden text-h-1 dark:text-f-8">
+                      <span className="block group-peer-checked:hidden text-theme-h-1 dark:text-theme-f-8">
                         [펼치기]
                       </span>
-                      <span className="hidden group-peer-checked:block text-h-1 dark:text-f-8">
+                      <span className="hidden group-peer-checked:block text-theme-h-1 dark:text-theme-f-8">
                         [접기]
                       </span>
                     </div>

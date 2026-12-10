@@ -32,8 +32,8 @@ export default function UserSendEmailPage(props: IProps) {
   };
 
   return (
-    <div className="w-full mb-24 md:mb-32 flex flex-col items-center text-l-2 dark:text-white">
-      <div className="w-full px-4 text-l-5 dark:text-d-c relative flex flex-col justify-center items-center tlg:text-sm">
+    <div className="w-full mb-24 md:mb-32 flex flex-col items-center text-theme-2 dark:text-theme-w">
+      <div className="w-full px-4 text-theme-5 dark:text-theme-d-c relative flex flex-col justify-center items-center tlg:text-sm">
         <MailAnimation />
         <h2 className="mt-12 text-center leading-relaxed break-keep">
           <span className="font-bold">[{user.user_id}]</span>(으)로 메일이
@@ -44,7 +44,7 @@ export default function UserSendEmailPage(props: IProps) {
           이메일을 확인할 수 없나요?
           <div
             onClick={resendEmail}
-            className="text-h-1 dark:text-f-8 hover:underline ml-2 cursor-pointer"
+            className="text-theme-h-1 dark:text-theme-f-8 hover:underline ml-2 cursor-pointer"
           >
             인증 메일 다시 보내기
           </div>

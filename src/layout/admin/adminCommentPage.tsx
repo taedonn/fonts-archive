@@ -1,8 +1,9 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp, timeFormat } from "@/libs/common";
+import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import SearchInput from "@/modules/searchInput";
 import DeleteCommentModal from "@/modules/user/deleteCommentModal";
+import dateUtil from "@/utils/dateUtil";
 import { Pagination } from "@mui/material";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -137,7 +138,7 @@ export default function AdminCommentPage(props: IProps) {
       {/* 메인 */}
       <form
         onSubmit={(e) => e.preventDefault()}
-        className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white"
+        className="w-full px-4 flex flex-col justify-center items-center text-theme-2 dark:text-theme-w"
       >
         <div className="w-180 tmd:w-full flex flex-col justify-center items-start my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl font-bold mb-6">댓글 목록</h2>
@@ -161,8 +162,8 @@ export default function AdminCommentPage(props: IProps) {
               onMouseOut={onMouseOut}
               className={`${
                 filter === "date"
-                  ? "bg-h-1 dark:bg-f-8 text-white dark:text-d-2"
-                  : "text-l-5 dark:text-d-c hover:text-h-1 hover:dark:text-f-8"
+                  ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
+                  : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
               } w-20 h-9 flex justify-center items-center rounded-lg`}
             >
               최신순
@@ -175,8 +176,8 @@ export default function AdminCommentPage(props: IProps) {
               onMouseOut={onMouseOut}
               className={`${
                 filter === "name"
-                  ? "bg-h-1 dark:bg-f-8 text-white dark:text-d-2"
-                  : "text-l-5 dark:text-d-c hover:text-h-1 hover:dark:text-f-8"
+                  ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
+                  : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
               } w-20 h-9 flex justify-center items-center rounded-lg`}
             >
               이름순
@@ -187,11 +188,11 @@ export default function AdminCommentPage(props: IProps) {
               <div className="flex flex-col gap-3">
                 {comments && comments.length > 0 ? (
                   <>
-                    {comments.map((comment: any) => {
+                    {comments.map((comment: IComment) => {
                       return (
                         <div
                           key={comment.comment_id}
-                          className="px-6 py-4 relative rounded-lg bg-l-f dark:bg-d-3"
+                          className="px-6 py-4 relative rounded-lg bg-theme-f dark:bg-theme-d-3"
                         >
                           <div className="flex tlg:flex-col lg:items-center gap-2 mb-2">
                             <div className="flex gap-1">
@@ -200,22 +201,25 @@ export default function AdminCommentPage(props: IProps) {
                                   " ",
                                   "+",
                                 )}`}
-                                className="block text-h-1 dark:text-f-8 hover:underline"
+                                className="block text-theme-h-1 dark:text-theme-f-8 hover:underline"
                               >
                                 {comment.font_name}
                               </Link>
                               <Link
                                 href={`/admin/user/list?search=${comment.user_name}`}
-                                className="block text-h-1 dark:text-f-8 hover:underline"
+                                className="block text-theme-h-1 dark:text-theme-f-8 hover:underline"
                               >
                                 [{comment.user_name}]
                               </Link>
                             </div>
                             <div className="flex gap-2 items-center">
-                              <div className="text-xs text-l-5 dark:text-d-c">
-                                {timeFormat(comment.created_at)}
+                              <div className="text-xs text-theme-5 dark:text-theme-d-c">
+                                {dateUtil.setDate(
+                                  comment.created_at,
+                                  "YYYY.MM.DD HH:mm",
+                                )}
                               </div>
-                              <div className="text-xs text-l-5 dark:text-d-c">
+                              <div className="text-xs text-theme-5 dark:text-theme-d-c">
                                 신고수:{" "}
                                 {comment.reported_politics +
                                   comment.reported_swearing +
@@ -239,7 +243,7 @@ export default function AdminCommentPage(props: IProps) {
                             data-font={comment.font_id}
                             data-comment={comment.comment_id}
                             data-bundle={comment.bundle_id}
-                            className="group absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex justify-center items-center hover:bg-l-e hover:dark:bg-d-4"
+                            className="group absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex justify-center items-center hover:bg-theme-e hover:dark:bg-theme-d-4"
                           >
                             <i className="text-base fa-regular fa-trash-can"></i>
                           </button>

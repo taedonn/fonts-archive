@@ -1,6 +1,7 @@
 "use client";
 
 import { updateLikes } from "@/functions/fnApiUser";
+import { useAlert } from "@/layout/provider/alertProvider";
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import AdSense from "@/modules/adSense";
 import DummyText from "@/modules/font/dummyText";
@@ -53,6 +54,8 @@ export default function FontBox(props: IProps) {
   const { ref, inView } = useInView();
   // 폰트 로딩 콜백 - hook
   const FontFaceObserver = require("fontfaceobserver");
+  // 알럿 커스텀 훅
+  const { showLoginAlert, hideLoginAlert } = useAlert();
 
   /**
    * =====================================================================
@@ -69,8 +72,6 @@ export default function FontBox(props: IProps) {
    *  useState 선언부
    * =====================================================================
    */
-  // 알림 팝업 활성화 여부
-  const [alertDisplay, setAlertDisplay] = useState<boolean>(false);
   // 좋아요 버튼 눌렀을 때 플로팅 영역 활성화 여부
   const [hoverDisplay, setHoverDisplay] = useState<boolean>(true);
 
@@ -97,7 +98,7 @@ export default function FontBox(props: IProps) {
    */
   const handleLikeClick = (e: React.MouseEvent<HTMLInputElement>): void => {
     if (!user) {
-      setAlertDisplay(true);
+      showLoginAlert();
       e.preventDefault();
     }
   };
@@ -154,19 +155,11 @@ export default function FontBox(props: IProps) {
   };
 
   /**
-   * 알럿창 닫기
-   * @returns {void}
-   */
-  const handleAlertClose = (): void => {
-    setAlertDisplay(false);
-  };
-
-  /**
    * 스크롤 시 알럿창 닫기
    * @returns {void}
    */
   const handleScroll = (): void => {
-    setAlertDisplay(false);
+    hideLoginAlert();
   };
 
   /**
@@ -250,8 +243,11 @@ export default function FontBox(props: IProps) {
               data.pages[data.pages.length - 1].fonts[i].code + "-text",
             );
             if (thisFont.length !== 0) {
-              thisFont[0].classList.add("text-l-2", "dark:text-white");
-              thisFont[0].classList.remove("text-l-b", "dark:text-d-6");
+              thisFont[0].classList.add("text-theme-2", "dark:text-theme-w");
+              thisFont[0].classList.remove(
+                "text-theme-b",
+                "dark:text-theme-d-6",
+              );
             }
           },
           function () {
@@ -260,8 +256,11 @@ export default function FontBox(props: IProps) {
               data.pages[data.pages.length - 1].fonts[i].code + "-text",
             );
             if (thisFont.length !== 0) {
-              thisFont[0].classList.add("text-l-2", "dark:text-white");
-              thisFont[0].classList.remove("text-l-b", "dark:text-d-6");
+              thisFont[0].classList.add("text-theme-2", "dark:text-theme-w");
+              thisFont[0].classList.remove(
+                "text-theme-b",
+                "dark:text-theme-d-6",
+              );
             }
           },
         );
@@ -276,7 +275,7 @@ export default function FontBox(props: IProps) {
           expand ? "w-full lg:w-[calc(100%-320px)]" : "w-full"
         } pt-12 px-4 lg:px-8 duration-200`}
       >
-        <div className="w-full mt-8 mb-32 relative flex flex-col text-l-2 dark:text-white">
+        <div className="w-full mt-8 mb-32 relative flex flex-col text-theme-2 dark:text-theme-w">
           {/* Google AdSense */}
           <div className="w-full flex">
             <AdSense
@@ -293,33 +292,6 @@ export default function FontBox(props: IProps) {
               marginBottom={1}
             />
           </div>
-
-          {/* 로그인 중이 아닐 때 좋아요 alert창 팝업 */}
-          {alertDisplay && (
-            <div className="fixed z-20 top-6 right-4 lg:right-8 w-max h-16 px-4 flex justify-between items-center rounded-lg text-sm bg-l-f dark:bg-d-3">
-              <div className="flex items-center">
-                <i className="text-lg text-h-1 dark:text-f-8 bi bi-stars"></i>
-                <div className="ml-3">
-                  좋아요 기능은 로그인 시 이용 가능합니다. <br />
-                  <Link
-                    href="/user/login"
-                    className="text-h-1 dark:text-f-8 hover:underline"
-                  >
-                    로그인 하러 가기
-                  </Link>
-                </div>
-              </div>
-              <div
-                onClick={handleAlertClose}
-                onMouseDown={(e) => onMouseDown(e, 0.85, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
-                className="flex justify-center items-center ml-3 cursor-pointer"
-              >
-                <i className="text-lg fa-solid fa-xmark"></i>
-              </div>
-            </div>
-          )}
 
           {/* fetchNextPage */}
           <div className="w-full">
@@ -342,7 +314,7 @@ export default function FontBox(props: IProps) {
                         <div
                           aria-label="font-link"
                           key={font.code}
-                          className="w-full group/wrap relative pt-6 lg:pt-8 pb-2 hover:rounded-lg border-t first:border-t-0 last:border-b border-l-b dark:border-d-6 hover:[&+div]:border-t-transparent hover:border-transparent hover:dark:border-transparent hover:bg-l-e hover:dark:bg-d-4 animate-fade-in-fontbox cursor-pointer"
+                          className="w-full group/wrap relative pt-6 lg:pt-8 pb-2 hover:rounded-lg border-t first:border-t-0 last:border-b border-theme-b dark:border-theme-d-6 hover:[&+div]:border-t-transparent hover:border-transparent hover:dark:border-transparent hover:bg-theme-e hover:dark:bg-theme-d-4 animate-fade-in-fontbox cursor-pointer"
                         >
                           <Link
                             href={`/post/${font.font_family.replaceAll(
@@ -371,6 +343,7 @@ export default function FontBox(props: IProps) {
                                 type="checkbox"
                                 id={font.code.toString()}
                                 className="peer hidden"
+                                disabled={hoverDisplay ? false : true}
                                 defaultChecked={handleDefaultLike(
                                   font.code,
                                   font.liked_user,
@@ -384,14 +357,14 @@ export default function FontBox(props: IProps) {
                                 className="block group cursor-pointer"
                               >
                                 <i className="block group-peer-checked:hidden text-lg lg:text-xl bi bi-heart"></i>
-                                <i className="hidden group-peer-checked:block text-lg lg:text-xl text-h-r bi bi-heart-fill"></i>
+                                <i className="hidden group-peer-checked:block text-lg lg:text-xl text-theme-h-r bi bi-heart-fill"></i>
                               </label>
                               <div
                                 className={`${
                                   hoverDisplay === true
                                     ? "group-hover:block"
                                     : "group-hover:hidden"
-                                } w-max absolute z-10 left-1/2 top-8 px-3 py-1.5 text-[0.813rem] leading-none origin-top rounded hidden group-hover:animate-hover-delay bg-l-5 dark:bg-d-4 text-white dark:text-f-8 dark:drop-shadow-dark`}
+                                } w-max absolute z-10 left-1/2 top-8 px-3 py-1.5 text-[0.813rem] leading-none origin-top rounded hidden group-hover:animate-hover-delay bg-theme-5 dark:bg-theme-d-4 text-theme-w dark:text-theme-f-8 dark:drop-shadow-dark`}
                               >
                                 {handleDefaultLike(
                                   font.code,
@@ -412,7 +385,7 @@ export default function FontBox(props: IProps) {
                               <p
                                 className={`${
                                   font.code + "-text"
-                                } whitespace-nowrap text-l-b dark:text-d-6`}
+                                } whitespace-nowrap text-theme-b dark:text-theme-d-6`}
                               >
                                 <DummyText
                                   lang={font.lang}
@@ -421,7 +394,7 @@ export default function FontBox(props: IProps) {
                                 />
                               </p>
                             </div>
-                            <div className="w-40 h-14 absolute right-0 top-1/2 -translate-y-1/2 bg-linear-to-l from-white dark:from-d-2 from-25% group-hover/wrap:from-l-e group-hover/wrap:dark:from-d-4"></div>
+                            <div className="w-40 h-14 absolute right-0 top-1/2 -translate-y-1/2 bg-linear-to-l from-theme-w dark:from-theme-d-2 from-25% group-hover/wrap:from-theme-e group-hover/wrap:dark:from-theme-d-4"></div>
                           </div>
                         </div>
                       ),
@@ -436,7 +409,7 @@ export default function FontBox(props: IProps) {
 
           {/* 폰트가 없을 때 */}
           {data && data.pages[0].fonts?.length === 0 && (
-            <div className="w-full py-14 flex flex-col justify-center items-center rounded-lg text-h-1 dark:text-white bg-h-e dark:bg-d-3">
+            <div className="w-full py-14 flex flex-col justify-center items-center rounded-lg text-theme-h-1 dark:text-theme-w bg-theme-h-e dark:bg-theme-d-3">
               <i className="text-[100px] leading-none bi bi-emoji-tear"></i>
               <div className="text-xl mt-6 text-center font-bold">
                 찾으시는 폰트가 없습니다.
@@ -450,7 +423,7 @@ export default function FontBox(props: IProps) {
           {/* 로딩 바 */}
           {hasNextPage && (
             <div className="w-full h-20 absolute left-0 bottom-0 translate-y-full flex justify-center items-center">
-              <span className="loader w-9 h-9 border-2 border-h-e dark:border-d-6 border-b-h-1 dark:border-b-f-8"></span>
+              <span className="loader w-9 h-9 border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8"></span>
             </div>
           )}
         </div>

@@ -235,7 +235,7 @@ export default function UserRegisterPage() {
   }, [handleOnSubmit]);
 
   return (
-    <div className="w-full flex flex-col justify-center items-center text-l-2 dark:text-white">
+    <div className="w-full flex flex-col justify-center items-center text-theme-2 dark:text-theme-w">
       {/* Google AdSense */}
       <div className="hidden lg:flex fixed left-8 top-36">
         <AdSense
@@ -275,7 +275,7 @@ export default function UserRegisterPage() {
         <form
           onSubmit={(e) => e.preventDefault()}
           id="register-form"
-          className="w-full p-5 rounded-lg bg-l-e dark:bg-d-3 drop-shadow-default dark:drop-shadow-dark"
+          className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark"
         >
           <TextInput
             onchange={handleNameChange}
@@ -340,11 +340,11 @@ export default function UserRegisterPage() {
             isLabeled={false}
             marginTop={0.5}
           />
-          <div className="w-full h-px my-6 bg-l-b dark:bg-d-6"></div>
+          <div className="w-full h-px my-6 bg-theme-b dark:bg-theme-d-6"></div>
           {alertDisplay === true && (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-h-r text-xs bg-h-r/20">
+            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20">
               <div className="flex items-center">
-                <i className="text-sm text-h-r fa-regular fa-bell"></i>
+                <i className="text-sm text-theme-h-r fa-regular fa-bell"></i>
                 <div className="ml-2">약관에 동의해 주세요.</div>
               </div>
               <div
@@ -369,9 +369,9 @@ export default function UserRegisterPage() {
                   className="w-5 h-5 text-lg flex justify-center items-center cursor-pointer"
                 >
                   {termsChk ? (
-                    <i className="text-h-1 dark:text-f-8 fa-solid fa-square-check" />
+                    <i className="text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check" />
                   ) : (
-                    <i className="text-h-1 dark:text-f-8 fa-regular fa-square-check" />
+                    <i className="text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check" />
                   )}
                 </label>
                 <p className="text-sm ml-1.5">서비스 이용약관 (필수)</p>
@@ -380,7 +380,7 @@ export default function UserRegisterPage() {
                 href="/terms"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-l-6 dark:text-d-c flex justify-center items-center hover:underline"
+                className="text-xs text-theme-6 dark:text-theme-d-c flex justify-center items-center hover:underline"
               >
                 전문보기
               </Link>
@@ -398,9 +398,9 @@ export default function UserRegisterPage() {
                   className="w-5 h-5 text-lg flex justify-center items-center cursor-pointer"
                 >
                   {privacyChk ? (
-                    <i className="text-h-1 dark:text-f-8 fa-solid fa-square-check" />
+                    <i className="text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check" />
                   ) : (
-                    <i className="text-h-1 dark:text-f-8 fa-regular fa-square-check" />
+                    <i className="text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check" />
                   )}
                 </label>
                 <p className="text-sm ml-1.5">개인정보 처리방침 (필수)</p>
@@ -409,7 +409,7 @@ export default function UserRegisterPage() {
                 href="/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-l-6 dark:text-d-c flex justify-center items-center hover:underline"
+                className="text-xs text-theme-6 dark:text-theme-d-c flex justify-center items-center hover:underline"
               >
                 전문보기
               </Link>
@@ -422,7 +422,7 @@ export default function UserRegisterPage() {
               className="w-full h-full flex justify-center items-center"
             >
               {isLoading ? (
-                <span className="loader border-2 border-h-e dark:border-d-6 border-b-h-1 dark:border-b-f-8 w-4 h-4"></span>
+                <span className="loader border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8 w-4 h-4"></span>
               ) : (
                 "이메일 인증 후 가입하기"
               )}

@@ -206,11 +206,11 @@ export default function AdminUserPage(props: IProps) {
   }, [saveUserInfo]);
 
   return (
-    <div className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white">
+    <div className="w-full px-4 flex flex-col justify-center items-center text-theme-2 dark:text-theme-w">
       <div className="relative max-w-180 w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
         <Link
           href="/admin/user/list"
-          className="absolute left-0 -top-10 hidden lg:block border-b border-transparent text-sm text-l-5 dark:text-d-c hover:text-l-2 hover:dark:text-white hover:border-b-l-2 hover:dark:border-b-white"
+          className="absolute left-0 -top-10 hidden lg:block border-b border-transparent text-sm text-theme-5 dark:text-theme-d-c hover:text-theme-2 hover:dark:text-theme-w hover:border-b-theme-2 hover:dark:border-b-theme-w"
         >
           <div className="inline-block mr-1">&#60;</div> 유저 관리 페이지로
           돌아가기
@@ -219,9 +219,9 @@ export default function AdminUserPage(props: IProps) {
         <div id="success-btn" className="w-full">
           {isSuccess === "success" ? (
             <>
-              <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-h-1 dark:border-f-8 text-xs bg-h-1/20 dark:bg-f-8/20">
+              <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20">
                 <div className="flex items-center">
-                  <i className="text-sm text-h-1 dark:text-f-8 fa-regular fa-bell"></i>
+                  <i className="text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"></i>
                   <div className="ml-2">유저 정보 저장이 완료됐습니다.</div>
                 </div>
                 <div
@@ -234,9 +234,9 @@ export default function AdminUserPage(props: IProps) {
             </>
           ) : isSuccess === "fail" ? (
             <>
-              <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-h-r text-xs bg-h-r/20">
+              <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20">
                 <div className="flex items-center">
-                  <i className="text-sm text-h-r fa-regular fa-bell"></i>
+                  <i className="text-sm text-theme-h-r fa-regular fa-bell"></i>
                   <div className="ml-2">유저 정보 저장에 실패했습니다.</div>
                 </div>
                 <div
@@ -251,7 +251,7 @@ export default function AdminUserPage(props: IProps) {
             <></>
           )}
         </div>
-        <div className="w-full p-5 rounded-lg bg-l-e dark:bg-d-3 drop-shadow-default dark:drop-shadow-dark">
+        <div className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark">
           <div className="flex items-center">
             <div className="relative mr-7">
               <div className="w-20 h-20 relative">
@@ -269,10 +269,10 @@ export default function AdminUserPage(props: IProps) {
                 onMouseDown={(e) => onMouseDown(e, 0.95, true)}
                 onMouseUp={onMouseUp}
                 onMouseOut={onMouseOut}
-                className="group absolute top-0 -right-1 w-7 h-7 rounded-full bg-h-1 dark:bg-f-8 text-white dark:text-d-2"
+                className="group absolute top-0 -right-1 w-7 h-7 rounded-full bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
               >
                 <i className="text-sm duration-200 group-hover:rotate-90 fa-solid fa-rotate"></i>
-                <div className="w-max absolute z-10 left-1/2 -top-8 px-3 py-1.5 text-[0.813rem] leading-none origin-bottom rounded hidden group-hover:block group-hover:animate-hover-delay bg-l-5 dark:bg-d-4 text-white dark:text-f-8 dark:drop-shadow-dark selection:bg-transparent">
+                <div className="w-max absolute z-10 left-1/2 -top-8 px-3 py-1.5 text-[0.813rem] leading-none origin-bottom rounded hidden group-hover:block group-hover:animate-hover-delay bg-theme-5 dark:bg-theme-d-4 text-theme-w dark:text-theme-f-8 dark:drop-shadow-dark selection:bg-transparent">
                   이미지 랜덤 변경하기
                 </div>
               </button>
@@ -293,7 +293,7 @@ export default function AdminUserPage(props: IProps) {
               />
             </div>
           </div>
-          <div className="w-full h-px my-6 bg-l-b dark:bg-d-6"></div>
+          <div className="w-full h-px my-6 bg-theme-b dark:bg-theme-d-6"></div>
           <label
             htmlFor="user-name"
             className="mt-8 flex items-center font-medium"
@@ -304,7 +304,7 @@ export default function AdminUserPage(props: IProps) {
               onMouseDown={(e) => onMouseDown(e, 0.9, true)}
               onMouseUp={onMouseUp}
               onMouseOut={onMouseOut}
-              className="text-sm font-medium rounded-full px-4 py-1.5 ml-3 bg-h-1 dark:bg-f-8 hover:bg-h-0 hover:dark:bg-f-9 text-white dark:text-d-2"
+              className="text-sm font-medium rounded-full px-4 py-1.5 ml-3 bg-theme-h-1 dark:bg-theme-f-8 hover:bg-theme-h-0 hover:dark:bg-theme-f-9 text-theme-w dark:text-theme-d-2"
             >
               부적절한 닉네임
             </button>
@@ -357,7 +357,7 @@ export default function AdminUserPage(props: IProps) {
             marginTop={2}
           />
           <div className="mt-8 font-medium">이메일 확인</div>
-          <div className="w-max h-12 rounded-lg mt-2 px-3.5 flex items-center text-sm bg-l-d dark:bg-d-4">
+          <div className="w-max h-12 rounded-lg mt-2 px-3.5 flex items-center text-sm bg-theme-d dark:bg-theme-d-4">
             <div className="mr-1.5">미확인</div>
             <Switch
               defaultChecked={user.user_email_confirm}
@@ -365,7 +365,7 @@ export default function AdminUserPage(props: IProps) {
               size="small"
             />
             <div
-              className={`${emailCnfm ? "text-h-1 dark:text-f-8" : ""} ml-1.5`}
+              className={`${emailCnfm ? "text-theme-h-1 dark:text-theme-f-8" : ""} ml-1.5`}
             >
               확인됨
             </div>
@@ -379,7 +379,7 @@ export default function AdminUserPage(props: IProps) {
               id="token-copy"
               onClick={copyOnClick}
               value={user.user_email_token}
-              className="inline-flex items-center ml-2 text-sm text-h-1 dark:text-f-8"
+              className="inline-flex items-center ml-2 text-sm text-theme-h-1 dark:text-theme-f-8"
             >
               <span className="hover:underline">복사하기</span>
               <i className="copy_btn hidden ml-1 fa-solid fa-check"></i>
@@ -390,8 +390,8 @@ export default function AdminUserPage(props: IProps) {
               onClick={regenerateToken}
               className="group w-5 h-5 flex justify-center items-center absolute z-10 right-2 top-1/2 -translate-y-1/2 cursor-pointer"
             >
-              <i className="text-sm text-h-1 dark:text-f-8 duration-200 group-hover:rotate-90 fa-solid fa-rotate"></i>
-              <div className="w-max absolute z-10 left-1/2 -top-7 px-3 py-1.5 text-[0.813rem] leading-none origin-bottom rounded hidden group-hover:block group-hover:animate-hover-delay bg-l-5 dark:bg-d-4 text-white dark:text-f-8 dark:drop-shadow-dark selection:bg-transparent">
+              <i className="text-sm text-theme-h-1 dark:text-theme-f-8 duration-200 group-hover:rotate-90 fa-solid fa-rotate"></i>
+              <div className="w-max absolute z-10 left-1/2 -top-7 px-3 py-1.5 text-[0.813rem] leading-none origin-bottom rounded hidden group-hover:block group-hover:animate-hover-delay bg-theme-5 dark:bg-theme-d-4 text-theme-w dark:text-theme-f-8 dark:drop-shadow-dark selection:bg-transparent">
                 토큰 재생성하기
               </div>
             </button>
@@ -404,13 +404,13 @@ export default function AdminUserPage(props: IProps) {
               placeholder="이메일 토큰"
               className={`w-full ${
                 emailTokenAlert
-                  ? "border-h-r focus:border-h-r"
-                  : "border-l-d dark:border-d-4 focus:border-h-1 focus:dark:border-f-8"
-              } w-full text-sm px-3.5 py-3 rounded-lg border-2 placeholder-l-5 dark:placeholder-d-c bg-l-d dark:bg-d-4`}
+                  ? "border-theme-h-r focus:border-theme-h-r"
+                  : "border-theme-d dark:border-theme-d-4 focus:border-theme-h-1 focus:dark:border-theme-f-8"
+              } w-full text-sm px-3.5 py-3 rounded-lg border-2 placeholder-theme-5 dark:placeholder-theme-d-c bg-theme-d dark:bg-theme-d-4`}
             />
           </div>
           {emailTokenAlert ? (
-            <div className="text-xs text-h-r mt-2 ml-4">
+            <div className="text-xs text-theme-h-r mt-2 ml-4">
               이메일 토큰을 올바르게 입력해 주세요.
             </div>
           ) : (
@@ -419,7 +419,7 @@ export default function AdminUserPage(props: IProps) {
           <Button marginTop={1}>
             <button onClick={saveUserInfo} className="w-full h-full">
               {isLoading ? (
-                <span className="loader border-2 border-h-e dark:border-d-6 border-b-h-1 dark:border-b-f-8 w-4 h-4"></span>
+                <span className="loader border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8 w-4 h-4"></span>
               ) : (
                 <>저장하기</>
               )}

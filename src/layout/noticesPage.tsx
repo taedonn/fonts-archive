@@ -1,8 +1,9 @@
 "use client";
 
-import { dateFormat, onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import AdSense from "@/modules/adSense";
 import SearchInput from "@/modules/searchInput";
+import dateUtil from "@/utils/dateUtil";
 import { useState } from "react";
 import { searchNotices } from "../functions/fnApiNotices";
 
@@ -102,10 +103,10 @@ export default function NoticesPage(props: IProps) {
 
   return (
     <>
-      <div className="w-full px-4 flex flex-col justify-center items-center my-16 lg:my-24 mt-8 lg:mt-16 text-l-2 dark:text-white">
+      <div className="w-full px-4 flex flex-col justify-center items-center my-16 lg:my-24 mt-8 lg:mt-16 text-theme-2 dark:text-theme-w">
         <div className="notices w-full md:w-182 flex flex-col justify-center">
           <div className="flex items-center mb-6">
-            <h2 className="text-2xl text-h-2 dark:text-white font-bold">
+            <h2 className="text-2xl text-h-2 dark:text-theme-w font-bold">
               공지사항
             </h2>
             <h3 className="ml-4">폰트 업데이트 & 소식</h3>
@@ -151,7 +152,7 @@ export default function NoticesPage(props: IProps) {
                 onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                 onMouseUp={onMouseUp}
                 onMouseOut={onMouseOut}
-                className="w-24 h-9 flex justify-center items-center cursor-pointer rounded-lg text-l-5 dark:text-d-c peer-checked:text-white peer-checked:dark:text-d-2 peer-checked:bg-h-1 peer-checked:dark:bg-f-8"
+                className="w-24 h-9 flex justify-center items-center cursor-pointer rounded-lg text-theme-5 dark:text-theme-d-c peer-checked:text-theme-w peer-checked:dark:text-theme-d-2 peer-checked:bg-theme-h-1 peer-checked:dark:bg-theme-f-8"
               >
                 전체<div className="text-sm ml-0.5">({all.length})</div>
               </label>
@@ -169,7 +170,7 @@ export default function NoticesPage(props: IProps) {
                 onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                 onMouseUp={onMouseUp}
                 onMouseOut={onMouseOut}
-                className="w-24 h-9 flex justify-center items-center cursor-pointer rounded-lg text-l-5 dark:text-d-c peer-checked:text-white peer-checked:dark:text-d-2 peer-checked:bg-h-1 peer-checked:dark:bg-f-8"
+                className="w-24 h-9 flex justify-center items-center cursor-pointer rounded-lg text-theme-5 dark:text-theme-d-c peer-checked:text-theme-w peer-checked:dark:text-theme-d-2 peer-checked:bg-theme-h-1 peer-checked:dark:bg-theme-f-8"
               >
                 서비스
                 <div className="text-sm ml-0.5">({services.length})</div>
@@ -188,7 +189,7 @@ export default function NoticesPage(props: IProps) {
                 onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                 onMouseUp={onMouseUp}
                 onMouseOut={onMouseOut}
-                className="w-24 h-9 flex justify-center items-center cursor-pointer rounded-lg text-l-5 dark:text-d-c peer-checked:text-white peer-checked:dark:text-d-2 peer-checked:bg-h-1 peer-checked:dark:bg-f-8"
+                className="w-24 h-9 flex justify-center items-center cursor-pointer rounded-lg text-theme-5 dark:text-theme-d-c peer-checked:text-theme-w peer-checked:dark:text-theme-d-2 peer-checked:bg-theme-h-1 peer-checked:dark:bg-theme-f-8"
               >
                 폰트<div className="text-sm ml-0.5">({fonts.length})</div>
               </label>
@@ -208,12 +209,12 @@ export default function NoticesPage(props: IProps) {
                   />
                   <label
                     htmlFor={`notice-${notice.notice_id}`}
-                    className="group/label rounded-lg cursor-pointer border-2 border-transparent bg-l-f dark:bg-d-3 hover:border-h-1 hover:dark:border-f-8 peer-checked/expand:border-h-1 peer-checked/expand:dark:border-f-8 peer-checked/expand:bg-transparent"
+                    className="group/label rounded-lg cursor-pointer border-2 border-transparent bg-theme-f dark:bg-theme-d-3 hover:border-theme-h-1 hover:dark:border-theme-f-8 peer-checked/expand:border-theme-h-1 peer-checked/expand:dark:border-theme-f-8 peer-checked/expand:bg-transparent"
                   >
                     <div className="w-full h-14 text-sm flex justify-between items-center">
                       <div className="flex items-center">
                         <div className="lg:w-20 w-25 shrink-0 flex justify-center items-center">
-                          <div className="px-1 border-b-2 border-h-1 dark:border-f-8 selection:bg-transparent">
+                          <div className="px-1 border-b-2 border-theme-h-1 dark:border-theme-f-8 selection:bg-transparent">
                             {notice.notice_type === "service"
                               ? "서비스"
                               : "폰트"}
@@ -225,22 +226,25 @@ export default function NoticesPage(props: IProps) {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center mr-5 text-l-5 dark:text-d-c">
+                      <div className="flex items-center mr-5 text-theme-5 dark:text-theme-d-c">
                         <div className="w-20 selection:bg-transparent">
-                          {dateFormat(notice.notice_created_at)}
+                          {dateUtil.setDate(
+                            notice.notice_created_at,
+                            "YYYY-MM-DD",
+                          )}
                         </div>
                         <i className="text-xs ml-5 duration-100 peer-checked/expand:group-[]/label:rotate-90 fa-solid fa-angle-right"></i>
                       </div>
                     </div>
                   </label>
-                  <pre className="font-sans w-full h-0 whitespace-pre-wrap peer-checked/expand:h-auto px-8 peer-checked/expand:py-6 peer-checked/expand:mb-3 text-sm leading-6 duration-100 flex items-center rounded-lg overflow-hidden bg-l-f dark:bg-d-3">
+                  <pre className="font-sans w-full h-0 whitespace-pre-wrap peer-checked/expand:h-auto px-8 peer-checked/expand:py-6 peer-checked/expand:mb-3 text-sm leading-6 duration-100 flex items-center rounded-lg overflow-hidden bg-theme-f dark:bg-theme-d-3">
                     {notice.notice_content}
                   </pre>
                 </div>
               );
             })
           ) : (
-            <div className="w-full h-20 flex justify-center items-center text-sm text-center border-t border-l-b dark:border-d-6">
+            <div className="w-full h-20 flex justify-center items-center text-sm text-center border-t border-theme-b dark:border-theme-d-6">
               공지사항을 찾을 수 없습니다.
             </div>
           )}

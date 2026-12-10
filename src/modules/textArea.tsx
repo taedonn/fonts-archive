@@ -93,16 +93,16 @@ export default function TextArea(props: IProps) {
         style={{ marginTop: isLabeled ? "0.5rem" : marginTop + "rem" }}
         className={`custom-sm-scrollbar h-52 resize-none ${
           thisState === ""
-            ? "focus:border-h-1 focus:dark:border-f-8"
-            : "border-h-r focus:border-h-r"
+            ? "focus:border-theme-h-1 focus:dark:border-theme-f-8"
+            : "border-theme-h-r focus:border-theme-h-r"
         } ${isLabeled ? "mt-2" : ""} ${
           color === ""
-            ? "border-l-d dark:border-d-4 bg-l-d dark:bg-d-4"
-            : "border-l-f dark:border-d-3 bg-l-f dark:bg-d-3"
-        } w-full text-base px-3.5 py-3 rounded-lg border-2 placeholder-l-5 dark:placeholder-d-c`}
+            ? "border-theme-d dark:border-theme-d-4 bg-theme-d dark:bg-theme-d-4"
+            : "border-theme-f dark:border-theme-d-3 bg-theme-f dark:bg-theme-d-3"
+        } w-full text-base px-3.5 py-3 rounded-lg border-2 placeholder-theme-5 dark:placeholder-theme-d-c`}
       />
       {thisState !== "" && (
-        <div className="text-xs text-h-r mt-2 ml-4">{thisStateMsg}</div>
+        <div className="text-xs text-theme-h-r mt-2 ml-4">{thisStateMsg}</div>
       )}
     </>
   );

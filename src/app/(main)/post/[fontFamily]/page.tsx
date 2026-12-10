@@ -1,7 +1,8 @@
 import PostPageServerProvider, {
   getFonts,
 } from "@/layout/provider/postPageServerProvider";
-import { changeNumberUnit, normalizeFontFamily } from "@/libs/common";
+import { normalizeFontFamily } from "@/libs/common";
+import commUtil from "@/utils/commUtil";
 import { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -27,7 +28,7 @@ export async function generateMetadata({
   const title = `${font.name} | 폰트 아카이브`;
   const description = `폰트명 ${font.name}. 제작 ${font.source}. 형태 ${
     font.font_type
-  }. 조회수 ${changeNumberUnit(font.view)}. ${font.license}.`;
+  }. 조회수 ${commUtil.changeNumberUnit(font.view)}. ${font.license}.`;
   const url = `https://fonts.taedonn.com/post/${encodeURIComponent(
     font.font_family,
   )}`;

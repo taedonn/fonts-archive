@@ -3,10 +3,10 @@
 import ProgressBar from "@/modules/progressBar";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AnimatePresence } from "framer-motion";
 import { SessionProvider } from "next-auth/react";
 import { useState } from "react";
 import { CookiesProvider } from "react-cookie";
+import { AlertProvider } from "./alertProvider";
 
 interface IProps {
   children: React.ReactNode;
@@ -26,21 +26,19 @@ export default function RootLayoutClientProvider(props: IProps) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* framer-motion */}
-      <AnimatePresence mode="sync">
-        {/* next-auth */}
-        <SessionProvider>
-          {/* react-cookie */}
-          <CookiesProvider>
-            {/* mui */}
-            <AppRouterCacheProvider>
-              {/* Progress bar */}
-              <ProgressBar theme={theme} />
-              {children}
-            </AppRouterCacheProvider>
-          </CookiesProvider>
-        </SessionProvider>
-      </AnimatePresence>
+      {/* next-auth */}
+      <SessionProvider>
+        {/* react-cookie */}
+        <CookiesProvider>
+          {/* mui */}
+          <AppRouterCacheProvider>
+            {/* Progress bar */}
+            <ProgressBar theme={theme} />
+            {/* 커스텀 알럿 */}
+            <AlertProvider>{children}</AlertProvider>
+          </AppRouterCacheProvider>
+        </CookiesProvider>
+      </SessionProvider>
     </QueryClientProvider>
   );
 }

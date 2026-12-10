@@ -205,7 +205,7 @@ export default function ChangePwModal(props: IProps) {
         <div className="w-full h-full fixed left-0 top-0 z-40 pt-24 tlg:pt-16 tlg:px-4 flex flex-col justify-start items-center backdrop-blur">
           <div
             ref={refSearchOutside}
-            className="w-96 txs:w-full p-6 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark text-l-2 dark:text-white bg-l-e dark:bg-d-3"
+            className="w-96 txs:w-full p-6 relative rounded-lg animate-zoom-in drop-shadow-default dark:drop-shadow-dark text-theme-2 dark:text-theme-w bg-theme-e dark:bg-theme-d-3"
           >
             <div className="w-full flex flex-col">
               <div className="font-medium">비밀번호 변경 안내</div>
@@ -214,7 +214,7 @@ export default function ChangePwModal(props: IProps) {
                 onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                 onMouseUp={onMouseUp}
                 onMouseOut={onMouseOut}
-                className="w-8 h-8 absolute right-3 top-3 rounded-full hover:bg-l-d hover:dark:bg-d-6"
+                className="w-8 h-8 absolute right-3 top-3 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-6"
               >
                 <i className="fa-solid fa-xmark"></i>
               </button>
@@ -274,16 +274,16 @@ export default function ChangePwModal(props: IProps) {
                   label="새 비밀번호 확인"
                   marginTop={1}
                 />
-                <div className="w-full mt-5 px-5 py-4 rounded-lg text-l-2 dark:text-white bg-l-d dark:bg-d-4">
+                <div className="w-full mt-5 px-5 py-4 rounded-lg text-theme-2 dark:text-theme-w bg-theme-d dark:bg-theme-d-4">
                   <h2 className="font-medium mb-2">
                     비밀번호 변경 시 유의사항
                   </h2>
-                  <div className="w-full text-sm flex gap-1.5 items-center text-l-5 dark:text-d-c">
-                    <div className="w-1 h-1 rounded-full bg-l-5 dark:bg-d-c"></div>
+                  <div className="w-full text-sm flex gap-1.5 items-center text-theme-5 dark:text-theme-d-c">
+                    <div className="w-1 h-1 rounded-full bg-theme-5 dark:bg-theme-d-c"></div>
                     <div>영문, 숫자, 특수문자 포함 8~20자 조합</div>
                   </div>
-                  <div className="w-full text-sm flex gap-1.5 mt-1 items-center text-l-5 dark:text-d-c">
-                    <div className="w-1 h-1 rounded-full bg-l-5 dark:bg-d-c"></div>
+                  <div className="w-full text-sm flex gap-1.5 mt-1 items-center text-theme-5 dark:text-theme-d-c">
+                    <div className="w-1 h-1 rounded-full bg-theme-5 dark:bg-theme-d-c"></div>
                     <div>비밀번호 변경 완료 시, 즉시 반영됩니다.</div>
                   </div>
                 </div>
@@ -293,7 +293,7 @@ export default function ChangePwModal(props: IProps) {
                     className="w-full h-full"
                   >
                     {isLoading === true ? (
-                      <span className="loader border-2 border-h-e dark:border-d-6 border-b-h-1 dark:border-b-f-8 w-4 h-4"></span>
+                      <span className="loader border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8 w-4 h-4"></span>
                     ) : (
                       "비밀번호 변경하기"
                     )}

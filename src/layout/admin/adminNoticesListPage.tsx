@@ -1,7 +1,8 @@
 "use client";
 
-import { dateFormat, onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import SearchInput from "@/modules/searchInput";
+import dateUtil from "@/utils/dateUtil";
 import { Pagination } from "@mui/material";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -89,7 +90,7 @@ export default function AdminNoticesListPage(props: IProps) {
   return (
     <form
       onSubmit={(e) => e.preventDefault()}
-      className="w-full px-4 flex flex-col justify-center items-center text-l-2 dark:text-white"
+      className="w-full px-4 flex flex-col justify-center items-center text-theme-2 dark:text-theme-w"
     >
       <div className="w-180 tmd:w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
         <h2 className="text-2xl font-bold mb-6">공지 목록</h2>
@@ -113,8 +114,8 @@ export default function AdminNoticesListPage(props: IProps) {
             onMouseOut={onMouseOut}
             className={`${
               filter === "all"
-                ? "bg-h-1 dark:bg-f-8 text-white dark:text-d-2"
-                : "text-l-5 dark:text-d-c hover:text-h-1 hover:dark:text-f-8"
+                ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
+                : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
             } w-20 h-9 flex justify-center items-center rounded-lg`}
           >
             전체
@@ -127,8 +128,8 @@ export default function AdminNoticesListPage(props: IProps) {
             onMouseOut={onMouseOut}
             className={`${
               filter === "font"
-                ? "bg-h-1 dark:bg-f-8 text-white dark:text-d-2"
-                : "text-l-5 dark:text-d-c hover:text-h-1 hover:dark:text-f-8"
+                ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
+                : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
             } w-20 h-9 flex justify-center items-center rounded-lg`}
           >
             폰트
@@ -141,8 +142,8 @@ export default function AdminNoticesListPage(props: IProps) {
             onMouseOut={onMouseOut}
             className={`${
               filter === "service"
-                ? "bg-h-1 dark:bg-f-8 text-white dark:text-d-2"
-                : "text-l-5 dark:text-d-c hover:text-h-1 hover:dark:text-f-8"
+                ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
+                : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
             } w-20 h-9 flex justify-center items-center rounded-lg`}
           >
             서비스
@@ -153,22 +154,25 @@ export default function AdminNoticesListPage(props: IProps) {
             <div className="flex flex-col gap-3">
               {list && list.length > 0 ? (
                 <>
-                  {list.map((notice: any) => {
+                  {list.map((notice: INotice) => {
                     return (
                       <div
                         key={notice.notice_id}
-                        className="px-6 py-4 relative rounded-lg bg-l-f dark:bg-d-3"
+                        className="px-6 py-4 relative rounded-lg bg-theme-f dark:bg-theme-d-3"
                       >
                         <div className="flex tlg:flex-col lg:items-center gap-2 mb-2">
                           <Link
                             href={`/admin/notices/${notice.notice_id}`}
-                            className="block text-h-1 dark:text-f-8 hover:underline"
+                            className="block text-theme-h-1 dark:text-theme-f-8 hover:underline"
                           >
                             {notice.notice_title}
                           </Link>
                           <div className="flex gap-2 items-center">
-                            <div className="text-xs text-l-5 dark:text-d-c">
-                              {dateFormat(notice.notice_created_at)}
+                            <div className="text-xs text-theme-5 dark:text-theme-d-c">
+                              {dateUtil.setDate(
+                                notice.notice_created_at,
+                                "YYYY-MM-DD",
+                              )}
                             </div>
                           </div>
                         </div>
