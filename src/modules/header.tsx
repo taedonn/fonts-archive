@@ -10,23 +10,249 @@ import Button from "@/modules/button";
 import FontSearch from "@/modules/font/fontSearch";
 import { ISearchUserAlertsRes } from "@/types/userTypes";
 import commUtil from "@/utils/commUtil";
-import { InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
-import { throttle } from "lodash";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { AnimatePresence } from "motion/react";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React, { useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type MouseEvent,
+  type RefObject,
+} from "react";
 import { useCookies } from "react-cookie";
 import Motion from "./motion";
 
-// 쿠키 유효기간: 1달
-const expires = new Date();
-expires.setMonth(expires.getMonth() + 1);
-// 경과된 쿠키 유효기간: -1달
-const expired = new Date();
-expired.setMonth(expired.getMonth() - 1);
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+// 상단 네비게이션
+const NAV_LINKS = [
+  { href: "/", label: "모든 폰트" },
+  { href: "/issue", label: "문의하기" },
+  { href: "/notices", label: "공지사항" },
+];
+
+// 계정 메뉴: 로그인 유저
+const USER_LINKS = [
+  {
+    href: "/user/info",
+    label: "프로필 정보",
+    icon: "text-base mr-1 bi bi-person-fill-gear",
+    mt: "mt-1.5",
+  },
+  {
+    href: "/?filter=liked",
+    label: "좋아요 목록",
+    icon: "ml-px mr-1.5 fa-regular fa-heart",
+    mt: "mt-0.5",
+  },
+  {
+    href: "/user/comments",
+    label: "댓글 목록",
+    icon: "ml-px mr-1.5 fa-regular fa-comment",
+    mt: "mt-1",
+  },
+];
+
+// 계정 메뉴: 관리자
+const ADMIN_LINKS = [
+  {
+    href: "/admin/font/list",
+    label: "폰트 목록",
+    icon: "ml-px mr-2 fa-solid fa-a",
+    mt: "mt-1.5",
+  },
+  {
+    href: "/admin/font/add",
+    label: "폰트 추가",
+    icon: "ml-px mr-2 fa-solid fa-a",
+    mt: "mt-0.5",
+  },
+  {
+    href: "/admin/font/edit",
+    label: "폰트 수정",
+    icon: "ml-px mr-2 fa-solid fa-a",
+    mt: "mt-0.5",
+  },
+  {
+    href: "/admin/user/list",
+    label: "유저 목록",
+    icon: "mr-1 text-base bi bi-person-fill-gear",
+    mt: "mt-0.5",
+  },
+  {
+    href: "/admin/comment/list",
+    label: "댓글 목록",
+    icon: "ml-px mr-1.5 fa-regular fa-comment",
+    mt: "mt-0.5",
+  },
+  {
+    href: "/admin/issue/list",
+    label: "문의 목록",
+    icon: "ml-px mr-2 text-xs fa-regular fa-paper-plane",
+    mt: "mt-1",
+  },
+  {
+    href: "/admin/notices/add",
+    label: "공지 추가",
+    icon: "ml-0.5 mr-2 text-xs fa-regular fa-flag",
+    mt: "mt-1",
+  },
+  {
+    href: "/admin/notices/list",
+    label: "공지 목록",
+    icon: "ml-0.5 mr-2 text-xs fa-regular fa-flag",
+    mt: "mt-1",
+  },
+];
+
+/**
+ * =====================================================================
+ *  유틸 / 커스텀 훅 선언부
+ * =====================================================================
+ */
+/**
+ * 쿠키 유효기간 (호출 시점 기준 1달 후)
+ * - 모듈 로드 시점에 한 번만 계산하면 오래 켜둔 탭에서 값이 어긋나므로 호출 시 계산
+ * @returns {Date}
+ */
+const getCookieExpires = (): Date => {
+  const expires = new Date();
+  expires.setMonth(expires.getMonth() + 1);
+  return expires;
+};
+
+/**
+ * 눌림 효과 이벤트 묶음
+ * @param {number} scale
+ */
+const pressEvents = (scale: number) => ({
+  onMouseDown: (e: MouseEvent<HTMLElement>) => onMouseDown(e, scale, true),
+  onMouseUp,
+  onMouseOut,
+});
+
+/**
+ * 영역 외 클릭 감지 (활성화되어 있을 때만 리스너 등록)
+ * @param {RefObject<HTMLElement | null>} ref 트리거와 팝업을 모두 감싸는 요소
+ * @param {boolean} active
+ * @param {() => void} onClose
+ */
+function useClickOutside(
+  ref: RefObject<HTMLElement | null>,
+  active: boolean,
+  onClose: () => void,
+): void {
+  useEffect(() => {
+    if (!active) return;
+
+    const handlePointerDown = (e: PointerEvent): void => {
+      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [ref, active, onClose]);
+}
+
+/**
+ * 유저 알림 무한 조회
+ * @param {ISessionUser | undefined} user
+ */
+function useAlerts(user?: ISessionUser) {
+  const query = useInfiniteQuery({
+    queryKey: ["alerts", user?.id],
+    queryFn: async ({ pageParam }): Promise<ISearchUserAlertsRes | null> => {
+      if (!user) return null;
+
+      return searchUserAlerts({
+        user_id: user.id,
+        id: pageParam ? String(pageParam) : "",
+        admin: user.id === 1 ? "true" : "false",
+        user_email: user.email || "",
+        user_auth: user.auth || "",
+      });
+    },
+    initialPageParam: undefined as number | undefined,
+    getNextPageParam: (lastPage) => lastPage?.nextId ?? undefined,
+    enabled: !!user,
+    refetchOnWindowFocus: false,
+    staleTime: 15 * 1000,
+  });
+
+  const alerts: IAlert[] =
+    query.data?.pages.flatMap((page) => page?.alerts ?? []) ?? [];
+  const hasUnread =
+    query.data?.pages[0]?.alerts.some(
+      (alert: IAlert) => alert.alert_read === false,
+    ) ?? false;
+
+  return { ...query, alerts, hasUnread };
+}
+
+interface IAlertItemProps {
+  alert: IAlert;
+  onRead: (alertId: number, alertRead: boolean) => void;
+}
+
+/**
+ * 알럿 컴포넌트
+ */
+function AlertItem({ alert, onRead }: IAlertItemProps) {
+  return (
+    <div
+      className={`${
+        alert.alert_read ? "" : "bg-theme-h-e dark:bg-theme-f-8/10"
+      } w-full p-4 flex gap-3 border-b last:border-transparent border-theme-d dark:border-theme-d-4`}
+    >
+      <div className="relative w-8 h-8 rounded-full shrink-0">
+        <Image
+          src={alert.sender_img}
+          alt="알림 이미지"
+          fill
+          sizes="100%"
+          referrerPolicy="no-referrer"
+          className="object-cover rounded-full"
+        />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <div>
+          <span className="font-bold">
+            {commUtil.maskUserName(alert.sender_name, 1)}
+          </span>
+          님이 <span className="font-bold">[{alert.alert_page}]</span>에{" "}
+          {alert.alert_type === "comment" ? "댓글" : "답글"}을 남겼습니다.
+        </div>
+        <Link href={alert.alert_link} className="flex flex-col hover:underline">
+          <div className="ellipsed-text">{alert.sender_content}</div>
+        </Link>
+        <div className="text-xs flex gap-2">
+          <div className="text-theme-9">
+            {commUtil.getTimeDiff(alert.created_at)}
+          </div>
+          <button
+            onClick={() => onRead(alert.alert_id, alert.alert_read)}
+            className={
+              alert.alert_read
+                ? "text-theme-9 cursor-default"
+                : "text-theme-h-1 dark:text-theme-f-8 hover:underline"
+            }
+          >
+            {alert.alert_read ? "읽음" : "읽음으로 표시"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 interface IProps {
   deviceType: "WINDOWS" | "MAC" | "IOS" | "AOS" | null;
@@ -34,6 +260,9 @@ interface IProps {
   user?: ISessionUser;
 }
 
+/**
+ * 헤더 컴포넌트
+ */
 export default function Header(props: IProps) {
   /**
    * =====================================================================
@@ -44,8 +273,19 @@ export default function Header(props: IProps) {
   const { deviceType, theme: defaultTheme, user } = props;
   // 경로
   const pathname = usePathname();
+  // 메인페이지 여부
+  const isMainPage = pathname === "/";
+  // 그라데이션 여부
+  const showHeaderGradient = !isMainPage && !pathname?.includes("post");
+  // 관리자 여부
+  const isAdmin = user?.id === 1;
   // 쿠키
-  const [, setCookie] = useCookies<string>([]);
+  const [, setCookie, removeCookie] = useCookies<string>([]);
+  // 프로필 이미지 (공개 이미지 > 기본 이미지)
+  const profileImg =
+    user?.public_img && user.protected && user.provider !== "credentials"
+      ? user.public_img
+      : user?.image;
 
   /**
    * =====================================================================
@@ -54,118 +294,78 @@ export default function Header(props: IProps) {
    */
   // 컬러 테마
   const [theme, setTheme] = useState(defaultTheme);
-  // 메뉴 팝업 활성화 여부
+  // 메뉴 / 알람 / 검색 팝업 활성화 여부
   const [isMenuActive, setIsMenuActive] = useState<boolean>(false);
-  // 알람 팝업 활성화 여부
   const [isAlertActive, setIsAlertActive] = useState<boolean>(false);
-  // 검색 팝업 활성화 여부
   const [isSearchActive, setIsSearchActive] = useState<boolean>(false);
+  // 이전 경로 (경로 변경 감지용)
+  const [prevPathname, setPrevPathname] = useState(pathname);
 
   /**
    * =====================================================================
    *  useRef 선언부
    * =====================================================================
    */
-  const refMenuDiv = useRef<HTMLDivElement>(null);
-  const refMenuLabel = useRef<HTMLLabelElement>(null);
-  const refAlertDiv = useRef<HTMLDivElement>(null);
-  const refAlertLabel = useRef<HTMLLabelElement>(null);
+  const refMenu = useRef<HTMLDivElement>(null);
+  const refAlert = useRef<HTMLDivElement>(null);
 
   /**
    * =====================================================================
    *  useQuery 선언부
    * =====================================================================
    */
-  const { isLoading, data, hasNextPage, fetchNextPage, refetch } =
-    useInfiniteQuery<
-      ISearchUserAlertsRes | null,
-      Error,
-      InfiniteData<ISearchUserAlertsRes | null>,
-      string[],
-      number | undefined
-    >({
-      queryKey: ["alerts"],
-      queryFn: async ({ pageParam }): Promise<ISearchUserAlertsRes | null> => {
-        if (!user) return null;
+  const {
+    alerts,
+    hasUnread,
+    isLoading,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useAlerts(user);
 
-        try {
-          const res = await searchUserAlerts({
-            user_id: user.id,
-            id: pageParam ? String(pageParam) : "",
-            admin: user.id === 1 ? "true" : "false",
-            user_email: user.email || "",
-            user_auth: user.auth || "",
-          });
-          return res;
-        } catch {}
-
-        return null;
-      },
-      initialPageParam: undefined,
-      getNextPageParam: (lastPage) => lastPage?.nextId ?? undefined,
-      enabled: !!user,
-      refetchOnWindowFocus: false,
-      staleTime: 15 * 1000,
-    });
+  /**
+   * 경로 변경 시 팝업 닫기
+   * (useEffect에서 setState 하지 않고 렌더 중 상태 보정)
+   */
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setIsMenuActive(false);
+    setIsAlertActive(false);
+    setIsSearchActive(false);
+  }
 
   /**
    * =====================================================================
    *  지역함수 선언부
    * =====================================================================
    */
+  const closeMenu = useCallback(() => setIsMenuActive(false), []);
+  const closeAlert = useCallback(() => setIsAlertActive(false), []);
+
   /**
    * 컬러 테마 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
+   * @param {ChangeEvent<HTMLInputElement>} e
    * @returns {void}
    */
-  const handleThemeChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    if (e.target.checked) {
+  const handleThemeChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    const isDark = e.target.checked;
+    const nextTheme = isDark ? "dark" : "light";
+
+    if (isDark) {
       setCookie("theme", "dark", {
         path: "/",
-        expires: expires,
+        expires: getCookieExpires(),
         secure: true,
         sameSite: "lax",
       });
-      document.documentElement.classList.add("dark");
-      document.documentElement.setAttribute("data-color-scheme", "dark");
-      setTheme("dark");
     } else {
-      setCookie("theme", "light", {
-        path: "/",
-        expires: expired,
-        secure: true,
-        sameSite: "lax",
-      });
-      document.documentElement.classList.remove("dark");
-      document.documentElement.setAttribute("data-color-scheme", "light");
-      setTheme("light");
+      removeCookie("theme", { path: "/" });
     }
-  };
 
-  /**
-   * 메뉴 활성화 여부 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
-   */
-  const handleMenuChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setIsMenuActive(e.target.checked);
-  };
-
-  /**
-   * 알림 팝업 활성화 여부 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
-   */
-  const handleAlertChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setIsAlertActive(e.target.checked);
-  };
-
-  /**
-   * "알림 더 보기" 버튼 클릭 이벤트 핸들러
-   * @returns {void}
-   */
-  const handleMoreAlertClick = (): void => {
-    if (hasNextPage) fetchNextPage();
+    document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.setAttribute("data-color-scheme", nextTheme);
+    setTheme(nextTheme);
   };
 
   /**
@@ -190,36 +390,16 @@ export default function Header(props: IProps) {
    * @param {boolean} alertRead
    * @returns {Promise<void>}
    */
-  const handleReadAlerts = async (
+  const handleReadAlert = async (
     alertId: number,
     alertRead: boolean,
   ): Promise<void> => {
     if (alertRead) return;
 
     try {
-      const res = await markAlertAsRead({
-        alert_id: String(alertId),
-      });
+      const res = await markAlertAsRead({ alert_id: String(alertId) });
       if (res.ok) refetch();
     } catch {}
-  };
-
-  /**
-   * 폰트 검색 버튼 클릭 이벤트 핸들러
-   * @returns {void}
-   */
-  const handleFontSearch = (): void => {
-    setIsSearchActive(true);
-    document.body.style.overflow = "hidden";
-  };
-
-  /**
-   * 폰트 검색 닫기 버튼 클릭 이벤트 핸들러
-   * @returns {void}
-   */
-  const handleFontSearchClose = (): void => {
-    setIsSearchActive(false);
-    document.body.style.overflow = "auto";
   };
 
   /**
@@ -231,80 +411,38 @@ export default function Header(props: IProps) {
   };
 
   /**
-   * 로그아웃 버튼 클릭 이벤트 핸들러
-   * @returns {void}
-   */
-  const handleLogout = (): void => {
-    signOut();
-  };
-
-  /**
    * =====================================================================
    *  useEffect 선언부
    * =====================================================================
    */
+  // 팝업 외 영역 클릭 시 닫기
+  useClickOutside(refMenu, isMenuActive, closeMenu);
+  useClickOutside(refAlert, isAlertActive, closeAlert);
+
+  // 메뉴가 열려 있을 때 스크롤하면 닫기
   useEffect(() => {
-    /**
-     * 계정 영역 외 클릭
-     * @param {Event} e
-     * @returns {void}
-     */
-    const handleMenuOutside = (e: Event): void => {
-      if (
-        refMenuDiv?.current &&
-        !refMenuDiv.current.contains(e.target as Node) &&
-        refMenuLabel?.current &&
-        !refMenuLabel.current.contains(e.target as Node)
-      ) {
-        setIsMenuActive(false);
-      }
-    };
+    if (!isMenuActive) return;
 
-    /**
-     * 알림 영역 외 클릭
-     * @param {Event} e
-     * @returns {void}
-     */
-    const handleAlertOutside = (e: Event): void => {
-      if (
-        refAlertDiv?.current &&
-        !refAlertDiv.current.contains(e.target as Node) &&
-        refAlertLabel.current &&
-        !refAlertLabel.current.contains(e.target as Node)
-      ) {
-        setIsAlertActive(false);
-      }
-    };
+    window.addEventListener("scroll", closeMenu, { passive: true });
+    return () => window.removeEventListener("scroll", closeMenu);
+  }, [isMenuActive, closeMenu]);
 
-    /**
-     * lodash/throttle을 이용해 스크롤 제어
-     * @returns {void}
-     */
-    const handleScroll = (): void => {
-      setIsMenuActive(false);
-    };
-    const throttledScroll = throttle(handleScroll, 500);
+  // 폰트 검색 팝업이 열려 있는 동안 body 스크롤 잠금
+  useEffect(() => {
+    if (!isSearchActive) return;
 
-    document.addEventListener("mouseup", handleMenuOutside);
-    document.addEventListener("mouseup", handleAlertOutside);
-    window.addEventListener("scroll", throttledScroll);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("mouseup", handleMenuOutside);
-      document.removeEventListener("mouseup", handleAlertOutside);
-      window.removeEventListener("scroll", throttledScroll);
+      document.body.style.overflow = prevOverflow;
     };
-  }, []);
-  useEffect(() => {
-    setIsMenuActive(false);
-    setIsAlertActive(false);
-    setIsSearchActive(false);
-  }, [pathname]);
+  }, [isSearchActive]);
 
   return (
     <>
       <header className="w-full h-16 text-theme-2 dark:text-theme-w">
         {/* 메인 페이지가 아닐 때 헤더 아래 그라데이션 */}
-        {pathname !== "/" && !pathname?.includes("post") && (
+        {showHeaderGradient && (
           <div className="w-full h-4 fixed z-20 left-0 top-16 bg-linear-to-b from-theme-w dark:from-theme-d-2"></div>
         )}
 
@@ -313,9 +451,7 @@ export default function Header(props: IProps) {
             <Link
               href="/"
               aria-label="logo"
-              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
+              {...pressEvents(0.9)}
               className="relative flex items-center gap-3 shrink-0 text-lg"
             >
               <div className="h-6 relative">
@@ -332,58 +468,34 @@ export default function Header(props: IProps) {
             <div className="w-full overflow-x-auto no-scrollbar">
               <div className="w-max mx-6 tlg:mx-4">
                 <div className="w-max flex lg:gap-2 items-center">
-                  <Link
-                    href="/"
-                    onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                    onMouseUp={onMouseUp}
-                    onMouseOut={onMouseOut}
-                    className={`${
-                      pathname === "/"
-                        ? "text-theme-h-1 dark:text-theme-f-8 hover:text-theme-h-1 hover:dark:text-theme-f-8 bg-theme-h-e dark:bg-theme-d-3"
-                        : ""
-                    } px-3 py-1.5 rounded-lg tlg:text-sm font-medium hover:text-theme-h-1 hover:dark:text-theme-f-8`}
-                  >
-                    모든 폰트
-                  </Link>
-                  <Link
-                    href="/issue"
-                    onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                    onMouseUp={onMouseUp}
-                    onMouseOut={onMouseOut}
-                    className={`${
-                      pathname === "/issue"
-                        ? "text-theme-h-1 dark:text-theme-f-8 hover:text-theme-h-1 hover:dark:text-theme-f-8 bg-theme-h-e dark:bg-theme-d-3"
-                        : ""
-                    } px-3 py-1.5 rounded-lg tlg:text-sm font-medium hover:text-theme-h-1 hover:dark:text-theme-f-8`}
-                  >
-                    문의하기
-                  </Link>
-                  <Link
-                    href="/notices"
-                    onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                    onMouseUp={onMouseUp}
-                    onMouseOut={onMouseOut}
-                    className={`${
-                      pathname === "/notices"
-                        ? "text-theme-h-1 dark:text-theme-f-8 hover:text-theme-h-1 hover:dark:text-theme-f-8 bg-theme-h-e dark:bg-theme-d-3"
-                        : ""
-                    } px-3 py-1.5 rounded-lg tlg:text-sm font-medium hover:text-theme-h-1 hover:dark:text-theme-f-8`}
-                  >
-                    공지사항
-                  </Link>
+                  {NAV_LINKS.map(({ href, label }) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      {...pressEvents(0.9)}
+                      className={`${
+                        pathname === href
+                          ? "text-theme-h-1 dark:text-theme-f-8 hover:text-theme-h-1 hover:dark:text-theme-f-8 bg-theme-h-e dark:bg-theme-d-3"
+                          : ""
+                      } px-3 py-1.5 rounded-lg tlg:text-sm font-medium hover:text-theme-h-1 hover:dark:text-theme-f-8`}
+                    >
+                      {label}
+                    </Link>
+                  ))}
                 </div>
               </div>
             </div>
           </div>
+
           <div className="relative flex shrink-0 items-center">
             <div className="lg:hidden w-4 h-12 absolute z-10 -left-4 top-1/2 -translate-y-1/2 bg-linear-to-l from-theme-w dark:from-theme-d-2"></div>
+
+            {/* 폰트 검색 버튼 */}
             <button
-              onClick={handleFontSearch}
-              onMouseDown={(e) => onMouseDown(e, 0.95, true)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
+              onClick={() => setIsSearchActive(true)}
+              {...pressEvents(0.95)}
               className={`${
-                pathname === "/" ? "hidden" : "flex"
+                isMainPage ? "hidden" : "flex"
               } w-56 tlg:w-8 h-8 lg:pl-10 mr-1.5 lg:mr-3 relative text-sm items-center rounded-lg cursor-pointer text-theme-h-1 dark:text-theme-w hover:text-theme-w hover:dark:text-theme-f-8 bg-theme-h-e dark:bg-theme-d-3 hover:bg-theme-h-1 hover:dark:bg-theme-d-4`}
             >
               <span className="tlg:hidden">폰트 검색하기...</span>
@@ -396,31 +508,26 @@ export default function Header(props: IProps) {
                   </div>
                 ) : deviceType === "WINDOWS" ? (
                   <span className="text-[13px]">Ctrl + K</span>
-                ) : (
-                  <></>
-                )}
+                ) : null}
               </div>
             </button>
-            <div className="relative lg:mr-1">
+
+            {/* 알림 */}
+            <div ref={refAlert} className="relative lg:mr-1">
               <input
-                onChange={handleAlertChange}
+                onChange={(e) => setIsAlertActive(e.target.checked)}
                 checked={isAlertActive}
                 id="alert"
                 type="checkbox"
                 className="hidden peer"
               />
               <label
-                ref={refAlertLabel}
                 htmlFor="alert"
-                onMouseDown={(e) => onMouseDown(e, 0.85, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.85)}
                 className="group w-10 h-10 pt-px text-[1.375rem] relative flex justify-center items-center rounded-full cursor-pointer text-theme-h-1 dark:text-theme-f-8 hover:bg-theme-h-e hover:dark:bg-theme-d-3 peer-checked:bg-theme-h-e peer-checked:dark:bg-theme-d-3"
               >
                 <i className="bi bi-pin-angle"></i>
-                {data?.pages[0]?.alerts.some(
-                  (alert: IAlert) => alert.alert_read === false,
-                ) && (
+                {hasUnread && (
                   <div className="w-1.5 h-1.5 absolute left-1 top-2 rounded-full bg-theme-h-r animate-pulse"></div>
                 )}
                 <div className="peer-checked:group-hover:hidden w-max absolute z-10 left-1/2 top-11 px-3 py-1.5 text-[0.813rem] leading-none origin-top rounded hidden group-hover:block group-hover:animate-hover-delay bg-theme-h-e dark:bg-theme-d-4 text-theme-h-1 dark:text-theme-f-8 dark:drop-shadow-dark selection:bg-transparent">
@@ -430,10 +537,7 @@ export default function Header(props: IProps) {
 
               <AnimatePresence>
                 {isAlertActive && (
-                  <Motion
-                    ref={refAlertDiv}
-                    className="w-80 min-h-20 absolute -right-19 lg:-right-22 top-12 py-3 pb-12 rounded-lg drop-shadow-default dark:drop-shadow-dark cursor-default bg-theme-w dark:bg-theme-d-3"
-                  >
+                  <Motion className="w-80 min-h-20 absolute -right-19 lg:-right-22 top-12 py-3 pb-12 rounded-lg drop-shadow-default dark:drop-shadow-dark cursor-default bg-theme-w dark:bg-theme-d-3">
                     <div className="mb-3 px-4 w-full flex justify-between text-xs">
                       <h2 className="text-base font-medium text-theme-2 dark:text-theme-w">
                         알림
@@ -449,99 +553,17 @@ export default function Header(props: IProps) {
                     </div>
                     <div className="w-full max-h-80 overflow-y-auto custom-sm-scrollbar border-y border-theme-b dark:border-theme-d-6">
                       <div className="w-full text-sm">
-                        {data?.pages.map((page) => {
-                          return (
-                            <React.Fragment
-                              key={
-                                page?.nextId ? String(page.nextId) : "lastPage"
-                              }
-                            >
-                              {page?.alerts.map((alert: IAlert) => (
-                                <div
-                                  key={alert.alert_id}
-                                  className={`${
-                                    alert.alert_read
-                                      ? ""
-                                      : "bg-theme-h-e dark:bg-theme-f-8/10"
-                                  } w-full p-4 flex gap-3 border-b last:border-transparent border-theme-d dark:border-theme-d-4`}
-                                >
-                                  <div className="relative w-8 h-8 rounded-full shrink-0">
-                                    <Image
-                                      src={alert.sender_img}
-                                      alt="알림 이미지"
-                                      fill
-                                      sizes="100%"
-                                      referrerPolicy="no-referrer"
-                                      className="object-cover rounded-full"
-                                    />
-                                  </div>
-                                  <div className="flex flex-col gap-1.5">
-                                    <div>
-                                      <span className="font-bold">
-                                        {commUtil.maskUserName(
-                                          alert.sender_name,
-                                          1,
-                                        )}
-                                      </span>
-                                      님이{" "}
-                                      <span className="font-bold">
-                                        [{alert.alert_page}]
-                                      </span>
-                                      에{" "}
-                                      {alert.alert_type === "comment"
-                                        ? "댓글"
-                                        : "답글"}
-                                      을 남겼습니다.
-                                    </div>
-                                    <Link
-                                      href={alert.alert_link}
-                                      className="flex flex-col hover:underline"
-                                    >
-                                      <div className="ellipsed-text">
-                                        {alert.sender_content}
-                                      </div>
-                                    </Link>
-                                    <div className="text-xs flex gap-2">
-                                      <div className="text-theme-9">
-                                        {commUtil.getTimeDiff(alert.created_at)}
-                                      </div>
-                                      <button
-                                        onClick={() =>
-                                          handleReadAlerts(
-                                            alert.alert_id,
-                                            alert.alert_read,
-                                          )
-                                        }
-                                        className={`${
-                                          alert.alert_read
-                                            ? "text-theme-9 cursor-default"
-                                            : "text-theme-h-1 dark:text-theme-f-8 hover:underline"
-                                        }`}
-                                      >
-                                        {alert.alert_read
-                                          ? "읽음"
-                                          : "읽음으로 표시"}
-                                      </button>
-                                    </div>
-                                  </div>
-                                </div>
-                              ))}
-                            </React.Fragment>
-                          );
-                        })}
+                        {alerts.map((alert) => (
+                          <AlertItem
+                            key={alert.alert_id}
+                            alert={alert}
+                            onRead={handleReadAlert}
+                          />
+                        ))}
                       </div>
 
-                      {/* 알람이 없을 때 */}
-                      {data?.pages?.length === 0 && (
-                        <div className="w-full h-32 flex justify-center items-center text-sm text-theme-9">
-                          {user
-                            ? "알림이 없습니다."
-                            : "로그인 시 알림을 받을 수 있습니다."}
-                        </div>
-                      )}
-
-                      {/* 로그인 시 알림을 받을 수 있습니다. */}
-                      {!user && (
+                      {/* 알림이 없을 때 / 비로그인 */}
+                      {!isLoading && alerts.length === 0 && (
                         <div className="w-full h-32 flex justify-center items-center text-sm text-theme-9">
                           {user
                             ? "알림이 없습니다."
@@ -553,14 +575,15 @@ export default function Header(props: IProps) {
                       {hasNextPage && (
                         <div className="mt-5 mb-5 w-full flex gap-1.5 justify-center items-center text-sm text-theme-h-1 dark:text-theme-f-8">
                           <button
-                            onClick={handleMoreAlertClick}
+                            onClick={() => fetchNextPage()}
+                            disabled={isFetchingNextPage}
                             className={`${
-                              isLoading && "cursor-default"
+                              isFetchingNextPage ? "cursor-default" : ""
                             } hover:underline mt-0.5`}
                           >
                             알림 더 보기
                           </button>
-                          {isLoading && (
+                          {isFetchingNextPage && (
                             <span className="loader w-3 h-3 border-2 border-theme-b dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8"></span>
                           )}
                         </div>
@@ -570,17 +593,17 @@ export default function Header(props: IProps) {
                 )}
               </AnimatePresence>
             </div>
+
+            {/* 컬러 테마 */}
             <div className="relative mr-1.5 lg:mr-3">
               <label
                 htmlFor="color-theme"
-                onMouseDown={(e) => onMouseDown(e, 0.85, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.85)}
                 className="group w-10 h-10 pb-px text-2xl flex justify-center items-center rounded-full cursor-pointer text-theme-h-1 dark:text-theme-f-8 hover:bg-theme-h-e hover:dark:bg-theme-d-3"
               >
                 <input
                   onChange={handleThemeChange}
-                  defaultChecked={theme === "dark" ? true : false}
+                  defaultChecked={theme === "dark"}
                   type="checkbox"
                   id="color-theme"
                   className="hidden peer"
@@ -592,30 +615,30 @@ export default function Header(props: IProps) {
                 </div>
               </label>
             </div>
-            <div className="relative flex justify-center items-center cursor-pointer">
+
+            {/* 계정 메뉴 */}
+            <div
+              ref={refMenu}
+              className="relative flex justify-center items-center cursor-pointer"
+            >
               <input
-                onChange={handleMenuChange}
+                onChange={(e) => setIsMenuActive(e.target.checked)}
                 checked={isMenuActive}
                 type="checkbox"
                 id="account"
                 className="peer hidden"
               />
               <label
-                ref={refMenuLabel}
                 htmlFor="account"
-                onMouseDown={(e) => onMouseDown(e, 0.85, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.85)}
                 className="w-8 h-8 flex justify-center items-center cursor-pointer text-theme-5 dark:text-theme-w hover:text-theme-2 hover:dark:text-theme-d-c peer-checked:text-theme-2 peer-checked:dark:text-theme-d-c"
               >
                 {!user ? (
                   <i className="text-3xl bi bi-person-circle"></i>
-                ) : user.public_img &&
-                  user.protected &&
-                  user.provider !== "credentials" ? (
+                ) : profileImg ? (
                   <div className="w-8 h-8 relative">
                     <Image
-                      src={user.public_img}
+                      src={profileImg}
                       alt="유저 프로필 사진"
                       fill
                       sizes="100%"
@@ -623,27 +646,12 @@ export default function Header(props: IProps) {
                       className="object-cover rounded-full"
                     />
                   </div>
-                ) : user.image ? (
-                  <div className="w-8 h-8 relative">
-                    <Image
-                      src={user.image}
-                      alt="유저 프로필 사진"
-                      fill
-                      sizes="100%"
-                      referrerPolicy="no-referrer"
-                      className="object-cover rounded-full"
-                    />
-                  </div>
-                ) : (
-                  <></>
-                )}
+                ) : null}
               </label>
+
               <AnimatePresence>
                 {isMenuActive && (
-                  <Motion
-                    ref={refMenuDiv}
-                    className="w-32 absolute right-0 top-10 px-4 py-3 rounded-lg drop-shadow-default dark:drop-shadow-dark cursor-default bg-theme-f dark:bg-theme-d-3"
-                  >
+                  <Motion className="w-32 absolute right-0 top-10 px-4 py-3 rounded-lg drop-shadow-default dark:drop-shadow-dark cursor-default bg-theme-f dark:bg-theme-d-3">
                     <Link
                       href="https://github.com/fonts-archive"
                       target="_blank"
@@ -667,6 +675,7 @@ export default function Header(props: IProps) {
                       <i className="ml-px mr-px text-xs fa-regular fa-paper-plane"></i>
                       <span className="ml-1.5">문의하기</span>
                     </Link>
+
                     {!user ? (
                       <Button height={1.75} marginTop={0.625}>
                         <Link
@@ -687,28 +696,19 @@ export default function Header(props: IProps) {
                             님,
                           </span>
                         </div>
-                        <Link
-                          href="/user/info"
-                          className="flex items-center mt-1.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                        >
-                          <i className="text-base mr-1 bi bi-person-fill-gear"></i>
-                          프로필 정보
-                        </Link>
-                        <Link
-                          href="/?filter=liked"
-                          className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                        >
-                          <i className="ml-px mr-1.5 fa-regular fa-heart"></i>
-                          좋아요 목록
-                        </Link>
-                        <Link
-                          href="/user/comments"
-                          className="flex items-center mt-1 hover:text-theme-5 hover:dark:text-theme-d-c"
-                        >
-                          <i className="ml-px mr-1.5 fa-regular fa-comment"></i>
-                          댓글 목록
-                        </Link>
-                        {user.id === 1 ? (
+
+                        {USER_LINKS.map(({ href, label, icon, mt }) => (
+                          <Link
+                            key={href}
+                            href={href}
+                            className={`flex items-center hover:text-theme-5 hover:dark:text-theme-d-c ${mt}`}
+                          >
+                            <i className={icon}></i>
+                            {label}
+                          </Link>
+                        ))}
+
+                        {isAdmin && (
                           <>
                             <div className="w-full h-px bg-theme-b dark:bg-theme-d-6 my-2.5"></div>
                             <div>
@@ -718,69 +718,22 @@ export default function Header(props: IProps) {
                                 기능
                               </span>
                             </div>
-                            <Link
-                              href="/admin/font/list"
-                              className="flex items-center mt-1.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                            >
-                              <i className="ml-px mr-2 fa-solid fa-a"></i>
-                              폰트 목록
-                            </Link>
-                            <Link
-                              href="/admin/font/add"
-                              className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                            >
-                              <i className="ml-px mr-2 fa-solid fa-a"></i>
-                              폰트 추가
-                            </Link>
-                            <Link
-                              href="/admin/font/edit"
-                              className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                            >
-                              <i className="ml-px mr-2 fa-solid fa-a"></i>
-                              폰트 수정
-                            </Link>
-                            <Link
-                              href="/admin/user/list"
-                              className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                            >
-                              <i className="mr-1 text-base bi bi-person-fill-gear"></i>
-                              유저 목록
-                            </Link>
-                            <Link
-                              href="/admin/comment/list"
-                              className="flex items-center mt-0.5 hover:text-theme-5 hover:dark:text-theme-d-c"
-                            >
-                              <i className="ml-px mr-1.5 fa-regular fa-comment"></i>
-                              댓글 목록
-                            </Link>
-                            <Link
-                              href="/admin/issue/list"
-                              className="flex items-center mt-1 hover:text-theme-5 hover:dark:text-theme-d-c"
-                            >
-                              <i className="ml-px mr-2 text-xs fa-regular fa-paper-plane"></i>
-                              문의 목록
-                            </Link>
-                            <Link
-                              href="/admin/notices/add"
-                              className="flex items-center mt-1 hover:text-theme-5 hover:dark:text-theme-d-c"
-                            >
-                              <i className="ml-0.5 mr-2 text-xs fa-regular fa-flag"></i>
-                              공지 추가
-                            </Link>
-                            <Link
-                              href="/admin/notices/list"
-                              className="flex items-center mt-1 hover:text-theme-5 hover:dark:text-theme-d-c"
-                            >
-                              <i className="ml-0.5 mr-2 text-xs fa-regular fa-flag"></i>
-                              공지 목록
-                            </Link>
+                            {ADMIN_LINKS.map(({ href, label, icon, mt }) => (
+                              <Link
+                                key={href}
+                                href={href}
+                                className={`flex items-center hover:text-theme-5 hover:dark:text-theme-d-c ${mt}`}
+                              >
+                                <i className={icon}></i>
+                                {label}
+                              </Link>
+                            ))}
                           </>
-                        ) : (
-                          <></>
                         )}
+
                         <Button height={1.75} marginTop={0.625}>
                           <button
-                            onClick={handleLogout}
+                            onClick={() => signOut()}
                             className="w-full h-full flex justify-center items-center text-sm"
                           >
                             로그아웃
@@ -800,8 +753,8 @@ export default function Header(props: IProps) {
       <FontSearch
         deviceType={deviceType}
         isSearchActive={isSearchActive}
-        handleOpen={handleFontSearch}
-        handleClose={handleFontSearchClose}
+        handleOpen={() => setIsSearchActive(true)}
+        handleClose={() => setIsSearchActive(false)}
       />
     </>
   );

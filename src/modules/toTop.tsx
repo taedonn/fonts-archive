@@ -2,23 +2,25 @@
 
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 
 export default function ToTop() {
-  /**
-   * =====================================================================
-   *  useRef 선언부
-   * =====================================================================
-   */
-  const tooltip = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLDivElement>(null);
-
   /**
    * =====================================================================
    *  지역변수 선언부
    * =====================================================================
    */
   const pathname = usePathname();
+
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
+  // 버튼 노출 여부 (첫 화면(100vh)을 벗어나면 true)
+  const [isVisible, setIsVisible] = useState<boolean>(false);
+  // 풋터와 만났을 때의 풋터 높이 (만나지 않았으면 null)
+  const [footerHeight, setFooterHeight] = useState<number | null>(null);
 
   /**
    * =====================================================================
@@ -34,67 +36,67 @@ export default function ToTop() {
   };
 
   /**
-   * 스크롤이 풋터와 만났을 때 위치 변경 이벤트 핸들러
-   * @returns {void}
-   */
-  const handleScroll = (): void => {
-    const body = document.body as HTMLBodyElement;
-    const footer = document.getElementsByTagName("footer")[0] as HTMLElement;
-
-    if (tooltip.current && footer) {
-      // 풋터와 만나면
-      if (
-        window.scrollY + window.innerHeight >=
-        body.offsetHeight - footer.offsetHeight
-      ) {
-        tooltip.current.style.position = "absolute";
-        tooltip.current.style.bottom = footer.offsetHeight + 16 + "px";
-      } else {
-        tooltip.current.style.position = "fixed";
-        tooltip.current.style.bottom = "16px";
-      }
-    }
-
-    if (button.current) {
-      // 첫 화면(100vh) 벗어나면
-      if (window.scrollY >= window.innerHeight) {
-        button.current.classList.remove("invisible", "opacity-0", "right-0");
-        button.current.classList.add("visible", "opacity-100", "right-4");
-      } else {
-        button.current.classList.remove("visible", "opacity-100", "right-4");
-        button.current.classList.add("invisible", "opacity-0", "right-0");
-      }
-    }
-  };
-
-  /**
    * =====================================================================
    *  useEffect 선언부
    * =====================================================================
    */
+  // 스크롤 / 리사이즈 / 경로 변경 시 버튼 상태 갱신
   useEffect(() => {
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-  useEffect(() => {
-    handleScroll();
+    /**
+     * 스크롤 위치에 따른 버튼 노출 여부 및 풋터 접촉 여부 갱신
+     * - 같은 값으로 setState 하면 React가 리렌더링을 건너뛰므로 스크롤 중 매번 렌더링되지 않고 상태가 바뀔 때만 렌더링됨
+     * @returns {void}
+     */
+    const update = (): void => {
+      const footer = document.querySelector("footer");
+
+      // 풋터와 만나면 풋터 높이만큼 위로 올림
+      if (
+        footer &&
+        window.scrollY + window.innerHeight >=
+          document.body.offsetHeight - footer.offsetHeight
+      ) {
+        setFooterHeight(footer.offsetHeight);
+      } else {
+        setFooterHeight(null);
+      }
+
+      setIsVisible(window.scrollY >= window.innerHeight);
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, [pathname]);
 
   return (
     <div
-      ref={tooltip}
       onMouseDown={(e) => onMouseDown(e, 0.9, true)}
       onMouseUp={onMouseUp}
       onMouseOut={onMouseOut}
+      style={
+        footerHeight === null
+          ? undefined
+          : { position: "absolute", bottom: footerHeight + 16 }
+      }
       className="w-10 h-10 group fixed z-10 right-0 bottom-4 flex flex-col justify-start items-start"
     >
-      <div
-        ref={button}
+      <button
+        type="button"
+        aria-label="맨 위로"
         onClick={goUp}
-        className="invisible opacity-0 w-full h-full rounded-full absolute right-0 bottom-0 flex flex-row justify-center items-center mt-2 tlg:mt-1.5 duration-200 cursor-pointer bg-theme-h-e dark:bg-theme-f-8 group-hover:bg-theme-h-1 group-hover:dark:bg-theme-f-9 drop-default-tooltip"
+        className={`${
+          isVisible
+            ? "visible opacity-100 right-4"
+            : "invisible opacity-0 right-0"
+        } w-full h-full rounded-full absolute bottom-0 flex flex-row justify-center items-center mt-2 tlg:mt-1.5 duration-200 cursor-pointer bg-theme-h-e dark:bg-theme-f-8 group-hover:bg-theme-h-1 group-hover:dark:bg-theme-f-9 drop-default-tooltip`}
       >
         <i className="text-lg text-theme-h-1 dark:text-theme-d-2 group-hover:text-theme-w group-hover:dark:text-theme-d-2 fa-solid fa-angle-up"></i>
-      </div>
+      </button>
     </div>
   );
 }

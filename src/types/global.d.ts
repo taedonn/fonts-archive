@@ -170,6 +170,11 @@ declare global {
     user_no: number;
   }
 
+  interface IOption {
+    value: string;
+    name: string;
+  }
+
   /**
    * =====================================================================
    *  Next-Auth 선언부
