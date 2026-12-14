@@ -33,7 +33,7 @@ export default function AdminNoticesAddPage() {
   const handleContentChange = () => {
     setContentAlert("");
   };
-  const handleSelectBoxChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleSelectBoxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setOption(e.target.value);
   };
 

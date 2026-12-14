@@ -247,10 +247,10 @@ export default function PostPage(props: IProps) {
 
   /**
    * 폰트 단위 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLSelectElement>} e
+   * @param {React.ChangeEvent<HTMLInputElement>} e
    * @returns {void}
    */
-  const handleFontUnit = (e: React.ChangeEvent<HTMLSelectElement>): void => {
+  const handleFontUnit = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setFontUnit(e.target.value);
     if (fontUnit === "px") {
       setFontSize(Math.round(fontSize * 1.33));
@@ -261,11 +261,11 @@ export default function PostPage(props: IProps) {
 
   /**
    * 행간 단위 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLSelectElement>} e
+   * @param {React.ChangeEvent<HTMLInputElement>} e
    * @returns {void}
    */
   const handleLineHeightUnit = (
-    e: React.ChangeEvent<HTMLSelectElement>,
+    e: React.ChangeEvent<HTMLInputElement>,
   ): void => {
     setLineHeightUnit(e.target.value);
     if (e.target.value === "em") {
@@ -279,11 +279,11 @@ export default function PostPage(props: IProps) {
 
   /**
    * 자간 단위 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLSelectElement>} e
+   * @param {React.ChangeEvent<HTMLInputElement>} e
    * @returns {void}
    */
   const handleLetterSpacingUnit = (
-    e: React.ChangeEvent<HTMLSelectElement>,
+    e: React.ChangeEvent<HTMLInputElement>,
   ): void => {
     setLetterSpacingUnit(e.target.value);
     setLetterSpacing(0);
