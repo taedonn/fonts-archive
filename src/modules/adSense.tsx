@@ -1,44 +1,70 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useEffectEvent, useRef } from "react";
 
-interface AdData {
+interface IAdData {
   style: string;
   client: string;
   slot: string;
 }
 
 interface IProps {
-  pc: AdData;
-  mobile: AdData;
+  pc: IAdData;
+  mobile: IAdData;
   marginTop?: number;
   marginBottom?: number;
   marginLeft?: number;
   marginRight?: number;
 }
 
-function AdSense(props: IProps) {
-  /**
-   * =====================================================================
-   *  지역변수 선언부
-   * =====================================================================
-   */
-  const {
-    pc,
-    mobile,
-    marginTop = 0,
-    marginBottom = 0,
-    marginLeft = 0,
-    marginRight = 0,
-  } = props;
+type AdWindow = Window & { adsbygoogle?: unknown[] };
 
+// 모바일/PC 분기 기준 (px)
+const MOBILE_BREAKPOINT = 1024;
+
+function AdSense({
+  pc,
+  mobile,
+  marginTop = 0,
+  marginBottom = 0,
+  marginLeft = 0,
+  marginRight = 0,
+}: IProps) {
   /**
    * =====================================================================
    *  useRef 선언부
    * =====================================================================
    */
-  // 최초 1회만 광고를 불러오기 위한 변수
   const adRef = useRef<HTMLModElement>(null);
+  // 같은 <ins> 에 광고를 두 번 요청하면 AdSense 에러가 발생하므로 1회만 요청
+  const isLoaded = useRef(false);
+
+  /**
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
+   */
+  /**
+   * 화면 너비에 맞는 광고 설정을 적용하고 광고를 요청
+   * (props 변경으로 effect 가 재실행되지 않도록 useEffectEvent 사용)
+   */
+  const loadAd = useEffectEvent((): void => {
+    const ad = adRef.current;
+
+    if (!ad || isLoaded.current) return;
+
+    const data = window.innerWidth < MOBILE_BREAKPOINT ? mobile : pc;
+
+    ad.style.cssText = `margin-top: ${marginTop}rem; margin-bottom: ${marginBottom}rem; margin-left: ${marginLeft}rem; margin-right: ${marginRight}rem; ${data.style}`;
+    ad.setAttribute("data-ad-client", data.client);
+    ad.setAttribute("data-ad-slot", data.slot);
+
+    try {
+      const w = window as AdWindow;
+      (w.adsbygoogle = w.adsbygoogle || []).push({});
+      isLoaded.current = true;
+    } catch {}
+  });
 
   /**
    * =====================================================================
@@ -46,43 +72,8 @@ function AdSense(props: IProps) {
    * =====================================================================
    */
   useEffect(() => {
-    const width = window.innerWidth;
-    const script = document.createElement("script");
-    script.type = "text/javascript";
-    script.appendChild(
-      document.createTextNode(
-        "(adsbygoogle = window.adsbygoogle || []).push({});",
-      ),
-    );
-
-    if (width < 1024) {
-      adRef.current!.setAttribute(
-        "style",
-        `margin-top: ${marginTop}rem; margin-bottom: ${marginBottom}rem; margin-left: ${marginLeft}; margin-right: ${marginRight}; ${mobile.style}`,
-      );
-      adRef.current!.setAttribute("data-ad-client", mobile.client);
-      adRef.current!.setAttribute("data-ad-slot", mobile.slot);
-    } else {
-      adRef.current!.setAttribute(
-        "style",
-        `margin-top: ${marginTop}rem; margin-bottom: ${marginBottom}rem; margin-left: ${marginLeft}; margin-right: ${marginRight}; ${pc.style}`,
-      );
-      adRef.current!.setAttribute("data-ad-client", pc.client);
-      adRef.current!.setAttribute("data-ad-slot", pc.slot);
-    }
-    adRef.current!.append(script);
-  }, [
-    pc.style,
-    pc.client,
-    pc.slot,
-    mobile.style,
-    mobile.client,
-    mobile.slot,
-    marginTop,
-    marginBottom,
-    marginLeft,
-    marginRight,
-  ]);
+    loadAd();
+  }, []);
 
   return <ins ref={adRef} className="adsbygoogle"></ins>;
 }

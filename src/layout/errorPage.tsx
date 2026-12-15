@@ -8,14 +8,7 @@ interface IProps {
   code: string;
 }
 
-export default function ErrorPage(props: IProps) {
-  /**
-   * =====================================================================
-   *  지역변수 선언부
-   * =====================================================================
-   */
-  const { msg, code } = props;
-
+export default function ErrorPage({ msg, code }: IProps) {
   return (
     <>
       <div className="w-full h-full absolute left-0 top-0 flex flex-col justify-center items-center text-center text-theme-2 dark:text-theme-w">

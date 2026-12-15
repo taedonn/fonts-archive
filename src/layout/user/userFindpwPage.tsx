@@ -4,8 +4,34 @@ import AdSense from "@/modules/adSense";
 import Button from "@/modules/button";
 import TextInput from "@/modules/textInput";
 import Link from "next/link";
-import React, { useCallback, useEffect, useState } from "react";
+import { useState, useTransition } from "react";
 import { findUserPw } from "../../functions/fnApiUser";
+
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+const AD_SIDE = {
+  style: "display: inline-block; width: 160px; height: 600px;",
+  client: "ca-pub-7819549426971576",
+  slot: "3299140583",
+};
+
+/**
+ * =====================================================================
+ *  유틸 선언부
+ * =====================================================================
+ */
+/**
+ * 폼 안의 입력값 조회 (id 또는 name 으로 검색)
+ * 브라우저가 복원한 값(뒤로가기, 자동완성)도 그대로 반영됩니다.
+ */
+const getInputValue = (form: HTMLFormElement, id: string): string => {
+  const input = form.elements.namedItem(id) as HTMLInputElement | null;
+
+  return input?.value.trim() ?? "";
+};
 
 export default function UserFindpwPage() {
   /**
@@ -13,13 +39,11 @@ export default function UserFindpwPage() {
    *  useState 선언부
    * =====================================================================
    */
-  const [nameVal, setNameVal] = useState<string>("");
-  const [nameChk, setNameChk] = useState<string>("");
-  const [idVal, setIdVal] = useState<string>("");
-  const [idChk, setIdChk] = useState<string>("");
-  const [alertDisplay, setAlertDisplay] = useState<boolean>(false);
-  const [isValid, setIsValid] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [nameChk, setNameChk] = useState("");
+  const [idChk, setIdChk] = useState("");
+  // 조회 결과 알럿 ("" = 숨김)
+  const [result, setResult] = useState<"" | "success" | "fail">("");
+  const [isPending, startTransition] = useTransition();
 
   /**
    * =====================================================================
@@ -27,171 +51,99 @@ export default function UserFindpwPage() {
    * =====================================================================
    */
   /**
-   * 이름 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
+   * 임시 비밀번호 발급 요청
    */
-  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setNameChk("");
-    setNameVal(e.target.value);
-  };
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
+    e.preventDefault();
 
-  /**
-   * 아이디 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
-   */
-  const handleIdChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setIdChk("");
-    setIdVal(e.target.value);
-  };
+    if (isPending) return;
 
-  /**
-   * 알럿창 닫기 이벤트 핸들러
-   * @returns {void}
-   */
-  const handleAlertClose = (): void => {
-    setAlertDisplay(false);
-  };
+    const name = getInputValue(e.currentTarget, "name");
+    const id = getInputValue(e.currentTarget, "id");
 
-  /**
-   * 폼 서밋 이벤트 핸들러
-   * @returns {Promise<void>}
-   */
-  const handleOnSubmit = useCallback(async (): Promise<void> => {
-    if (nameVal === "") {
+    if (name === "") {
       setNameChk("empty");
-    } else if (idVal === "") {
+      return;
+    }
+
+    if (id === "") {
       setIdChk("empty");
-    } else {
-      setIsLoading(true);
+      return;
+    }
 
+    startTransition(async () => {
       try {
-        const res = await findUserPw({ id: idVal, name: nameVal });
+        const res = await findUserPw({ id, name });
 
-        if (res.ok) {
-          setIsValid(true);
-        } else {
-          setIsValid(false);
-        }
+        setResult(res.ok ? "success" : "fail");
       } catch {
-        setIsValid(false);
-      } finally {
-        setIsLoading(false);
-        setAlertDisplay(true);
+        setResult("fail");
       }
-    }
-  }, [nameVal, idVal]);
-
-  /**
-   * =====================================================================
-   *  useEffect 선언부
-   * =====================================================================
-   */
-  // 뒤로가기 시 history가 남아있으면 state 변경
-  useEffect(() => {
-    const formName = document.getElementById("name") as HTMLInputElement | null;
-    const formId = document.getElementById("id") as HTMLInputElement | null;
-    if (formName?.value) {
-      setNameVal(formName.value);
-    }
-    if (formId?.value) {
-      setIdVal(formId.value);
-    }
-  }, []);
-  // 엔터키 입력 시 가입하기 이벤트 실행
-  useEffect(() => {
-    const handleKeydown = (e: KeyboardEvent) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        handleOnSubmit();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeydown, false);
-    return () => window.removeEventListener("keydown", handleKeydown);
-  }, [handleOnSubmit]);
+    });
+  };
 
   return (
     <div className="w-full flex flex-col justify-center items-center">
       {/* Google AdSense */}
       <div className="hidden lg:flex fixed left-8 top-36">
-        <AdSense
-          pc={{
-            style: "display: inline-block; width: 160px; height: 600px;",
-            client: "ca-pub-7819549426971576",
-            slot: "3299140583",
-          }}
-          mobile={{
-            style: "display: inline-block; width: 160px; height: 600px;",
-            client: "ca-pub-7819549426971576",
-            slot: "3299140583",
-          }}
-        />
+        <AdSense pc={AD_SIDE} mobile={AD_SIDE} />
       </div>
 
       {/* Google AdSense */}
       <div className="hidden lg:flex fixed right-8 top-36">
-        <AdSense
-          pc={{
-            style: "display: inline-block; width: 160px; height: 600px;",
-            client: "ca-pub-7819549426971576",
-            slot: "3299140583",
-          }}
-          mobile={{
-            style: "display: inline-block; width: 160px; height: 600px;",
-            client: "ca-pub-7819549426971576",
-            slot: "3299140583",
-          }}
-        />
+        <AdSense pc={AD_SIDE} mobile={AD_SIDE} />
       </div>
+
       <div className="w-90 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16 text-theme-2 dark:text-theme-w">
         <h2 className="text-2xl font-bold mb-6">비밀번호 찾기</h2>
-        {alertDisplay === true ? (
-          isValid ? (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20">
-              <div className="flex items-center">
-                <i className="text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"></i>
-                <div className="ml-2">
-                  이메일로 임시 비밀번호가 발급되었습니다.{" "}
-                  <Link
-                    href="/user/login"
-                    className="ml-2 text-theme-h-1 dark:text-theme-f-8 hover:underline"
-                  >
-                    로그인 하기
-                  </Link>
-                </div>
-              </div>
-              <div
-                onClick={handleAlertClose}
-                className="flex justify-center items-center cursor-pointer"
-              >
-                <i className="text-sm fa-solid fa-xmark"></i>
-              </div>
-            </div>
-          ) : (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20">
-              <div className="flex items-center">
-                <i className="text-sm text-theme-h-r fa-regular fa-bell"></i>
-                <div className="ml-2">일치하는 유저가 없습니다.</div>
-              </div>
-              <div
-                onClick={handleAlertClose}
-                className="flex justify-center items-center cursor-pointer"
-              >
-                <i className="text-sm fa-solid fa-xmark"></i>
+        {result !== "" && (
+          <div
+            className={`${
+              result === "success"
+                ? "border-theme-h-1 dark:border-theme-f-8 bg-theme-h-1/20 dark:bg-theme-f-8/20"
+                : "border-theme-h-r bg-theme-h-r/20"
+            } w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 text-xs`}
+          >
+            <div className="flex items-center">
+              <i
+                className={`${
+                  result === "success"
+                    ? "text-theme-h-1 dark:text-theme-f-8"
+                    : "text-theme-h-r"
+                } text-sm fa-regular fa-bell`}
+              ></i>
+              <div className="ml-2">
+                {result === "success" ? (
+                  <>
+                    이메일로 임시 비밀번호가 발급되었습니다.{" "}
+                    <Link
+                      href="/user/login"
+                      className="ml-2 text-theme-h-1 dark:text-theme-f-8 hover:underline"
+                    >
+                      로그인 하기
+                    </Link>
+                  </>
+                ) : (
+                  "일치하는 유저가 없습니다."
+                )}
               </div>
             </div>
-          )
-        ) : (
-          <></>
+            <button
+              type="button"
+              onClick={() => setResult("")}
+              aria-label="알림 닫기"
+              className="flex justify-center items-center cursor-pointer"
+            >
+              <i className="text-sm fa-solid fa-xmark"></i>
+            </button>
+          </div>
         )}
         <form
-          onSubmit={(e) => e.preventDefault()}
+          onSubmit={handleSubmit}
           className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark"
         >
           <TextInput
-            onchange={handleNameChange}
+            onchange={() => setNameChk("")}
             state={nameChk}
             stateMsg={[
               { state: "", msg: "" },
@@ -203,7 +155,7 @@ export default function UserFindpwPage() {
             label="이름"
           />
           <TextInput
-            onchange={handleIdChange}
+            onchange={() => setIdChk("")}
             state={idChk}
             stateMsg={[
               { state: "", msg: "" },
@@ -217,10 +169,11 @@ export default function UserFindpwPage() {
           />
           <Button marginTop={1}>
             <button
-              onClick={handleOnSubmit}
+              type="submit"
+              disabled={isPending}
               className="w-full h-full flex justify-center items-center"
             >
-              {isLoading ? (
+              {isPending ? (
                 <span className="loader border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8 w-4 h-4"></span>
               ) : (
                 "다음"

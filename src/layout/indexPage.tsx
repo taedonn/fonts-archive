@@ -5,23 +5,102 @@ import {
   onSideMenuMouseDown,
   onSideMenuMouseUp,
 } from "@/libs/common";
-import { debounce } from "lodash";
+import commUtil from "@/utils/commUtil";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useCookies } from "react-cookie";
 import FontBox from "../modules/font/fontBox";
 import SelectBox from "../modules/selectBox";
 import Sidemenu from "../modules/sidemenu";
 import ToTop from "../modules/toTop";
 
-// 쿠키 유효기간: 1달
-const expires = new Date();
-expires.setMonth(expires.getMonth() + 1);
-// 경과된 쿠키 유효기간: -1달
-const expired = new Date();
-expired.setMonth(expired.getMonth() - 1);
+type FilterKey = "lang" | "license" | "type" | "sort";
+
+// 필터 기본값
+const FILTER_DEFAULTS: Record<FilterKey, string> = {
+  lang: "all",
+  license: "all",
+  type: "all",
+  sort: "date",
+};
+
+const FILTER_KEYS = Object.keys(FILTER_DEFAULTS) as FilterKey[];
+
+// 필터 셀렉트박스 정의
+const FILTER_SELECTS: {
+  key: FilterKey;
+  title: string;
+  icon: string;
+  options: { value: string; name: string }[];
+}[] = [
+  {
+    key: "lang",
+    title: "언어 선택",
+    icon: "bi-globe2",
+    options: [
+      { value: "all", name: "전체" },
+      { value: "kr", name: "한국어" },
+      { value: "en", name: "영어" },
+    ],
+  },
+  {
+    key: "license",
+    title: "허용 범위",
+    icon: "bi-shield-shaded",
+    options: [
+      { value: "all", name: "전체" },
+      { value: "print", name: "인쇄물" },
+      { value: "web", name: "웹 서비스" },
+      { value: "video", name: "영상물" },
+      { value: "package", name: "포장지" },
+      { value: "embed", name: "임베딩" },
+      { value: "bici", name: "BI/CI" },
+      { value: "ofl", name: "OFL" },
+    ],
+  },
+  {
+    key: "type",
+    title: "폰트 타입",
+    icon: "bi-type",
+    options: [
+      { value: "all", name: "전체" },
+      { value: "sans-serif", name: "고딕" },
+      { value: "serif", name: "명조" },
+      { value: "hand-writing", name: "손글씨" },
+      { value: "display", name: "장식체" },
+      { value: "pixel", name: "픽셀체" },
+    ],
+  },
+  {
+    key: "sort",
+    title: "정렬 기준",
+    icon: "bi-sort-down",
+    options: [
+      { value: "date", name: "최신순" },
+      { value: "view", name: "조회순" },
+      { value: "like", name: "인기순" },
+      { value: "name", name: "이름순" },
+    ],
+  },
+];
+
+// 약관 링크 정의
+const TERMS_LINKS = [
+  { href: "/terms", icon: "bi-wrench-adjustable", label: "서비스 이용약관" },
+  {
+    href: "/privacy",
+    icon: "bi-file-earmark-lock",
+    label: "개인정보 처리방침",
+  },
+];
+
+// 검색어 디바운스 시간 (ms)
+const SEARCH_DEBOUNCE_MS = 500;
+
+// 하이드레이션 이후(클라이언트)인지 판별하기 위한 스토어
+const emptySubscribe = () => () => {};
 
 export default function IndexPage() {
   /**
@@ -39,236 +118,126 @@ export default function IndexPage() {
   const { data } = useSession();
   // 유저
   const user = data?.user as ISessionUser;
-  // 기기
-  const deviceType = getDeviceTypeClient();
   // 쿠키
-  const [cookies, setCookie] = useCookies(["license", "lang", "type", "sort"]);
-  // 디폴트 검색 키워드
-  const defaultSearchword = search ? search.toString() : "";
+  const [cookies, setCookie, removeCookie] = useCookies(FILTER_KEYS);
+
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   /**
    * =====================================================================
    *  useState 선언부
    * =====================================================================
    */
-  // 라이센스
-  const [license, setLicense] = useState<string>("all");
-  // 언어
-  const [lang, setLang] = useState<string>("all");
-  // 폰트 유형
-  const [type, setType] = useState<string>("all");
-  // 정렬순
-  const [sort, setSort] = useState<string>("date");
   // 입력된 텍스트
-  const [text, setText] = useState<string>("");
+  const [text, setText] = useState("");
   // 폰트 검색 키워드
-  const [searchword, setSearchword] = useState<string>(defaultSearchword);
-  //  필터링 페이지 확장 여부
-  const [expand, setExpand] = useState<boolean>(
-    deviceType && ["IOS", "AOS"].includes(deviceType) ? false : true,
-  );
-  // 필터링 리셋 여부
-  const [enableReset, setEnableReset] = useState<boolean>(
-    license === "all" &&
-      lang === "all" &&
-      type === "all" &&
-      sort === "date" &&
-      text === "" &&
-      searchword === ""
-      ? false
-      : true,
+  const [searchword, setSearchword] = useState(search);
+  // 사이드 메뉴 확장 여부 (모바일은 접힌 상태로 시작)
+  const [expand, setExpand] = useState(() => {
+    const deviceType = getDeviceTypeClient();
+    return !(deviceType && ["IOS", "AOS"].includes(deviceType));
+  });
+  // 서버 렌더링 결과와 일치시키기 위해 하이드레이션 전에는 기본값 사용
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
   );
 
   /**
-   * 옵션 - "허용 범위" 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
+   * =====================================================================
+   *  지역함수 선언부
+   * =====================================================================
    */
-  const handleLicenseOptionChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    if (e.target.checked) {
-      setCookie("license", e.target.value, {
-        path: "/",
-        expires: expires,
-        secure: true,
-        sameSite: "lax",
-      });
-      setLicense(e.target.value);
-    }
+  /**
+   * 필터 값 (쿠키 기반 파생 값)
+   */
+  const getFilter = (key: FilterKey): string => {
+    return (isClient ? cookies[key] : undefined) || FILTER_DEFAULTS[key];
+  };
+  const filters: Record<FilterKey, string> = {
+    lang: getFilter("lang"),
+    license: getFilter("license"),
+    type: getFilter("type"),
+    sort: getFilter("sort"),
   };
 
   /**
-   * 옵션 - "언어 선택" 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
+   * 필터링 리셋 버튼 활성화 여부
    */
-  const handleLangOptionChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ): void => {
-    if (e.target.checked) {
-      setCookie("lang", e.target.value, {
-        path: "/",
-        expires: expires,
-        secure: true,
-        sameSite: "lax",
-      });
-      setLang(e.target.value);
-    }
-  };
+  const enableReset =
+    FILTER_KEYS.some((key) => filters[key] !== FILTER_DEFAULTS[key]) ||
+    text !== "" ||
+    searchword !== "";
 
   /**
-   * 옵션 - "폰트 형태" 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
+   * 옵션 변경 이벤트 핸들러 (쿠키에 저장)
    */
-  const handleTypeOptionChange = (
+  const handleOptionChange = (
+    key: FilterKey,
     e: React.ChangeEvent<HTMLInputElement>,
   ): void => {
-    if (e.target.checked) {
-      setCookie("type", e.target.value, {
-        path: "/",
-        expires: expires,
-        secure: true,
-        sameSite: "lax",
-      });
-      setType(e.target.value);
-    }
+    if (!e.target.checked) return;
+
+    setCookie(key, e.target.value, {
+      path: "/",
+      expires: commUtil.getCookieExpires(),
+      secure: true,
+      sameSite: "lax",
+    });
   };
 
   /**
-   * 옵션 - "정렬순" 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
-   */
-  const handleSortOptionChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ): void => {
-    if (e.target.checked) {
-      setCookie("sort", e.target.value, {
-        path: "/",
-        expires: expires,
-        secure: true,
-        sameSite: "lax",
-      });
-      setSort(e.target.value);
-    }
-  };
-
-  /**
-   * 텍스트 입력 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLTextAreaElement>} e
-   * @returns {void}
-   */
-  const handleTextChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement>,
-  ): void => {
-    setText(e.target.value);
-  };
-
-  /** 폰트 검색어 변경 디바운스로 메모리 최적화 */
-  const debouncedSearch = debounce((e) => {
-    if (e.target) setSearchword(e.target.value);
-    else setSearchword("");
-  }, 500);
-
-  /**
-   * 폰트 검색어 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
+   * 폰트 검색어 변경 이벤트 핸들러 (디바운스)
    */
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    debouncedSearch(e);
+    const value = e.target.value;
+
+    clearTimeout(searchTimerRef.current);
+    searchTimerRef.current = setTimeout(
+      () => setSearchword(value),
+      SEARCH_DEBOUNCE_MS,
+    );
   };
 
   /**
    * 검색 조건 초기화 이벤트 핸들러
-   * @returns {void}
    */
   const handleReset = (): void => {
-    // 상태 리셋
-    setLicense("all");
-    setLang("all");
-    setType("all");
-    setSort("date");
+    clearTimeout(searchTimerRef.current);
+
+    // 쿠키 삭제 (필터는 기본값으로 돌아감)
+    FILTER_KEYS.forEach((key) => removeCookie(key, { path: "/" }));
+
+    // 입력값 리셋
     setText("");
     setSearchword("");
 
-    // 쿠키 리셋
-    setCookie("license", "all", {
-      path: "/",
-      expires: expired,
-      secure: true,
-      sameSite: "lax",
-    });
-    setCookie("lang", "all", {
-      path: "/",
-      expires: expired,
-      secure: true,
-      sameSite: "lax",
-    });
-    setCookie("type", "all", {
-      path: "/",
-      expires: expired,
-      secure: true,
-      sameSite: "lax",
-    });
-    setCookie("sort", "date", {
-      path: "/",
-      expires: expired,
-      secure: true,
-      sameSite: "lax",
-    });
-
-    // 문구 리셋
-    const textP = document.getElementById("text-p") as HTMLTextAreaElement;
-    const textS = document.getElementById("text-s") as HTMLInputElement;
-    textP.value = "";
-    textS.value = "";
-  };
-
-  /**
-   * 사이드 메뉴 확대/축소 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
-   */
-  const handleExpand = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setExpand(e.target.checked);
+    if (searchInputRef.current) searchInputRef.current.value = "";
   };
 
   /**
    * =====================================================================
-   *  useEffect 선언부
+   *  지역함수 선언부
    * =====================================================================
    */
-  // 선택값 변경
+  // 언마운트 시 디바운스 타이머 정리
   useEffect(() => {
-    setLicense(cookies.license || "all");
-    setLang(cookies.lang || "all");
-    setType(cookies.type || "all");
-    setSort(cookies.sort || "date");
-  }, [cookies.license, cookies.lang, cookies.type, cookies.sort]);
-  useEffect(() => {
-    if (
-      license !== "all" ||
-      lang !== "all" ||
-      type !== "all" ||
-      sort !== "date" ||
-      text !== "" ||
-      searchword !== ""
-    ) {
-      setEnableReset(true);
-    } else {
-      setEnableReset(false);
-    }
-  }, [license, lang, type, sort, text, searchword, enableReset]);
+    return () => clearTimeout(searchTimerRef.current);
+  }, []);
 
   return (
     <>
       <div className="w-full flex">
         <Sidemenu
           expand={expand}
-          handleExpand={handleExpand}
+          handleExpand={(e) => setExpand(e.target.checked)}
           enableReset={enableReset}
           handleReset={handleReset}
         >
@@ -277,9 +246,10 @@ export default function IndexPage() {
           </h2>
           <textarea
             id="text-p"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
             className="custom-sm-scrollbar resize-none w-full h-48 px-3.5 py-3 rounded-lg border-2 border-transparent focus:border-theme-h-1 focus:dark:border-theme-f-8 dark:text-theme-w bg-theme-h-e dark:bg-theme-d-4 placeholder-theme-5 dark:placeholder-theme-d-c"
             placeholder="원하는 문구를 적어보세요."
-            onChange={handleTextChange}
           ></textarea>
           <div className="w-full h-px my-4 mb-8 bg-theme-b dark:bg-theme-d-6"></div>
           <h2 className="font-bold mb-4 text-theme-2 dark:text-theme-w">
@@ -287,111 +257,54 @@ export default function IndexPage() {
           </h2>
           <input
             id="text-s"
+            ref={searchInputRef}
             onChange={handleSearch}
             type="text"
             placeholder="폰트, 회사명을 검색해 보세요."
             defaultValue={search}
             className="w-full px-3.5 py-3 mb-2 rounded-lg border-2 border-transparent text-theme-2 dark:text-theme-w focus:border-theme-h-1 focus:dark:border-theme-f-8 bg-theme-h-e dark:bg-theme-d-4 placeholder-theme-5 dark:placeholder-theme-d-c"
           />
-          <SelectBox
-            title="언어 선택"
-            icon="bi-globe2"
-            value="lang"
-            select={lang}
-            options={[
-              { value: "all", name: "전체" },
-              { value: "kr", name: "한국어" },
-              { value: "en", name: "영어" },
-            ]}
-            optionChange={handleLangOptionChange}
-          />
-          <SelectBox
-            title="허용 범위"
-            icon="bi-shield-shaded"
-            value="license"
-            select={license}
-            options={[
-              { value: "all", name: "전체" },
-              { value: "print", name: "인쇄물" },
-              { value: "web", name: "웹 서비스" },
-              { value: "video", name: "영상물" },
-              { value: "package", name: "포장지" },
-              { value: "embed", name: "임베딩" },
-              { value: "bici", name: "BI/CI" },
-              { value: "ofl", name: "OFL" },
-            ]}
-            optionChange={handleLicenseOptionChange}
-          />
-          <SelectBox
-            title="폰트 타입"
-            icon="bi-type"
-            value="type"
-            select={type}
-            options={[
-              { value: "all", name: "전체" },
-              { value: "sans-serif", name: "고딕" },
-              { value: "serif", name: "명조" },
-              { value: "hand-writing", name: "손글씨" },
-              { value: "display", name: "장식체" },
-              { value: "pixel", name: "픽셀체" },
-            ]}
-            optionChange={handleTypeOptionChange}
-          />
-          <SelectBox
-            title="정렬 기준"
-            icon="bi-sort-down"
-            value="sort"
-            select={sort}
-            options={[
-              { value: "date", name: "최신순" },
-              { value: "view", name: "조회순" },
-              { value: "like", name: "인기순" },
-              { value: "name", name: "이름순" },
-            ]}
-            optionChange={handleSortOptionChange}
-          />
+          {FILTER_SELECTS.map(({ key, title, icon, options }) => (
+            <SelectBox
+              key={key}
+              title={title}
+              icon={icon}
+              value={key}
+              select={filters[key]}
+              options={options}
+              optionChange={(e) => handleOptionChange(key, e)}
+            />
+          ))}
           <h2 className="font-bold mt-8 mb-4 text-theme-2 dark:text-theme-w">
             약관
           </h2>
           <div className="w-full">
-            <Link
-              href="/terms"
-              rel="noopener noreferrer"
-              className="w-full h-16 px-4 flex justify-between items-center rounded-lg cursor-pointer border-2 border-transparent text-theme-2 dark:text-theme-w hover:bg-theme-e hover:dark:bg-theme-d-4"
-              onMouseDown={onSideMenuMouseDown}
-              onMouseUp={onSideMenuMouseUp}
-              onMouseOut={onSideMenuMouseUp}
-            >
-              <div className="flex items-center gap-3 font-medium">
-                <i className="text-lg bi bi-wrench-adjustable"></i>
-                서비스 이용약관
-              </div>
-              <i className="fa-solid fa-angle-right"></i>
-            </Link>
-            <Link
-              href="/privacy"
-              rel="noopener noreferrer"
-              className="w-full h-16 px-4 flex justify-between items-center rounded-lg cursor-pointer border-2 border-transparent text-theme-2 dark:text-theme-w hover:bg-theme-e hover:dark:bg-theme-d-4"
-              onMouseDown={onSideMenuMouseDown}
-              onMouseUp={onSideMenuMouseUp}
-              onMouseOut={onSideMenuMouseUp}
-            >
-              <div className="flex items-center gap-3 font-medium">
-                <i className="text-lg bi bi-file-earmark-lock"></i>
-                개인정보 처리방침
-              </div>
-              <i className="fa-solid fa-angle-right"></i>
-            </Link>
+            {TERMS_LINKS.map(({ href, icon, label }) => (
+              <Link
+                key={href}
+                href={href}
+                className="w-full h-16 px-4 flex justify-between items-center rounded-lg cursor-pointer border-2 border-transparent text-theme-2 dark:text-theme-w hover:bg-theme-e hover:dark:bg-theme-d-4"
+                onMouseDown={onSideMenuMouseDown}
+                onMouseUp={onSideMenuMouseUp}
+                onMouseOut={onSideMenuMouseUp}
+              >
+                <div className="flex items-center gap-3 font-medium">
+                  <i className={`${icon} text-lg bi`}></i>
+                  {label}
+                </div>
+                <i className="fa-solid fa-angle-right"></i>
+              </Link>
+            ))}
           </div>
         </Sidemenu>
         <FontBox
           expand={expand}
-          license={license}
-          lang={lang}
-          type={type}
-          sort={sort}
+          license={filters.license}
+          lang={filters.lang}
+          type={filters.type}
+          sort={filters.sort}
           user={user}
-          filter={filter ? filter.toString() : ""}
+          filter={filter}
           searchword={searchword}
           text={text}
         />

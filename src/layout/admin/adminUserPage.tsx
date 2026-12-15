@@ -6,20 +6,131 @@ import TextInput from "@/modules/textInput";
 import { Switch } from "@mui/material";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { adminUpdateUserInfo } from "../../functions/fnApiAdmin";
+
+/**
+ * =====================================================================
+ *  타입 선언부
+ * =====================================================================
+ */
+type TAlertStatus = "" | "success" | "fail";
+type TFieldAlert = "" | "empty";
+
+interface IStateMsg {
+  state: TFieldAlert;
+  msg: string;
+}
+
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+// 기본 프로필 이미지 개수
+const PROFILE_IMG_COUNT = 6;
+
+// 복사 완료 표시 유지 시간(ms)
+const COPY_FEEDBACK_MS = 1000;
+
+const USER_NAME_STATE_MSG: IStateMsg[] = [
+  { state: "", msg: "" },
+  { state: "empty", msg: "유저 이름을 올바르게 입력해 주세요." },
+];
+
+const USER_NAME_REPORT_STATE_MSG: IStateMsg[] = [
+  { state: "", msg: "" },
+  { state: "empty", msg: "유저 이름 신고 수를 올바르게 입력해 주세요." },
+];
+
+const USER_PW_STATE_MSG: IStateMsg[] = [
+  { state: "", msg: "" },
+  { state: "empty", msg: "비밀번호를 올바르게 입력해 주세요." },
+];
+
+/**
+ * =====================================================================
+ *  유틸 선언부
+ * =====================================================================
+ */
+/**
+ * 1 이상 max 이하의 랜덤 정수
+ */
+const getRandomInt = (max: number): number =>
+  Math.floor(Math.random() * max) + 1;
+
+/**
+ * 요소 위치로 스크롤
+ */
+const scrollToElement = (el: HTMLElement): void => {
+  window.scrollTo({ top: el.offsetTop, behavior: "smooth" });
+};
+
+/**
+ * 결과 알럿 배너 컴포넌트
+ */
+interface IAlertBannerProps {
+  status: TAlertStatus;
+  onClose: () => void;
+}
+
+const AlertBanner = memo(function AlertBanner({
+  status,
+  onClose,
+}: IAlertBannerProps) {
+  if (status === "") return null;
+
+  const isSuccess = status === "success";
+
+  return (
+    <div
+      role="alert"
+      className={
+        isSuccess
+          ? "w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20"
+          : "w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20"
+      }
+    >
+      <div className="flex items-center">
+        <i
+          className={
+            isSuccess
+              ? "text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"
+              : "text-sm text-theme-h-r fa-regular fa-bell"
+          }
+        ></i>
+        <div className="ml-2">
+          {isSuccess
+            ? "유저 정보 저장이 완료됐습니다."
+            : "유저 정보 저장에 실패했습니다."}
+        </div>
+      </div>
+      <button
+        type="button"
+        aria-label="알림 닫기"
+        onClick={onClose}
+        className="flex justify-center items-center cursor-pointer"
+      >
+        <i className="text-sm fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  );
+});
 
 interface IProps {
   user: IUser;
 }
 
-export default function AdminUserPage(props: IProps) {
+export default function AdminUserPage({ user }: IProps) {
   /**
    * =====================================================================
-   *  지역변수 선언부
+   *  useRef 선언부
    * =====================================================================
    */
-  const { user } = props;
+  // 중복 제출 방지 (state는 다음 렌더링에 반영되므로 ref로 즉시 차단)
+  const isSubmittingRef = useRef<boolean>(false);
+  // 복사 완료 표시 타이머
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /**
    * =====================================================================
@@ -28,12 +139,14 @@ export default function AdminUserPage(props: IProps) {
    */
   const [profileImg, setProfileImg] = useState<string>(user.profile_img);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isSuccess, setIsSuccess] = useState<string>("");
-  const [userNameAlert, setUserNameAlert] = useState<string>("");
-  const [userNameReportAlert, setUserNameReportAlert] = useState<string>("");
-  const [userPwAlert, setUserPwAlert] = useState<string>("");
+  const [alertStatus, setAlertStatus] = useState<TAlertStatus>("");
+  const [userNameAlert, setUserNameAlert] = useState<TFieldAlert>("");
+  const [userNameReportAlert, setUserNameReportAlert] =
+    useState<TFieldAlert>("");
+  const [userPwAlert, setUserPwAlert] = useState<TFieldAlert>("");
+  const [emailTokenAlert, setEmailTokenAlert] = useState<TFieldAlert>("");
   const [emailCnfm, setEmailCnfm] = useState<boolean>(user.user_email_confirm);
-  const [emailTokenAlert, setEmailTokenAlert] = useState<boolean>(false);
+  const [isCopied, setIsCopied] = useState<boolean>(false);
 
   /**
    * =====================================================================
@@ -43,167 +156,195 @@ export default function AdminUserPage(props: IProps) {
   /**
    * 변경 이벤트 핸들러
    */
-  const handleUserNameChange = () => {
+  const handleUserNameChange = useCallback((): void => {
     setUserNameAlert("");
-  };
-  const handleUserNameReportChange = () => {
+  }, []);
+
+  const handleUserNameReportChange = useCallback((): void => {
     setUserNameReportAlert("");
-  };
-  const handleUserPwChange = () => {
+  }, []);
+
+  const handleUserPwChange = useCallback((): void => {
     setUserPwAlert("");
-  };
-  const handleEmailTokenChange = () => {
-    setEmailTokenAlert(false);
-  };
-  const handleToggleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setEmailCnfm(e.target.checked);
-  };
+  }, []);
+
+  const handleEmailTokenChange = useCallback((): void => {
+    setEmailTokenAlert("");
+  }, []);
+
+  const handleToggleChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>): void => {
+      setEmailCnfm(e.target.checked);
+    },
+    [],
+  );
 
   /**
-   * 부적절한 아이디 클릭 이벤트 핸들러
+   * 알럿 닫기
    * @returns {void}
    */
-  const changeNickname = (): void => {
-    // 아이디 변경
-    const name = document.getElementById("user-name") as HTMLInputElement;
-    name.value = "부적절한 닉네임 " + (Math.floor(Math.random() * 100) + 1);
+  const handleAlertClose = useCallback((): void => {
+    setAlertStatus("");
+  }, []);
 
-    // 닉네임 신고 수 0으로 초기화
+  /**
+   * 부적절한 닉네임 클릭 이벤트 핸들러
+   * @returns {void}
+   */
+  const handleBadNickname = (): void => {
+    const name = document.getElementById(
+      "user-name",
+    ) as HTMLInputElement | null;
     const report = document.getElementById(
       "user-name-reported",
-    ) as HTMLInputElement;
-    report.value = "0";
+    ) as HTMLInputElement | null;
+
+    // 닉네임 변경 및 신고 수 0으로 초기화
+    if (name) name.value = `부적절한 닉네임 ${getRandomInt(100)}`;
+    if (report) report.value = "0";
+
+    // 값을 채웠으므로 빈 값 알럿 해제
+    setUserNameAlert("");
+    setUserNameReportAlert("");
   };
 
   /**
-   * 예시 복사 이벤트 핸들러
-   * @param {React.MouseEvent} e
-   * @returns {void}
+   * 이메일 토큰 복사 이벤트 핸들러
+   * @returns {Promise<void>}
    */
-  const copyOnClick = (e: React.MouseEvent): void => {
-    const btn = document.getElementById(
-      e.currentTarget.id,
-    ) as HTMLButtonElement;
-    const copyBtn = btn.getElementsByClassName("copy_btn")[0] as HTMLLIElement;
+  const handleCopyToken = async (): Promise<void> => {
+    const input = document.getElementById(
+      "user-email-token",
+    ) as HTMLInputElement | null;
+    const token = input ? input.value : user.user_email_token;
 
-    window.navigator.clipboard.writeText(btn.value);
+    try {
+      await window.navigator.clipboard.writeText(token);
+    } catch {
+      return;
+    }
 
-    copyBtn.style.display = "block";
-    setTimeout(function () {
-      copyBtn.style.display = "none";
-    }, 1000);
+    setIsCopied(true);
+
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      setIsCopied(false);
+    }, COPY_FEEDBACK_MS);
   };
 
   /**
    * 토큰 재생성 이벤트 핸들러
    * @returns {void}
    */
-  const regenerateToken = (): void => {
-    // 토큰 생성
-    const newToken = crypto.randomUUID();
-
-    // input value값 변경
+  const handleRegenerateToken = (): void => {
     const input = document.getElementById(
       "user-email-token",
-    ) as HTMLInputElement;
-    input.value = newToken;
+    ) as HTMLInputElement | null;
 
-    // 알럿이 체크되어 있으면 체크 해제
-    setEmailTokenAlert(false);
+    if (input) input.value = crypto.randomUUID();
+
+    // 빈 값 알럿 해제
+    setEmailTokenAlert("");
   };
 
   /**
-   * 이미지 랜덤 변경 이벤트 핸들러
+   * 프로필 이미지 랜덤 변경 이벤트 핸들러
    * @returns {void}
    */
-  const changeProfileImg = (): void => {
-    const randomProfileImg =
-      "/fonts-archive-base-profile-img-" +
-      (Math.floor(Math.random() * 6) + 1) +
-      ".svg";
-    setProfileImg(randomProfileImg);
-  };
-
-  /**
-   * 저장 완료/실패 시 알럿 숨김 처리 이벤트 핸들러
-   * @returns {void}
-   */
-  const handleSuccessBtnClose = (): void => {
-    setIsSuccess("");
+  const handleProfileImgChange = (): void => {
+    setProfileImg(
+      `/fonts-archive-base-profile-img-${getRandomInt(PROFILE_IMG_COUNT)}.svg`,
+    );
   };
 
   /**
    * 유저 상세 정보 저장 이벤트 핸들러
+   * - 저장 버튼 클릭과 Enter 키 입력 모두 form submit으로 처리합니다.
+   * @param {React.FormEvent<HTMLFormElement>} e
    * @returns {Promise<void>}
    */
-  const saveUserInfo = useCallback(async (): Promise<void> => {
-    const userNo = document.getElementById("user-no") as HTMLInputElement;
-    const userName = document.getElementById("user-name") as HTMLInputElement;
+  const handleSubmit = async (
+    e: React.FormEvent<HTMLFormElement>,
+  ): Promise<void> => {
+    e.preventDefault();
+
+    if (isSubmittingRef.current) return;
+
+    const userName = document.getElementById(
+      "user-name",
+    ) as HTMLInputElement | null;
     const userNameReported = document.getElementById(
       "user-name-reported",
-    ) as HTMLInputElement;
-    const userPw = document.getElementById("user-pw") as HTMLInputElement;
+    ) as HTMLInputElement | null;
+    const userPw = document.getElementById(
+      "user-pw",
+    ) as HTMLInputElement | null;
     const userEmailToken = document.getElementById(
       "user-email-token",
-    ) as HTMLInputElement;
+    ) as HTMLInputElement | null;
+
+    if (!userName || !userNameReported || !userPw || !userEmailToken) return;
 
     // 빈 값 유효성 체크
     if (userName.value === "") {
       setUserNameAlert("empty");
-      window.scrollTo({ top: userName.offsetTop, behavior: "smooth" });
-    } else if (userNameReported.value === "") {
-      setUserNameReportAlert("empty");
-      window.scrollTo({ top: userNameReported.offsetTop, behavior: "smooth" });
-    } else if (userPw.value === "") {
-      setUserPwAlert("empty");
-      window.scrollTo({ top: userPw.offsetTop, behavior: "smooth" });
-    } else if (userEmailToken.value === "") {
-      setEmailTokenAlert(true);
-      window.scrollTo({ top: userEmailToken.offsetTop, behavior: "smooth" });
-    } else {
-      setIsLoading(true);
-
-      try {
-        const res = await adminUpdateUserInfo({
-          user_no: userNo.value,
-          profile_img: profileImg,
-          user_name: userName.value,
-          nickname_reported: userNameReported.value,
-          user_pw: userPw.value,
-          user_email_confirm: emailCnfm,
-          user_email_token: userEmailToken.value,
-        });
-
-        if (res.ok) {
-          setIsSuccess("success");
-        } else {
-          setIsSuccess("fail");
-        }
-      } catch {
-        setIsSuccess("fail");
-      } finally {
-        setIsLoading(false);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
+      scrollToElement(userName);
+      return;
     }
-  }, [profileImg, emailCnfm, adminUpdateUserInfo]);
+
+    if (userNameReported.value === "") {
+      setUserNameReportAlert("empty");
+      scrollToElement(userNameReported);
+      return;
+    }
+
+    if (userPw.value === "") {
+      setUserPwAlert("empty");
+      scrollToElement(userPw);
+      return;
+    }
+
+    if (userEmailToken.value === "") {
+      setEmailTokenAlert("empty");
+      scrollToElement(userEmailToken);
+      return;
+    }
+
+    isSubmittingRef.current = true;
+    setIsLoading(true);
+
+    try {
+      const res = await adminUpdateUserInfo({
+        user_no: String(user.user_no),
+        profile_img: profileImg,
+        user_name: userName.value,
+        nickname_reported: userNameReported.value,
+        user_pw: userPw.value,
+        user_email_confirm: emailCnfm,
+        user_email_token: userEmailToken.value,
+      });
+
+      setAlertStatus(res.ok ? "success" : "fail");
+    } catch {
+      setAlertStatus("fail");
+    } finally {
+      isSubmittingRef.current = false;
+      setIsLoading(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   /**
    * =====================================================================
    *  useEffect 선언부
    * =====================================================================
    */
+  // 언마운트 시 타이머 정리
   useEffect(() => {
-    const handleKeydown = (e: KeyboardEvent): void => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        saveUserInfo();
-      }
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
-
-    window.addEventListener("keydown", handleKeydown);
-    return () => window.removeEventListener("keydown", handleKeydown);
-  }, [saveUserInfo]);
+  }, []);
 
   return (
     <div className="w-full px-4 flex flex-col justify-center items-center text-theme-2 dark:text-theme-w">
@@ -217,41 +358,12 @@ export default function AdminUserPage(props: IProps) {
         </Link>
         <h2 className="text-2xl font-bold mb-6">유저 정보</h2>
         <div id="success-btn" className="w-full">
-          {isSuccess === "success" ? (
-            <>
-              <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20">
-                <div className="flex items-center">
-                  <i className="text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"></i>
-                  <div className="ml-2">유저 정보 저장이 완료됐습니다.</div>
-                </div>
-                <div
-                  onClick={handleSuccessBtnClose}
-                  className="flex justify-center items-center cursor-pointer"
-                >
-                  <i className="text-sm fa-solid fa-xmark"></i>
-                </div>
-              </div>
-            </>
-          ) : isSuccess === "fail" ? (
-            <>
-              <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20">
-                <div className="flex items-center">
-                  <i className="text-sm text-theme-h-r fa-regular fa-bell"></i>
-                  <div className="ml-2">유저 정보 저장에 실패했습니다.</div>
-                </div>
-                <div
-                  onClick={handleSuccessBtnClose}
-                  className="flex justify-center items-center cursor-pointer"
-                >
-                  <i className="text-sm fa-solid fa-xmark"></i>
-                </div>
-              </div>
-            </>
-          ) : (
-            <></>
-          )}
+          <AlertBanner status={alertStatus} onClose={handleAlertClose} />
         </div>
-        <div className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark">
+        <form
+          onSubmit={handleSubmit}
+          className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark"
+        >
           <div className="flex items-center">
             <div className="relative mr-7">
               <div className="w-20 h-20 relative">
@@ -259,13 +371,14 @@ export default function AdminUserPage(props: IProps) {
                   src={profileImg}
                   alt="Profile image"
                   fill
-                  sizes="100%"
-                  priority
+                  sizes="80px"
+                  preload
                   className="object-cover rounded-full"
                 />
               </div>
               <button
-                onClick={changeProfileImg}
+                type="button"
+                onClick={handleProfileImgChange}
                 onMouseDown={(e) => onMouseDown(e, 0.95, true)}
                 onMouseUp={onMouseUp}
                 onMouseOut={onMouseOut}
@@ -300,7 +413,8 @@ export default function AdminUserPage(props: IProps) {
           >
             유저 이름
             <button
-              onClick={changeNickname}
+              type="button"
+              onClick={handleBadNickname}
               onMouseDown={(e) => onMouseDown(e, 0.9, true)}
               onMouseUp={onMouseUp}
               onMouseOut={onMouseOut}
@@ -312,13 +426,7 @@ export default function AdminUserPage(props: IProps) {
           <TextInput
             onchange={handleUserNameChange}
             state={userNameAlert}
-            stateMsg={[
-              { state: "", msg: "" },
-              {
-                state: "empty",
-                msg: "유저 이름을 올바르게 입력해 주세요.",
-              },
-            ]}
+            stateMsg={USER_NAME_STATE_MSG}
             value={user.user_name}
             id="user-name"
             tabindex={1}
@@ -328,13 +436,7 @@ export default function AdminUserPage(props: IProps) {
           <TextInput
             onchange={handleUserNameReportChange}
             state={userNameReportAlert}
-            stateMsg={[
-              { state: "", msg: "" },
-              {
-                state: "empty",
-                msg: "유저 이름 신고 수를 올바르게 입력해 주세요.",
-              },
-            ]}
+            stateMsg={USER_NAME_REPORT_STATE_MSG}
             value={String(user.nickname_reported || 0)}
             id="user-name-reported"
             tabindex={2}
@@ -345,10 +447,7 @@ export default function AdminUserPage(props: IProps) {
           <TextInput
             onchange={handleUserPwChange}
             state={userPwAlert}
-            stateMsg={[
-              { state: "", msg: "" },
-              { state: "empty", msg: "비밀번호를 올바르게 입력해 주세요." },
-            ]}
+            stateMsg={USER_PW_STATE_MSG}
             value={user.user_pw}
             id="user-pw"
             tabindex={3}
@@ -360,7 +459,7 @@ export default function AdminUserPage(props: IProps) {
           <div className="w-max h-12 rounded-lg mt-2 px-3.5 flex items-center text-sm bg-theme-d dark:bg-theme-d-4">
             <div className="mr-1.5">미확인</div>
             <Switch
-              defaultChecked={user.user_email_confirm}
+              checked={emailCnfm}
               onChange={handleToggleChange}
               size="small"
             />
@@ -376,18 +475,18 @@ export default function AdminUserPage(props: IProps) {
           >
             이메일 토큰
             <button
-              id="token-copy"
-              onClick={copyOnClick}
-              value={user.user_email_token}
+              type="button"
+              onClick={handleCopyToken}
               className="inline-flex items-center ml-2 text-sm text-theme-h-1 dark:text-theme-f-8"
             >
               <span className="hover:underline">복사하기</span>
-              <i className="copy_btn hidden ml-1 fa-solid fa-check"></i>
+              {isCopied && <i className="ml-1 fa-solid fa-check"></i>}
             </button>
           </label>
           <div className="relative mt-2">
             <button
-              onClick={regenerateToken}
+              type="button"
+              onClick={handleRegenerateToken}
               className="group w-5 h-5 flex justify-center items-center absolute z-10 right-2 top-1/2 -translate-y-1/2 cursor-pointer"
             >
               <i className="text-sm text-theme-h-1 dark:text-theme-f-8 duration-200 group-hover:rotate-90 fa-solid fa-rotate"></i>
@@ -402,30 +501,33 @@ export default function AdminUserPage(props: IProps) {
               defaultValue={user.user_email_token}
               type="text"
               placeholder="이메일 토큰"
-              className={`w-full ${
-                emailTokenAlert
+              aria-invalid={emailTokenAlert === "empty"}
+              className={`${
+                emailTokenAlert === "empty"
                   ? "border-theme-h-r focus:border-theme-h-r"
                   : "border-theme-d dark:border-theme-d-4 focus:border-theme-h-1 focus:dark:border-theme-f-8"
               } w-full text-sm px-3.5 py-3 rounded-lg border-2 placeholder-theme-5 dark:placeholder-theme-d-c bg-theme-d dark:bg-theme-d-4`}
             />
           </div>
-          {emailTokenAlert ? (
+          {emailTokenAlert === "empty" && (
             <div className="text-xs text-theme-h-r mt-2 ml-4">
               이메일 토큰을 올바르게 입력해 주세요.
             </div>
-          ) : (
-            <></>
           )}
           <Button marginTop={1}>
-            <button onClick={saveUserInfo} className="w-full h-full">
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full h-full"
+            >
               {isLoading ? (
                 <span className="loader border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8 w-4 h-4"></span>
               ) : (
-                <>저장하기</>
+                "저장하기"
               )}
             </button>
           </Button>
-        </div>
+        </form>
       </div>
     </div>
   );

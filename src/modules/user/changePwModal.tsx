@@ -61,9 +61,6 @@ function ChangePwForm({ id, auth, success, onClose }: IFormProps) {
    */
   /**
    * 검증 상태 변경
-   * @param {PwField} field
-   * @param {string} state
-   * @returns {void}
    */
   const setCheck = (field: PwField, state: string): void => {
     setChecks((prev) => ({ ...prev, [field]: state }));
@@ -71,8 +68,6 @@ function ChangePwForm({ id, auth, success, onClose }: IFormProps) {
 
   /**
    * 인풋 변경 이벤트 핸들러 생성
-   * @param {PwField} field
-   * @returns {(e: React.ChangeEvent<HTMLInputElement>) => void}
    */
   const handleChange =
     (field: PwField): ((e: React.ChangeEvent<HTMLInputElement>) => void) =>
@@ -83,7 +78,6 @@ function ChangePwForm({ id, auth, success, onClose }: IFormProps) {
 
   /**
    * 입력값 검증 (첫 번째로 걸린 항목만 표시)
-   * @returns {boolean}
    */
   const validate = (): boolean => {
     const { current, next, confirm } = values;
@@ -118,8 +112,6 @@ function ChangePwForm({ id, auth, success, onClose }: IFormProps) {
 
   /**
    * 비밀번호 변경 (폼 제출 이벤트 핸들러)
-   * @param {React.FormEvent<HTMLFormElement>} e
-   * @returns {Promise<void>}
    */
   const handleSubmit = async (
     e: React.FormEvent<HTMLFormElement>,

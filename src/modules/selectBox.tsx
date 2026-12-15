@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
 import React, {
   useEffect,
   useId,
@@ -7,6 +8,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import Motion from "./motion";
 
 interface IProps {
   height?: number;
@@ -127,45 +129,46 @@ export default function SelectBox(props: IProps) {
         </div>
         <i className="group-peer-checked:rotate-180 duration-100 fa-solid fa-angle-down"></i>
       </label>
-      <div
-        ref={refOption}
-        style={{
-          height: optionListHeight,
-          ...(placement === "top"
-            ? { top: "auto", bottom: height + 0.25 + "rem" }
-            : { top: height + "rem", bottom: "auto" }),
-        }}
-        className={`custom-sm-scrollbar hidden peer-checked:block h-0 peer-checked:h-max w-full absolute z-20 left-0 mt-1 py-2 rounded-lg overflow-y-auto duration-100 bg-theme-w dark:bg-theme-d-4 drop-shadow-default dark:drop-shadow-dark ${
-          placement === "top"
-            ? "animate-fade-in-from-top"
-            : "animate-fade-in-from-bottom"
-        }`}
-      >
-        {options.map((option) => {
-          return (
-            <div key={option.value} className="w-full text-sm">
-              <input
-                type="radio"
-                id={`option-${id}-${option.value}`}
-                name={`option-${value}`}
-                value={option.value}
-                checked={select === option.value}
-                onChange={(e) => {
-                  optionChange(e);
-                  setOpen(false);
-                }}
-                className="peer hidden"
-              />
-              <label
-                htmlFor={`option-${id}-${option.value}`}
-                className="w-full px-5 py-2.5 block selection:bg-transparent cursor-pointer hover:bg-theme-e hover:dark:bg-theme-d-6 peer-checked:bg-theme-h-e peer-checked:dark:bg-theme-f-8 text-theme-2 dark:text-theme-w peer-checked:dark:text-theme-d-2"
-              >
-                {option.name}
-              </label>
-            </div>
-          );
-        })}
-      </div>
+      <AnimatePresence>
+        {open && (
+          <Motion
+            type={placement === "top" ? "fadeDown" : "fadeUp"}
+            ref={refOption}
+            style={{
+              height: optionListHeight,
+              ...(placement === "top"
+                ? { top: "auto", bottom: height + 0.25 + "rem" }
+                : { top: height + "rem", bottom: "auto" }),
+            }}
+            className={`custom-sm-scrollbar h-max w-full absolute z-20 left-0 mt-1 py-2 rounded-lg overflow-y-auto duration-100 bg-theme-w dark:bg-theme-d-4 drop-shadow-default dark:drop-shadow-dark`}
+          >
+            {options.map((option) => {
+              return (
+                <div key={option.value} className="w-full text-sm">
+                  <input
+                    type="radio"
+                    id={`option-${id}-${option.value}`}
+                    name={`option-${value}`}
+                    value={option.value}
+                    checked={select === option.value}
+                    onChange={(e) => {
+                      optionChange(e);
+                      setOpen(false);
+                    }}
+                    className="peer hidden"
+                  />
+                  <label
+                    htmlFor={`option-${id}-${option.value}`}
+                    className="w-full px-5 py-2.5 block selection:bg-transparent cursor-pointer hover:bg-theme-e hover:dark:bg-theme-d-6 peer-checked:bg-theme-h-e peer-checked:dark:bg-theme-f-8 text-theme-2 dark:text-theme-w peer-checked:dark:text-theme-d-2"
+                  >
+                    {option.name}
+                  </label>
+                </div>
+              );
+            })}
+          </Motion>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

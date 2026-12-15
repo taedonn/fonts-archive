@@ -6,23 +6,31 @@ import {
   Transition,
   VariantLabels,
 } from "framer-motion";
+import { CSSProperties } from "react";
 
 interface IProps {
   children: React.ReactNode;
-  type?: "fadeIn" | "zoomIn";
+  type?: "fadeIn" | "fadeUp" | "fadeDown" | "zoomIn";
   className?: string;
   ref?: React.RefObject<HTMLDivElement | null>;
+  style?: CSSProperties;
+  duration?: number;
 }
 
-const Motion = (props: IProps) => {
+const Motion = ({
+  children,
+  type,
+  className,
+  ref,
+  style,
+  duration = 0.2,
+}: IProps) => {
   /**
    * =====================================================================
    *  지역변수 선언부
    * =====================================================================
    */
-  const { children, type, className, ref } = props;
-
-  // 디폴트값: fadeIn
+  // 디폴트값: fadeUp
   let initial: boolean | TargetAndTransition | VariantLabels | undefined = {
     y: 12,
     opacity: 0,
@@ -36,10 +44,33 @@ const Motion = (props: IProps) => {
     opacity: 0,
   };
   let transition: Transition<any> | undefined = {
-    duration: 0.2,
+    duration: duration,
   };
 
-  if (type === "zoomIn") {
+  if (type === "fadeIn") {
+    initial = {
+      opacity: 0,
+    };
+    animate = {
+      opacity: 1,
+    };
+    exit = {
+      opacity: 0,
+    };
+  } else if (type === "fadeDown") {
+    initial = {
+      y: -12,
+      opacity: 0,
+    };
+    animate = {
+      y: 0,
+      opacity: 1,
+    };
+    exit = {
+      y: -12,
+      opacity: 0,
+    };
+  } else if (type === "zoomIn") {
     initial = {
       opacity: 0,
       scale: 0.9,
@@ -62,6 +93,7 @@ const Motion = (props: IProps) => {
       transition={transition}
       className={className}
       ref={ref}
+      style={style}
     >
       {children}
     </motion.div>

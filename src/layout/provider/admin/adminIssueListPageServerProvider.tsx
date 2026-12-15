@@ -1,4 +1,4 @@
-import { countLimit } from "@/libs/constants";
+import { COUNT_LIMIT } from "@/libs/constants";
 import prisma from "@/libs/prisma";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -45,15 +45,15 @@ export default async function AdminIssueListPageServerProvider({
       prisma.fontsIssue.findMany({
         where,
         orderBy: [{ issue_closed: "asc" }, { issue_id: "desc" }],
-        skip: (Number(thisPage) - 1) * countLimit,
-        take: countLimit,
+        skip: (Number(thisPage) - 1) * COUNT_LIMIT,
+        take: COUNT_LIMIT,
       }),
     ]);
 
     if (page !== thisPage) page = thisPage;
     if (filter !== thisFilter) filter = thisFilter;
     if (search !== thisSearch) search = thisSearch;
-    count = Math.ceil(totalCount / countLimit);
+    count = Math.ceil(totalCount / COUNT_LIMIT);
     list = issues;
   } catch {
     notFound();

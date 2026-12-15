@@ -2,22 +2,120 @@
 
 import TextArea from "@/modules/textArea";
 import TextInput from "@/modules/textInput";
-import { useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import { adminAddNotice } from "../../functions/fnApiAdmin";
 import Button from "../../modules/button";
 import SelectBox from "../../modules/selectBox";
 
+/**
+ * =====================================================================
+ *  타입 선언부
+ * =====================================================================
+ */
+type TNoticeType = "service" | "font";
+type TAlertStatus = "" | "success" | "fail";
+type TFieldAlert = "" | "empty";
+
+interface INoticeTypeOption {
+  value: TNoticeType;
+  name: string;
+}
+
+interface IStateMsg {
+  state: TFieldAlert;
+  msg: string;
+}
+
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+const NOTICE_TYPE_OPTIONS: INoticeTypeOption[] = [
+  { value: "service", name: "서비스" },
+  { value: "font", name: "폰트" },
+];
+
+const TITLE_STATE_MSG: IStateMsg[] = [
+  { state: "", msg: "" },
+  { state: "empty", msg: "제목을 입력해 주세요." },
+];
+
+const CONTENT_STATE_MSG: IStateMsg[] = [
+  { state: "", msg: "" },
+  { state: "empty", msg: "내용을 입력해 주세요." },
+];
+
+/**
+ * 결과 알럿 배너 컴포넌트
+ */
+interface IAlertBannerProps {
+  status: TAlertStatus;
+  onClose: () => void;
+}
+
+const AlertBanner = memo(function AlertBanner({
+  status,
+  onClose,
+}: IAlertBannerProps) {
+  if (status === "") return null;
+
+  const isSuccess = status === "success";
+
+  return (
+    <div
+      role="alert"
+      className={
+        isSuccess
+          ? "w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20"
+          : "w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20"
+      }
+    >
+      <div className="flex items-center">
+        <i
+          className={
+            isSuccess
+              ? "text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"
+              : "text-sm text-theme-h-r fa-regular fa-bell"
+          }
+        ></i>
+        <div className="ml-2">
+          {isSuccess
+            ? "공지 추가에 성공했습니다."
+            : "공지 추가에 실패했습니다. 잠시 후 다시 시도해 주세요."}
+        </div>
+      </div>
+      <button
+        type="button"
+        aria-label="알림 닫기"
+        onClick={onClose}
+        className="flex justify-center items-center cursor-pointer"
+      >
+        <i className="text-sm fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  );
+});
+
 export default function AdminNoticesAddPage() {
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
+  // 중복 제출 방지 (state는 다음 렌더링에 반영되므로 ref로 즉시 차단)
+  const isSubmittingRef = useRef<boolean>(false);
+
   /**
    * =====================================================================
    *  useState 선언부
    * =====================================================================
    */
-  const [titleAlert, setTitleAlert] = useState<string>("");
-  const [contentAlert, setContentAlert] = useState<string>("");
+  const [titleAlert, setTitleAlert] = useState<TFieldAlert>("");
+  const [contentAlert, setContentAlert] = useState<TFieldAlert>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isAlerted, setIsAlerted] = useState<string>("");
-  const [option, setOption] = useState<string>("service");
+  const [alertStatus, setAlertStatus] = useState<TAlertStatus>("");
+  const [option, setOption] = useState<TNoticeType>("service");
 
   /**
    * =====================================================================
@@ -27,88 +125,88 @@ export default function AdminNoticesAddPage() {
   /**
    * 변경 이벤트 핸들러
    */
-  const handleTitleChange = () => {
+  const handleTitleChange = useCallback((): void => {
     setTitleAlert("");
-  };
-  const handleContentChange = () => {
+  }, []);
+
+  const handleContentChange = useCallback((): void => {
     setContentAlert("");
-  };
-  const handleSelectBoxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setOption(e.target.value);
-  };
+  }, []);
 
-  /**
-   * 업로드 실패 시
-   * @returns {void}
-   */
-  const uploadOnFail = (): void => {
-    setIsAlerted("fail");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  /**
-   * 업로드 성공 시
-   * @returns {void}
-   */
-  const uploadOnSuccess = (): void => {
-    resetForm();
-    setIsAlerted("success");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  /**
-   * 업로드 성공 시 폼 초기화
-   * @returns {void}
-   */
-  const resetForm = (): void => {
-    const title = document.getElementById("title") as HTMLInputElement;
-    const content = document.getElementById("content") as HTMLTextAreaElement;
-    title.value = "";
-    content.value = "";
-  };
+  const handleSelectBoxChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>): void => {
+      setOption(e.target.value as TNoticeType);
+    },
+    [],
+  );
 
   /**
    * 알럿 닫기
-   * @returns {void}
    */
-  const handleAlertClose = (): void => {
-    setIsAlerted("");
+  const handleAlertClose = useCallback((): void => {
+    setAlertStatus("");
+  }, []);
+
+  /**
+   * 업로드 성공 시 폼 초기화
+   */
+  const resetForm = (): void => {
+    const title = document.getElementById("title") as HTMLInputElement | null;
+    const content = document.getElementById(
+      "content",
+    ) as HTMLTextAreaElement | null;
+
+    if (title) title.value = "";
+    if (content) content.value = "";
   };
 
   /**
    * 공지사항 추가 이벤트 핸들러
-   * @returns {Promise<void>}
    */
   const handleSubmit = async (): Promise<void> => {
-    const title = document.getElementById("title") as HTMLInputElement;
-    const content = document.getElementById("content") as HTMLTextAreaElement;
+    if (isSubmittingRef.current) return;
+
+    const title = document.getElementById("title") as HTMLInputElement | null;
+    const content = document.getElementById(
+      "content",
+    ) as HTMLTextAreaElement | null;
+
+    if (!title || !content) return;
 
     if (title.value === "") {
       setTitleAlert("empty");
       window.scrollTo({ top: title.offsetTop, behavior: "smooth" });
-    } else if (content.value === "") {
+      return;
+    }
+
+    if (content.value === "") {
       setContentAlert("empty");
       window.scrollTo({ top: content.offsetTop, behavior: "smooth" });
-    } else {
-      setIsLoading(true);
+      return;
+    }
 
-      try {
-        const res = await adminAddNotice({
-          notice_type: option,
-          notice_title: title.value,
-          notice_content: content.value,
-        });
+    isSubmittingRef.current = true;
+    setIsLoading(true);
 
-        if (res.ok) {
-          uploadOnSuccess();
-        } else {
-          uploadOnFail();
-        }
-      } catch {
-        uploadOnFail();
-      } finally {
-        setIsLoading(false);
+    try {
+      const res = await adminAddNotice({
+        notice_type: option,
+        notice_title: title.value,
+        notice_content: content.value,
+      });
+
+      if (res.ok) {
+        resetForm();
+        setAlertStatus("success");
+      } else {
+        setAlertStatus("fail");
       }
+    } catch {
+      setAlertStatus("fail");
+    } finally {
+      isSubmittingRef.current = false;
+      setIsLoading(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -117,37 +215,7 @@ export default function AdminNoticesAddPage() {
       <div className="max-w-180 w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
         <h2 className="text-2xl font-bold mb-6">공지 추가</h2>
         <div id="is-issued" className="w-full">
-          {isAlerted === "success" ? (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20">
-              <div className="flex items-center">
-                <i className="text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"></i>
-                <div className="ml-2">공지 추가에 성공했습니다.</div>
-              </div>
-              <div
-                onClick={handleAlertClose}
-                className="flex justify-center items-center cursor-pointer"
-              >
-                <i className="text-sm fa-solid fa-xmark"></i>
-              </div>
-            </div>
-          ) : isAlerted === "fail" ? (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20">
-              <div className="flex items-center">
-                <i className="text-sm text-theme-h-r fa-regular fa-bell"></i>
-                <div className="ml-2">
-                  공지 추가에 실패했습니다. 잠시 후 다시 시도해 주세요.
-                </div>
-              </div>
-              <div
-                onClick={handleAlertClose}
-                className="flex justify-center items-center cursor-pointer"
-              >
-                <i className="text-sm fa-solid fa-xmark"></i>
-              </div>
-            </div>
-          ) : (
-            <></>
-          )}
+          <AlertBanner status={alertStatus} onClose={handleAlertClose} />
         </div>
         <div className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark">
           <div className="w-full flex flex-col">
@@ -156,19 +224,13 @@ export default function AdminNoticesAddPage() {
               icon="bi-send"
               value="type"
               select={option}
-              options={[
-                { value: "service", name: "서비스" },
-                { value: "font", name: "폰트" },
-              ]}
+              options={NOTICE_TYPE_OPTIONS}
               optionChange={handleSelectBoxChange}
             />
             <TextInput
               onchange={handleTitleChange}
               state={titleAlert}
-              stateMsg={[
-                { state: "", msg: "" },
-                { state: "empty", msg: "제목을 입력해 주세요." },
-              ]}
+              stateMsg={TITLE_STATE_MSG}
               id="title"
               tabindex={1}
               placeholder="공지 제목을 입력해 주세요."
@@ -178,10 +240,7 @@ export default function AdminNoticesAddPage() {
             <TextArea
               onchange={handleContentChange}
               state={contentAlert}
-              stateMsg={[
-                { state: "", msg: "" },
-                { state: "empty", msg: "내용을 입력해 주세요." },
-              ]}
+              stateMsg={CONTENT_STATE_MSG}
               id="content"
               tabindex={2}
               placeholder="공지 내용을 입력해 주세요."
@@ -190,8 +249,13 @@ export default function AdminNoticesAddPage() {
             />
           </div>
           <Button marginTop={1}>
-            <button onClick={handleSubmit} className="w-full h-full">
-              {isLoading === true ? (
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={isLoading}
+              className="w-full h-full"
+            >
+              {isLoading ? (
                 <span className="loader border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8 w-4 h-4"></span>
               ) : (
                 "추가하기"

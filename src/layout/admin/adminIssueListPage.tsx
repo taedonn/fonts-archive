@@ -7,6 +7,53 @@ import { Pagination } from "@mui/material";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+// 문의 유형 필터
+const FILTERS = [
+  { value: "all", label: "전체" },
+  { value: "font", label: "폰트" },
+  { value: "bug", label: "버그" },
+  { value: "etc", label: "기타" },
+];
+
+// 문의 유형 표시명
+const ISSUE_TYPE_LABELS: Record<string, string> = {
+  font: "폰트",
+  bug: "버그",
+};
+
+/**
+ * =====================================================================
+ *  유틸 선언부
+ * =====================================================================
+ */
+/**
+ * 문의 목록 URL 생성 (기본값인 항목은 쿼리스트링에서 생략)
+ */
+const buildUrl = ({
+  page = 1,
+  filter = "all",
+  search = "",
+}: {
+  page?: number;
+  filter?: string;
+  search?: string;
+}): string => {
+  const params = new URLSearchParams();
+
+  if (page !== 1) params.set("page", String(page));
+  if (filter !== "all") params.set("filter", filter);
+  if (search !== "") params.set("search", search);
+
+  const query = params.toString();
+
+  return `/admin/issue/list${query ? `?${query}` : ""}`;
+};
+
 interface IProps {
   page: number;
   filter: string;
@@ -15,14 +62,18 @@ interface IProps {
   list?: IIssue[];
 }
 
-export default function AdminIssueListPage(props: IProps) {
+export default function AdminIssueListPage({
+  page = 1,
+  filter,
+  search,
+  list,
+  count,
+}: IProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
    * =====================================================================
    */
-  const { page = 1, filter, search, list, count } = props;
-  // router
   const router = useRouter();
 
   /**
@@ -31,65 +82,39 @@ export default function AdminIssueListPage(props: IProps) {
    * =====================================================================
    */
   /**
-   * 페이지 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<unknown>} e
-   * @param {number} value
-   * @returns {void}
+   * 페이지 변경 (필터, 검색어 유지)
    */
   const handlePageChange = (
-    e: React.ChangeEvent<unknown>,
+    _: React.ChangeEvent<unknown>,
     value: number,
   ): void => {
-    router.push(
-      `/admin/issue/list${value === 1 ? "" : `?page=${value}`}${
-        filter === "all" ? "" : `${value === 1 ? "?" : "&"}filter=${filter}`
-      }${
-        search === ""
-          ? ""
-          : `${value === 1 && filter === "all" ? "?" : "&"}search=${search}`
-      }`,
-    );
+    router.push(buildUrl({ page: value, filter, search }));
   };
 
   /**
-   * 핕터 변경 이벤트 핸들러
-   * @param {React.MouseEvent<HTMLButtonElement>} e
-   * @returns {void}
+   * 필터 변경 (검색어 유지, 1페이지로 이동)
    */
-  const handleFilterChange = (e: React.MouseEvent<HTMLButtonElement>): void => {
-    router.push(
-      `/admin/issue/list${
-        e.currentTarget.value === "all"
-          ? ""
-          : `?filter=${e.currentTarget.value}`
-      }${
-        search === ""
-          ? ""
-          : `${
-              page === 1 && e.currentTarget.value === "all" ? "?" : "&"
-            }search=${search}`
-      }`,
-    );
+  const handleFilterChange = (value: string): void => {
+    router.push(buildUrl({ filter: value, search }));
   };
 
   /**
-   * 검색어 변경 이벤트 핸들러
-   * @returns {void}
+   * 검색 (필터 유지, 1페이지로 이동)
    */
-  const handleSearchClick = (): void => {
-    const input = document.getElementById("search") as HTMLInputElement;
-    router.push(
-      `/admin/issue/list${filter === "all" ? "" : `?filter=${filter}`}${
-        input.value === ""
-          ? ""
-          : `${page === 1 && filter === "all" ? "?" : "&"}search=${input.value}`
-      }`,
-    );
+  const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+
+    // id 또는 name 으로 폼 요소 조회
+    const input = e.currentTarget.elements.namedItem(
+      "search",
+    ) as HTMLInputElement | null;
+
+    router.push(buildUrl({ filter, search: input?.value ?? "" }));
   };
 
   return (
     <form
-      onSubmit={(e) => e.preventDefault()}
+      onSubmit={handleSearchSubmit}
       className="w-full px-4 flex flex-col justify-center items-center text-theme-2 dark:text-theme-w"
     >
       <div className="w-180 tmd:w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
@@ -101,117 +126,70 @@ export default function AdminIssueListPage(props: IProps) {
             value={search}
             color="light"
           />
-          <button onClick={handleSearchClick} className="hidden">
+          {/* Enter 입력 시 폼 제출을 위한 숨김 버튼 */}
+          <button type="submit" tabIndex={-1} className="hidden">
             검색
           </button>
         </div>
         <div className="flex items-center gap-1.5 mb-4">
-          <button
-            onClick={handleFilterChange}
-            value="all"
-            onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-            onMouseUp={onMouseUp}
-            onMouseOut={onMouseOut}
-            className={`${
-              filter === "all"
-                ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
-                : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
-            } w-20 h-9 flex justify-center items-center rounded-lg`}
-          >
-            전체
-          </button>
-          <button
-            onClick={handleFilterChange}
-            value="font"
-            onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-            onMouseUp={onMouseUp}
-            onMouseOut={onMouseOut}
-            className={`${
-              filter === "font"
-                ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
-                : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
-            } w-20 h-9 flex justify-center items-center rounded-lg`}
-          >
-            폰트
-          </button>
-          <button
-            onClick={handleFilterChange}
-            value="bug"
-            onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-            onMouseUp={onMouseUp}
-            onMouseOut={onMouseOut}
-            className={`${
-              filter === "bug"
-                ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
-                : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
-            } w-20 h-9 flex justify-center items-center rounded-lg`}
-          >
-            버그
-          </button>
-          <button
-            onClick={handleFilterChange}
-            value="etc"
-            onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-            onMouseUp={onMouseUp}
-            onMouseOut={onMouseOut}
-            className={`${
-              filter === "etc"
-                ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
-                : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
-            } w-20 h-9 flex justify-center items-center rounded-lg`}
-          >
-            기타
-          </button>
+          {FILTERS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => handleFilterChange(value)}
+              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
+              onMouseUp={onMouseUp}
+              onMouseOut={onMouseOut}
+              className={`${
+                filter === value
+                  ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
+                  : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
+              } w-20 h-9 flex justify-center items-center rounded-lg`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
         <div className="w-full">
           <div className="w-full text-sm">
             <div className="flex flex-col gap-3">
               {list && list.length > 0 ? (
-                <>
-                  {list.map((issue: IIssue) => {
-                    return (
-                      <div
-                        key={issue.issue_id}
-                        className="px-6 py-4 relative rounded-lg bg-theme-f dark:bg-theme-d-3"
+                list.map((issue) => (
+                  <div
+                    key={issue.issue_id}
+                    className="px-6 py-4 relative rounded-lg bg-theme-f dark:bg-theme-d-3"
+                  >
+                    <div className="flex tlg:flex-col lg:items-center gap-2 mb-2">
+                      <Link
+                        href={`/admin/issue/${issue.issue_id}`}
+                        className="block text-theme-h-1 dark:text-theme-f-8 hover:underline"
                       >
-                        <div className="flex tlg:flex-col lg:items-center gap-2 mb-2">
-                          <Link
-                            href={`/admin/issue/${issue.issue_id}`}
-                            className="block text-theme-h-1 dark:text-theme-f-8 hover:underline"
-                          >
-                            {issue.issue_title}
-                          </Link>
-                          <div className="flex gap-2 items-center">
-                            <div className="text-xs text-theme-5 dark:text-theme-d-c">
-                              {dateUtil.setDate(
-                                issue.issue_created_at,
-                                "YYYY-MM-DD",
-                              )}
-                            </div>
-                            <div
-                              className={`text-xs ${
-                                issue.issue_closed
-                                  ? "text-theme-h-1 dark:text-theme-f-8"
-                                  : "text-theme-5 dark:text-theme-d-c"
-                              }`}
-                            >
-                              {issue.issue_closed ? "답변 완료" : "답변 중"}
-                            </div>
-                          </div>
+                        {issue.issue_title}
+                      </Link>
+                      <div className="flex gap-2 items-center">
+                        <div className="text-xs text-theme-5 dark:text-theme-d-c">
+                          {dateUtil.setDate(
+                            issue.issue_created_at,
+                            "YYYY-MM-DD",
+                          )}
                         </div>
-                        <div className="w-full overflow-hidden">
-                          [
-                          {issue.issue_type === "font"
-                            ? "폰트"
-                            : issue.issue_type === "bug"
-                              ? "버그"
-                              : "기타"}
-                          ] {issue.issue_content}
+                        <div
+                          className={`text-xs ${
+                            issue.issue_closed
+                              ? "text-theme-h-1 dark:text-theme-f-8"
+                              : "text-theme-5 dark:text-theme-d-c"
+                          }`}
+                        >
+                          {issue.issue_closed ? "답변 완료" : "답변 중"}
                         </div>
                       </div>
-                    );
-                  })}
-                </>
+                    </div>
+                    <div className="w-full overflow-hidden">
+                      [{ISSUE_TYPE_LABELS[issue.issue_type] ?? "기타"}]{" "}
+                      {issue.issue_content}
+                    </div>
+                  </div>
+                ))
               ) : (
                 <div className="h-16 text-base flex justify-center items-center text-center">
                   문의가 없습니다.
@@ -223,7 +201,7 @@ export default function AdminIssueListPage(props: IProps) {
         <div className="w-full flex justify-center mt-3">
           <Pagination
             count={count}
-            page={Number(page)}
+            page={page}
             onChange={handlePageChange}
             shape="rounded"
           />

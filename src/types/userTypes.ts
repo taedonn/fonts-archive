@@ -33,7 +33,7 @@ export interface IMarkAllAlertsAsReadReq {
  * =====================================================================
  */
 export interface IMarkAlertAsReadReq {
-  alert_id: string;
+  alert_id: number;
 }
 
 /**

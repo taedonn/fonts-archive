@@ -1,8 +1,7 @@
+
 export default class commUtil {
   /**
    * 문자열에서 숫자 추출
-   * @param {string} str
-   * @returns {number}
    */
   static getIntFromStr(str: string): number {
     const regex = /[^0-9]/g;
@@ -12,9 +11,6 @@ export default class commUtil {
 
   /**
    * 유저명 마스킹 처리 (ex.홍**)
-   * @param {string} name
-   * @param {number} lettersToShow
-   * @returns {string}
    */
   static maskUserName = (name: string, lettersToShow: number): string => {
     let arr = name.slice(lettersToShow, name.length);
@@ -25,8 +21,6 @@ export default class commUtil {
 
   /**
    * 조회수 단위 변경 : 1000 => 1K
-   * @param {number | null} n
-   * @returns {string}
    */
   static changeNumberUnit = (n: number | null): string => {
     const ranges = [
@@ -48,8 +42,6 @@ export default class commUtil {
 
   /**
    * 시간 차이 계산
-   * @param {string | Date} time
-   * @returns {string}
    */
   static getTimeDiff = (time: string | Date): string => {
     const currentTime = new Date();
@@ -63,4 +55,21 @@ export default class commUtil {
       ? Math.floor(diffHour) + "시간 전"
       : Math.floor(diffDay) + "일 전";
   }
+
+  /**
+   * 쿠키 유효기간 (호출 시점 기준 1달 후)
+   * - 모듈 로드 시점에 한 번만 계산하면 오래 켜둔 탭에서 값이 어긋나므로 호출 시 계산
+   */
+  static getCookieExpires = (): Date => {
+    const expires = new Date();
+    expires.setMonth(expires.getMonth() + 1);
+    return expires;
+  };
+
+  /**
+   * 해당 id 의 입력 영역으로 스크롤
+   */
+  static scrollToField = (id: string): void => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 }

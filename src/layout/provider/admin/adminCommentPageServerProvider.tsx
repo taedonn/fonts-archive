@@ -1,4 +1,4 @@
-import { countLimit } from "@/libs/constants";
+import { COUNT_LIMIT } from "@/libs/constants";
 import prisma from "@/libs/prisma";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -52,12 +52,12 @@ export default async function AdminCommentPageServerProvider({
           filter === "date"
             ? [{ comment_id: "desc" }]
             : [{ font_name: "asc" }, { comment_id: "desc" }],
-        skip: (Number(page) - 1) * countLimit,
-        take: countLimit,
+        skip: (Number(page) - 1) * COUNT_LIMIT,
+        take: COUNT_LIMIT,
       }),
     ]);
 
-    thisCount = Math.ceil(count / countLimit);
+    thisCount = Math.ceil(count / COUNT_LIMIT);
     thisComments = comments;
   } catch {
     notFound();

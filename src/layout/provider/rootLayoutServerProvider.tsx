@@ -20,6 +20,7 @@ export default async function RootLayoutServerProvider({
   return (
     <html
       lang="ko"
+      id="root"
       className={theme === "dark" ? "dark" : ""}
       data-color-scheme={theme === "dark" ? "dark" : "light"}
     >

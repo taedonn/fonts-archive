@@ -1,10 +1,54 @@
+"use client";
+
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import Button from "@/modules/button";
 import { ISearchFontDetailComments } from "@/types/fontTypes";
 import { AnimatePresence } from "motion/react";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { reportComment } from "../../functions/fnApiUser";
 import Motion from "../motion";
+
+type ReportType = "nickname" | "politics" | "swearing" | "etc";
+
+const INITIAL_REPORT_TYPES: Record<ReportType, boolean> = {
+  nickname: false,
+  politics: false,
+  swearing: false,
+  etc: false,
+};
+
+const REPORT_TYPE_OPTIONS: {
+  name: ReportType;
+  label: string;
+  description: string;
+}[] = [
+  {
+    name: "nickname",
+    label: "부적절한 닉네임",
+    description: "선정적이거나, 폭력적인 뜻이 내포된 닉네임",
+  },
+  {
+    name: "politics",
+    label: "선동적인 발언",
+    description: "정치적, 문화적으로 편향된 발언",
+  },
+  {
+    name: "swearing",
+    label: "욕설",
+    description: "공격적, 폭력적인 언어 사용",
+  },
+  {
+    name: "etc",
+    label: "기타",
+    description: "자세한 사유는 상세 입력칸에 적어주세요.",
+  },
+];
 
 interface IProps {
   display: boolean;
@@ -16,37 +60,37 @@ interface IProps {
   update: (comments: ISearchFontDetailComments[]) => void;
 }
 
-export default function ReportCommentModal(props: IProps) {
+export default function ReportCommentModal({
+  display,
+  close,
+  font_id,
+  user,
+  comment_id,
+  comment_user_no,
+  update,
+}: IProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
    * =====================================================================
    */
-  const { display, close, font_id, user, comment_id, comment_user_no, update } =
-    props;
+  const [isPending, startTransition] = useTransition();
 
   /**
    * =====================================================================
    *  useRef 선언부
    * =====================================================================
    */
-  const thisModal = useRef<HTMLDivElement>(null);
-  const isSubmitting = useRef<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   /**
    * =====================================================================
    *  useState 선언부
    * =====================================================================
    */
-  const [reportTypes, setReportTypes] = useState({
-    nickname: false,
-    politics: false,
-    swearing: false,
-    etc: false,
-  });
-  const [reportText, setReportText] = useState<string>("");
-  const [reportWarning, setReportWarning] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [reportTypes, setReportTypes] = useState(INITIAL_REPORT_TYPES);
+  const [reportText, setReportText] = useState("");
+  const [reportWarning, setReportWarning] = useState(false);
 
   /**
    * =====================================================================
@@ -54,100 +98,33 @@ export default function ReportCommentModal(props: IProps) {
    * =====================================================================
    */
   /**
-   * 신고 입력값 초기화
-   * @returns {void}
+   * 입력값 초기화 후 모달 닫기
    */
-  const resetReport = useCallback((): void => {
-    setReportTypes({
-      nickname: false,
-      politics: false,
-      swearing: false,
-      etc: false,
-    });
-
+  const reportClose = (): void => {
+    setReportTypes(INITIAL_REPORT_TYPES);
     setReportText("");
     setReportWarning(false);
-  }, []);
-
-  /**
-   * 신고 모달창 닫기
-   * @returns {void}
-   */
-  const reportClose = useCallback((): void => {
-    resetReport();
     close();
-  }, [resetReport, close]);
+  };
 
   /**
    * 신고 항목 변경
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
    */
-  const handleReportTypeChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>): void => {
-      const { name, checked } = e.target;
+  const handleReportTypeChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ): void => {
+    const { name, checked } = e.target;
 
-      setReportTypes((prev) => ({
-        ...prev,
-        [name]: checked,
-      }));
+    setReportTypes((prev) => ({ ...prev, [name]: checked }));
 
-      if (checked) {
-        setReportWarning(false);
-      }
-    },
-    [],
-  );
-
-  /**
-   * 신고 사유 변경
-   * @param {React.ChangeEvent<HTMLTextAreaElement>} e
-   * @returns {void}
-   */
-  const handleReportTextChange = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>): void => {
-      setReportText(e.target.value);
-    },
-    [],
-  );
-
-  /**
-   * 알럿창 닫기
-   * @returns {void}
-   */
-  const closeAlert = useCallback((): void => {
-    setReportWarning(false);
-  }, []);
-
-  /**
-   * 모달 바깥 영역 클릭 이벤트
-   * @param {MouseEvent} e
-   * @returns {void}
-   */
-  const handleClickOutside = useCallback(
-    (e: MouseEvent): void => {
-      if (thisModal.current && !thisModal.current.contains(e.target as Node)) {
-        reportClose();
-      }
-    },
-    [reportClose],
-  );
-
-  /**
-   * 신고 사유
-   * @param {React.ChangeEvent<HTMLTextAreaElement>} e
-   * @returns {void}
-   */
-  const reportTextChk = (e: React.ChangeEvent<HTMLTextAreaElement>): void => {
-    setReportText(e.target.value);
+    if (checked) setReportWarning(false);
   };
 
   /**
    * 댓글 신고
-   * @returns {Promise<void>}
    */
-  const reportCommentByUser = useCallback(async (): Promise<void> => {
-    if (isSubmitting.current) return;
+  const reportCommentByUser = (): void => {
+    if (isPending) return;
 
     // 로그인 여부 검사
     if (user?.id == null) {
@@ -156,86 +133,95 @@ export default function ReportCommentModal(props: IProps) {
     }
 
     // 신고 항목 검사
-    const hasReportType = Object.values(reportTypes).some(Boolean);
-
-    if (!hasReportType) {
+    if (!Object.values(reportTypes).some(Boolean)) {
       setReportWarning(true);
       return;
     }
 
-    isSubmitting.current = true;
-    setIsLoading(true);
+    startTransition(async () => {
+      try {
+        const res = await reportComment({
+          font_id,
+          user_id: user.id,
+          comment_id,
+          comment_user_no,
+          report_nickname: reportTypes.nickname,
+          report_politics: reportTypes.politics,
+          report_swearing: reportTypes.swearing,
+          report_etc: reportTypes.etc,
+          report_text: reportText,
+        });
 
-    try {
-      const res = await reportComment({
-        font_id,
-        user_id: user.id,
-        comment_id,
-        comment_user_no,
-        report_nickname: reportTypes.nickname,
-        report_politics: reportTypes.politics,
-        report_swearing: reportTypes.swearing,
-        report_etc: reportTypes.etc,
-        report_text: reportText,
-      });
+        if (res.ok && res.comments) {
+          update(res.comments);
+          reportClose();
+        }
+      } catch {}
+    });
+  };
 
-      if (res.ok && res.comments) {
-        update(res.comments);
-        reportClose();
-      }
-    } catch (error) {
-      console.error("댓글 신고 중 오류가 발생했습니다.", error);
-    } finally {
-      isSubmitting.current = false;
-      setIsLoading(false);
+  /**
+   * 모달 외부 클릭 (항상 최신 상태 참조, effect 재구독 없음)
+   */
+  const onClickOutside = useEffectEvent((e: MouseEvent): void => {
+    if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
+      reportClose();
     }
-  }, [
-    user,
-    reportTypes,
-    reportText,
-    font_id,
-    comment_id,
-    comment_user_no,
-    update,
-    reportClose,
-  ]);
+  });
+
+  /**
+   * 키보드 이벤트 (항상 최신 상태 참조, effect 재구독 없음)
+   */
+  const onKeydown = useEffectEvent((e: KeyboardEvent): void => {
+    // 한글 IME 조합 중 Enter 는 무시
+    if (e.isComposing || e.repeat) return;
+
+    if (e.key === "Escape") {
+      reportClose();
+      return;
+    }
+
+    if (e.key === "Enter") {
+      // textarea 에서는 줄바꿈 허용 (Ctrl + Enter 만 제출)
+      if (e.target instanceof HTMLTextAreaElement && !e.ctrlKey) return;
+
+      // 포커스된 버튼(취소 등)은 기본 클릭 동작에 맡김
+      if (e.target instanceof HTMLButtonElement) return;
+
+      e.preventDefault();
+      reportCommentByUser();
+    }
+  });
 
   /**
    * =====================================================================
    *  useEffect 선언부
    * =====================================================================
    */
-  /**
-   * 모달 외부 클릭 및 키보드 이벤트
-   */
+  // 이벤트 리스너 등록
   useEffect(() => {
     if (!display) return;
 
-    const handleKeydown = (e: KeyboardEvent): void => {
-      if (e.key === "Escape") {
-        reportClose();
-        return;
-      }
-
-      if (e.key === "Enter") {
-        // textarea에서 Enter를 누르는 경우 줄바꿈을 허용
-        if (e.target instanceof HTMLTextAreaElement && !e.ctrlKey) {
-          return;
-        }
-
-        e.preventDefault();
-        void reportCommentByUser();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    window.addEventListener("keydown", handleKeydown);
+    document.addEventListener("mousedown", onClickOutside);
+    window.addEventListener("keydown", onKeydown);
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      window.removeEventListener("keydown", handleKeydown);
+      document.removeEventListener("mousedown", onClickOutside);
+      window.removeEventListener("keydown", onKeydown);
     };
-  }, [display, handleClickOutside, reportClose, reportCommentByUser]);
+  }, [display]);
+
+  // 모달이 열려 있는 동안 body 스크롤 잠금
+  useEffect(() => {
+    if (!display) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [display]);
 
   return (
     <AnimatePresence>
@@ -245,7 +231,7 @@ export default function ReportCommentModal(props: IProps) {
           className="w-full h-full fixed left-0 top-0 z-40 pt-24 tlg:pt-16 tlg:px-4 flex flex-col justify-start items-center backdrop-blur"
         >
           <div
-            ref={thisModal}
+            ref={modalRef}
             className="w-96 txs:w-full p-6 relative rounded-lg drop-shadow-default dark:drop-shadow-dark bg-theme-e dark:bg-theme-d-3"
           >
             <div className="w-full flex flex-col">
@@ -253,10 +239,12 @@ export default function ReportCommentModal(props: IProps) {
                 신고하기
               </div>
               <button
-                onClick={close}
+                type="button"
+                onClick={reportClose}
                 onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                 onMouseUp={onMouseUp}
                 onMouseOut={onMouseOut}
+                aria-label="닫기"
                 className="w-8 h-8 absolute right-3 top-3 rounded-full text-theme-2 dark:text-theme-w hover:bg-theme-d hover:dark:bg-theme-d-6"
               >
                 <i className="fa-solid fa-xmark"></i>
@@ -266,100 +254,41 @@ export default function ReportCommentModal(props: IProps) {
                   어떤 사유로 신고하시는지 알려주세요.
                 </h2>
                 <div className="flex flex-col">
-                  <label
-                    htmlFor="nickname"
-                    className="flex items-center cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      name="nickname"
-                      id="nickname"
-                      className="hidden"
-                      checked={reportTypes.nickname}
-                      onChange={handleReportTypeChange}
-                    />
-                    {!reportTypes.nickname ? (
-                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check" />
-                    ) : (
-                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check" />
-                    )}
-                    <div className="font-medium ml-2 select-none">
-                      부적절한 닉네임
-                    </div>
-                  </label>
-                  <div className="text-sm ml-6 mt-1 text-theme-5 dark:text-theme-d-c">
-                    선정적이거나, 폭력적인 뜻이 내포된 닉네임
-                  </div>
-                  <label
-                    htmlFor="politics"
-                    className="mt-4 flex items-center cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      name="politics"
-                      id="politics"
-                      className="hidden"
-                      checked={reportTypes.politics}
-                      onChange={handleReportTypeChange}
-                    />
-                    {!reportTypes.politics ? (
-                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check" />
-                    ) : (
-                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check" />
-                    )}
-                    <div className="font-medium ml-2 select-none">
-                      선동적인 발언
-                    </div>
-                  </label>
-                  <div className="text-sm ml-6 mt-1 text-theme-5 dark:text-theme-d-c">
-                    정치적, 문화적으로 편향된 발언
-                  </div>
-                  <label
-                    htmlFor="swearing"
-                    className="mt-4 flex items-center cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      id="swearing"
-                      name="swearing"
-                      className="hidden"
-                      checked={reportTypes.swearing}
-                      onChange={handleReportTypeChange}
-                    />
-                    {!reportTypes.swearing ? (
-                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check" />
-                    ) : (
-                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check" />
-                    )}
-                    <div className="font-medium ml-2 select-none">욕설</div>
-                  </label>
-                  <div className="text-sm ml-6 mt-1 text-theme-5 dark:text-theme-d-c">
-                    공격적, 폭력적인 언어 사용
-                  </div>
-                  <label
-                    htmlFor="etc"
-                    className="mt-4 flex items-center cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      id="etc"
-                      name="etc"
-                      className="hidden"
-                      checked={reportTypes.etc}
-                      onChange={handleReportTypeChange}
-                    />
-                    {!reportTypes.etc ? (
-                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-regular fa-square-check" />
-                    ) : (
-                      <i className="text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-solid fa-square-check" />
-                    )}
-                    <div className="font-medium ml-2 select-none">기타</div>
-                  </label>
-                  <div className="text-sm ml-6 mt-1 text-theme-5 dark:text-theme-d-c">
-                    자세한 사유는 상세 입력칸에 적어주세요.
-                  </div>
+                  {REPORT_TYPE_OPTIONS.map(
+                    ({ name, label, description }, i) => (
+                      <div key={name} className="flex flex-col">
+                        <label
+                          htmlFor={name}
+                          className={`${
+                            i > 0 ? "mt-4" : ""
+                          } flex items-center cursor-pointer`}
+                        >
+                          <input
+                            type="checkbox"
+                            name={name}
+                            id={name}
+                            className="hidden"
+                            checked={reportTypes[name]}
+                            onChange={handleReportTypeChange}
+                          />
+                          <i
+                            className={`${
+                              reportTypes[name] ? "fa-solid" : "fa-regular"
+                            } text-lg leading-none text-theme-h-1 dark:text-theme-f-8 fa-square-check`}
+                          />
+                          <div className="font-medium ml-2 select-none">
+                            {label}
+                          </div>
+                        </label>
+                        <div className="text-sm ml-6 mt-1 text-theme-5 dark:text-theme-d-c">
+                          {description}
+                        </div>
+                      </div>
+                    ),
+                  )}
                   <textarea
-                    onChange={reportTextChk}
+                    value={reportText}
+                    onChange={(e) => setReportText(e.target.value)}
                     placeholder="사유는 최대한 자세하게 기입해주세요..."
                     className="custom-sm-scrollbar w-full h-24 resize-none mt-4 px-3 py-2 text-sm border-2 rounded-lg bg-theme-e dark:bg-theme-d-3 border-theme-b dark:border-theme-d-6 focus:border-theme-h-1 focus:dark:border-theme-f-8 text-theme-2 dark:text-theme-w placeholder-theme-5 dark:placeholder-theme-d-c"
                   ></textarea>
@@ -373,12 +302,14 @@ export default function ReportCommentModal(props: IProps) {
                           신고 사유를 하나 이상 선택해주세요.
                         </div>
                       </div>
-                      <div
-                        onClick={closeAlert}
+                      <button
+                        type="button"
+                        onClick={() => setReportWarning(false)}
+                        aria-label="알림 닫기"
                         className="flex justify-center items-center cursor-pointer"
                       >
                         <i className="text-sm text-theme-2 dark:text-theme-w fa-solid fa-xmark"></i>
-                      </div>
+                      </button>
                     </div>
                   </div>
                 )}
@@ -386,7 +317,11 @@ export default function ReportCommentModal(props: IProps) {
               <div className="flex justify-between gap-2 mt-4">
                 <div className="w-1/2">
                   <Button color="gray">
-                    <button onClick={reportClose} className="w-full h-full">
+                    <button
+                      type="button"
+                      onClick={reportClose}
+                      className="w-full h-full"
+                    >
                       취소
                     </button>
                   </Button>
@@ -394,13 +329,15 @@ export default function ReportCommentModal(props: IProps) {
                 <div className="w-1/2">
                   <Button>
                     <button
+                      type="button"
                       onClick={reportCommentByUser}
+                      disabled={isPending}
                       className="w-full h-full"
                     >
-                      {isLoading ? (
+                      {isPending ? (
                         <span className="loader border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8 w-4 h-4"></span>
                       ) : (
-                        <>확인</>
+                        "확인"
                       )}
                     </button>
                   </Button>

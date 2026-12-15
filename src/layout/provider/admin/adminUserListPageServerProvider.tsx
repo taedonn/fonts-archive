@@ -1,4 +1,4 @@
-import { countLimit } from "@/libs/constants";
+import { COUNT_LIMIT } from "@/libs/constants";
 import prisma from "@/libs/prisma";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -50,15 +50,15 @@ export default async function AdminUserListPageServerProvider({
             : filter === "name"
               ? [{ user_name: "asc" }, { user_id: "desc" }]
               : [{ nickname_reported: "desc" }, { user_id: "asc" }],
-        skip: (Number(thisPage) - 1) * countLimit,
-        take: countLimit,
+        skip: (Number(thisPage) - 1) * COUNT_LIMIT,
+        take: COUNT_LIMIT,
       }),
     ]);
 
     if (page !== thisPage) page = thisPage;
     if (filter !== thisFilter) filter = thisFilter;
     if (search !== thisSearch) search = thisSearch;
-    count = Math.ceil(totalCount / countLimit);
+    count = Math.ceil(totalCount / COUNT_LIMIT);
     list = users;
   } catch {
     notFound();

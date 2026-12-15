@@ -1,5 +1,5 @@
 import { authOptions } from "@/libs/auth";
-import { countLimit } from "@/libs/constants";
+import { COUNT_LIMIT } from "@/libs/constants";
 import prisma from "@/libs/prisma";
 import { getServerSession } from "next-auth/next";
 import { notFound } from "next/navigation";
@@ -61,12 +61,12 @@ export default async function UserCommentsPageServerProvider({
           filter === "date"
             ? [{ comment_id: "desc" }]
             : [{ font_name: "asc" }, { comment_id: "desc" }],
-        skip: (Number(page) - 1) * countLimit,
-        take: countLimit,
+        skip: (Number(page) - 1) * COUNT_LIMIT,
+        take: COUNT_LIMIT,
       }),
     ]);
 
-    thisCount = Math.ceil(count / countLimit);
+    thisCount = Math.ceil(count / COUNT_LIMIT);
     thisComments = comments;
   } catch {
     notFound();

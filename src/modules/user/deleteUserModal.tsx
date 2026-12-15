@@ -10,8 +10,10 @@ import React, {
   SetStateAction,
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
+  useTransition,
 } from "react";
 import { deleteUserInfo } from "../../functions/fnApiUser";
 import Motion from "../motion";
@@ -22,31 +24,30 @@ interface IProps {
   user: IUser;
 }
 
-export default function DeleteUserModal(props: IProps) {
+export default function DeleteUserModal({ display, setDisplay, user }: IProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
    * =====================================================================
    */
-  const { display, setDisplay, user } = props;
+  const [isPending, startTransition] = useTransition();
+  // 탈퇴 확인 문구
+  const confirmText = `${user.user_id}/탈퇴한다`;
 
   /**
    * =====================================================================
    *  useRef 선언부
    * =====================================================================
    */
-  const refSearchOutside = useRef<HTMLDivElement>(null);
-  const isSubmitting = useRef<boolean>(false);
-  const previousOverflow = useRef<string>("");
+  const modalRef = useRef<HTMLDivElement>(null);
 
   /**
    * =====================================================================
    *  useState 선언부
    * =====================================================================
    */
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [inputVal, setInputVal] = useState<string>("");
-  const [inputChk, setInputChk] = useState<string>("");
+  const [inputVal, setInputVal] = useState("");
+  const [inputChk, setInputChk] = useState("");
 
   /**
    * =====================================================================
@@ -54,20 +55,9 @@ export default function DeleteUserModal(props: IProps) {
    * =====================================================================
    */
   /**
-   * 입력값 초기화
-   * @returns {void}
+   * 입력값 변경 (TextInput 에 props 로 전달되므로 useCallback 유지)
    */
-  const resetInput = useCallback((): void => {
-    setInputVal("");
-    setInputChk("");
-  }, []);
-
-  /**
-   * 회원 탈퇴 여부 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
-   */
-  const handleDeleteValChange = useCallback(
+  const handleInputChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>): void => {
       setInputChk("");
       setInputVal(e.target.value);
@@ -76,26 +66,31 @@ export default function DeleteUserModal(props: IProps) {
   );
 
   /**
-   * 회원 탈퇴 버튼 클릭 이벤트 핸들러
-   * @returns {Promise<void>}
+   * 모달 닫기
    */
-  const handleDeleteBtnClick = useCallback(async (): Promise<void> => {
-    if (isSubmitting.current) return;
+  const handleClose = (): void => {
+    setInputVal("");
+    setInputChk("");
+    setDisplay(false);
+  };
+
+  /**
+   * 회원 탈퇴
+   */
+  const handleDelete = (): void => {
+    if (isPending) return;
 
     if (inputVal.trim() === "") {
       setInputChk("empty");
       return;
     }
 
-    if (inputVal !== `${user.user_id}/탈퇴한다`) {
+    if (inputVal !== confirmText) {
       setInputChk("wrong-val");
       return;
     }
 
-    isSubmitting.current = true;
-    setIsLoading(true);
-
-    try {
+    startTransition(async () => {
       const res = await deleteUserInfo({
         user_no: user.user_no,
         file_name: `fonts-archive-user-${user.user_no}-profile-img.`,
@@ -104,74 +99,63 @@ export default function DeleteUserModal(props: IProps) {
       if (res.ok) {
         await signOut({ callbackUrl: "/" });
       }
-    } finally {
-      isSubmitting.current = false;
-      setIsLoading(false);
-    }
-  }, [inputVal, user]);
+    });
+  };
 
   /**
-   * 모달 닫기
-   * @returns {void}
+   * 모달 외부 클릭 (항상 최신 상태 참조, effect 재구독 없음)
    */
-  const handleClose = useCallback((): void => {
-    resetInput();
-    setDisplay(false);
-  }, [resetInput, setDisplay]);
+  const onClickOutside = useEffectEvent((e: MouseEvent): void => {
+    if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
+      handleClose();
+    }
+  });
+
+  /**
+   * 키보드 이벤트 (항상 최신 상태 참조, effect 재구독 없음)
+   */
+  const onKeydown = useEffectEvent((e: KeyboardEvent): void => {
+    // 한글 IME 조합 중 Enter 로 탈퇴가 실행되지 않도록 방지
+    if (e.isComposing || e.repeat) return;
+
+    if (e.key === "Escape") {
+      handleClose();
+      return;
+    }
+
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleDelete();
+    }
+  });
 
   /**
    * =====================================================================
    *  useEffect 선언부
    * =====================================================================
    */
-  /**
-   * 모달 외부 클릭 및 키보드 이벤트
-   */
+  // 이벤트 리스너 등록
   useEffect(() => {
     if (!display) return;
 
-    const handleClickOutside = (e: MouseEvent): void => {
-      if (
-        refSearchOutside.current &&
-        !refSearchOutside.current.contains(e.target as Node)
-      ) {
-        handleClose();
-      }
-    };
-
-    const handleKeydown = (e: KeyboardEvent): void => {
-      if (e.key === "Escape") {
-        handleClose();
-        return;
-      }
-
-      if (e.key === "Enter") {
-        e.preventDefault();
-        void handleDeleteBtnClick();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    window.addEventListener("keydown", handleKeydown);
+    document.addEventListener("mousedown", onClickOutside);
+    window.addEventListener("keydown", onKeydown);
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      window.removeEventListener("keydown", handleKeydown);
+      document.removeEventListener("mousedown", onClickOutside);
+      window.removeEventListener("keydown", onKeydown);
     };
-  }, [display, handleClose, handleDeleteBtnClick]);
+  }, [display]);
 
-  /**
-   * 모달 활성화 시 body 스크롤 제어
-   */
+  // 모달이 열려 있는 동안 body 스크롤 잠금
   useEffect(() => {
     if (!display) return;
 
-    const body = document.body;
-    previousOverflow.current = body.style.overflow;
-    body.style.overflow = "hidden";
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     return () => {
-      body.style.overflow = previousOverflow.current;
+      document.body.style.overflow = prevOverflow;
     };
   }, [display]);
 
@@ -183,7 +167,7 @@ export default function DeleteUserModal(props: IProps) {
           className="w-full h-full fixed left-0 top-0 z-40 pt-24 tlg:pt-16 tlg:px-4 flex flex-col justify-start items-center backdrop-blur"
         >
           <div
-            ref={refSearchOutside}
+            ref={modalRef}
             className="w-96 txs:w-full p-6 relative rounded-lg drop-shadow-default dark:drop-shadow-dark bg-theme-e dark:bg-theme-d-3"
           >
             <div className="w-full flex flex-col text-theme-2 dark:text-theme-w">
@@ -191,10 +175,12 @@ export default function DeleteUserModal(props: IProps) {
                 정말 탈퇴 하시겠습니까?
               </div>
               <button
-                onClick={close}
+                type="button"
+                onClick={handleClose}
                 onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                 onMouseUp={onMouseUp}
                 onMouseOut={onMouseOut}
+                aria-label="닫기"
                 className="w-8 h-8 absolute right-3 top-3 rounded-full text-theme-2 dark:text-theme-w hover:bg-theme-d hover:dark:bg-theme-d-6"
               >
                 <i className="fa-solid fa-xmark"></i>
@@ -215,7 +201,7 @@ export default function DeleteUserModal(props: IProps) {
                 아래 문구를 정확히 입력 후 탈퇴하기 버튼을 눌러주세요.
               </div>
               <TextInput
-                onchange={handleDeleteValChange}
+                onchange={handleInputChange}
                 state={inputChk}
                 stateMsg={[
                   { state: "", msg: "" },
@@ -223,16 +209,18 @@ export default function DeleteUserModal(props: IProps) {
                   { state: "wrong-val", msg: "입력값이 일치하지 않습니다." },
                 ]}
                 id="delete-confirm"
-                placeholder={`${user.user_id}/탈퇴한다`}
+                placeholder={confirmText}
                 isLabeled={false}
                 marginTop={0.5}
               />
               <Button marginTop={1} color="red">
                 <button
-                  onClick={handleDeleteBtnClick}
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={isPending}
                   className="w-full h-full"
                 >
-                  {isLoading === true ? (
+                  {isPending ? (
                     <span className="loader border-2 border-theme-w border-b-theme-h-r w-4 h-4"></span>
                   ) : (
                     "회원 탈퇴하기"

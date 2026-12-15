@@ -16,6 +16,11 @@ declare global {
     err?: unknown;
   }
 
+  interface IOption {
+    value: string;
+    name: string;
+  }
+
   /**
    * =====================================================================
    *  테이블 구조 선언부
@@ -168,11 +173,6 @@ declare global {
     created_at: Date;
     comment_id: number;
     user_no: number;
-  }
-
-  interface IOption {
-    value: string;
-    name: string;
   }
 
   /**

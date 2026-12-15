@@ -1,43 +1,116 @@
 "use client";
 
+import { searchNotices } from "@/functions/fnApiNotices";
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import AdSense from "@/modules/adSense";
 import SearchInput from "@/modules/searchInput";
 import dateUtil from "@/utils/dateUtil";
 import { useState } from "react";
-import { searchNotices } from "../functions/fnApiNotices";
 
-interface IProps {
-  notices: INotice[];
-}
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+// 공지 유형 탭
+const NOTICE_TYPES = [
+  { value: "all", label: "전체" },
+  { value: "service", label: "서비스" },
+  { value: "font", label: "폰트" },
+];
 
-export default function NoticesPage(props: IProps) {
-  /**
-   * =====================================================================
-   *  지역변수 선언부
-   * =====================================================================
-   */
-  const { notices } = props;
+// 공지 유형 표시명
+const NOTICE_TYPE_LABELS: Record<string, string> = {
+  service: "서비스",
+  font: "폰트",
+};
 
+// 구글 애드센스
+const AD_PC = {
+  style: "display: inline-block; width: 728px; height: 90px;",
+  client: "ca-pub-7819549426971576",
+  slot: "3707368535",
+};
+const AD_MOBILE = {
+  style: "display: inline-block; width: 300px; height: 100px;",
+  client: "ca-pub-7819549426971576",
+  slot: "1032069893",
+};
+
+/**
+ * 공지사항 항목 컴포넌트
+ */
+function NoticeItem({ notice }: { notice: INotice }) {
   /**
    * =====================================================================
    *  useState 선언부
    * =====================================================================
    */
-  // 공지 - 목록
-  const [noticesList, setNoticesList] = useState(notices);
-  // 공지 - 전체
-  const [all, setAll] = useState(notices);
-  // 공지 - 서비스
-  const [services, setServices] = useState(
-    notices.filter((notice: INotice) => notice.notice_type === "service"),
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div className="notice w-full flex flex-col gap-3">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((prev) => !prev)}
+        className={`${
+          isOpen
+            ? "border-theme-h-1 dark:border-theme-f-8 bg-transparent"
+            : "border-transparent bg-theme-f dark:bg-theme-d-3 hover:border-theme-h-1 hover:dark:border-theme-f-8"
+        } w-full rounded-lg cursor-pointer border-2 text-left`}
+      >
+        <div className="w-full h-14 text-sm flex justify-between items-center">
+          <div className="flex items-center">
+            <div className="lg:w-20 w-25 shrink-0 flex justify-center items-center">
+              <div className="px-1 border-b-2 border-theme-h-1 dark:border-theme-f-8 selection:bg-transparent">
+                {NOTICE_TYPE_LABELS[notice.notice_type] ?? "폰트"}
+              </div>
+            </div>
+            <div className="w-full ml-3 selection:bg-transparent">
+              <div className="ellipsed-text">{notice.notice_title}</div>
+            </div>
+          </div>
+          <div className="flex items-center mr-5 text-theme-5 dark:text-theme-d-c">
+            <div className="w-20 selection:bg-transparent">
+              {dateUtil.setDate(notice.notice_created_at, "YYYY-MM-DD")}
+            </div>
+            <i
+              className={`${
+                isOpen ? "rotate-90" : ""
+              } text-xs ml-5 duration-100 fa-solid fa-angle-right`}
+            ></i>
+          </div>
+        </div>
+      </button>
+      <pre
+        className={`${
+          isOpen ? "h-auto py-6 mb-3" : "h-0"
+        } font-sans w-full whitespace-pre-wrap px-8 text-sm leading-6 duration-100 flex items-center rounded-lg overflow-hidden bg-theme-f dark:bg-theme-d-3`}
+      >
+        {notice.notice_content}
+      </pre>
+    </div>
   );
-  // 공지 - 폰트
-  const [fonts, setFonts] = useState(
-    notices.filter((notice: INotice) => notice.notice_type === "font"),
-  );
-  // 공지 타입 저장
-  const [type, setType] = useState<string>("all");
+}
+
+/**
+ * 메인 컴포넌트
+ */
+interface IProps {
+  notices: INotice[];
+}
+
+export default function NoticesPage({ notices }: IProps) {
+  /**
+   * =====================================================================
+   *  useState 선언부
+   * =====================================================================
+   */
+  // 전체 공지 (검색 결과로 갱신됨)
+  const [allNotices, setAllNotices] = useState(notices);
+  // 선택된 공지 유형
+  const [type, setType] = useState("all");
 
   /**
    * =====================================================================
@@ -45,59 +118,28 @@ export default function NoticesPage(props: IProps) {
    * =====================================================================
    */
   /**
-   * 서비스 유형 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
+   * 유형별 공지 목록
    */
-  const handleTypeOnChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    if (e.target.id === "all") {
-      setNoticesList(all);
-      setType("all");
-    } else if (e.target.id === "service") {
-      setNoticesList(services);
-      setType("service");
-    } else {
-      setNoticesList(fonts);
-      setType("font");
-    }
-  };
+  const getNoticesByType = (value: string): INotice[] =>
+    value === "all"
+      ? allNotices
+      : allNotices.filter((notice) => notice.notice_type === value);
+  const noticesList = getNoticesByType(type);
 
   /**
-   * 공지사항 목록 조회
-   * @param {React.KeyboardEvent<HTMLInputElement>} e
-   * @returns {Promise<void>}
+   * 공지사항 검색 (Enter)
    */
   const searchNoticesOnEnter = async (
     e: React.KeyboardEvent<HTMLInputElement>,
   ): Promise<void> => {
-    if (e.key === "Enter") {
-      try {
-        const res = await searchNotices({
-          text: e.currentTarget.value,
-        });
+    if (e.key !== "Enter") return;
 
-        if (res.ok && res.notices) {
-          setAll(res.notices);
-          setServices(
-            res.notices.filter((notice) => notice.notice_type === "service"),
-          );
-          setFonts(
-            res.notices.filter((notice) => notice.notice_type === "font"),
-          );
+    try {
+      const res = await searchNotices({ text: e.currentTarget.value });
 
-          if (type === "all") {
-            setNoticesList(res.notices);
-          } else if (type === "service") {
-            setNoticesList(
-              res.notices.filter((notice) => notice.notice_type === "service"),
-            );
-          } else {
-            setNoticesList(
-              res.notices.filter((notice) => notice.notice_type === "font"),
-            );
-          }
-        }
-      } catch {}
+      if (res.ok && res.notices) setAllNotices(res.notices);
+    } catch (error) {
+      console.error("공지사항 검색에 실패했습니다.", error);
     }
   };
 
@@ -106,7 +148,7 @@ export default function NoticesPage(props: IProps) {
       <div className="w-full px-4 flex flex-col justify-center items-center my-16 lg:my-24 mt-8 lg:mt-16 text-theme-2 dark:text-theme-w">
         <div className="notices w-full md:w-182 flex flex-col justify-center">
           <div className="flex items-center mb-6">
-            <h2 className="text-2xl text-h-2 dark:text-theme-w font-bold">
+            <h2 className="text-2xl text-theme-2 dark:text-theme-w font-bold">
               공지사항
             </h2>
             <h3 className="ml-4">폰트 업데이트 & 소식</h3>
@@ -122,127 +164,46 @@ export default function NoticesPage(props: IProps) {
 
           {/* Google AdSense */}
           <div className="w-full flex">
-            <AdSense
-              pc={{
-                style: "display: inline-block; width: 728px; height: 90px;",
-                client: "ca-pub-7819549426971576",
-                slot: "3707368535",
-              }}
-              mobile={{
-                style: "display: inline-block; width: 300px; height: 100px;",
-                client: "ca-pub-7819549426971576",
-                slot: "1032069893",
-              }}
-              marginBottom={1.25}
-            />
+            <AdSense pc={AD_PC} mobile={AD_MOBILE} marginBottom={1.25} />
           </div>
 
+          {/* 공지 유형 */}
           <div className="flex items-center gap-1.5 mb-4">
-            <div>
-              <input
-                onChange={handleTypeOnChange}
-                type="radio"
-                id="all"
-                name="type"
-                className="hidden peer"
-                defaultChecked
-              />
-              <label
-                htmlFor="all"
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
-                className="w-24 h-9 flex justify-center items-center cursor-pointer rounded-lg text-theme-5 dark:text-theme-d-c peer-checked:text-theme-w peer-checked:dark:text-theme-d-2 peer-checked:bg-theme-h-1 peer-checked:dark:bg-theme-f-8"
-              >
-                전체<div className="text-sm ml-0.5">({all.length})</div>
-              </label>
-            </div>
-            <div>
-              <input
-                onChange={handleTypeOnChange}
-                type="radio"
-                id="service"
-                name="type"
-                className="hidden peer"
-              />
-              <label
-                htmlFor="service"
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
-                className="w-24 h-9 flex justify-center items-center cursor-pointer rounded-lg text-theme-5 dark:text-theme-d-c peer-checked:text-theme-w peer-checked:dark:text-theme-d-2 peer-checked:bg-theme-h-1 peer-checked:dark:bg-theme-f-8"
-              >
-                서비스
-                <div className="text-sm ml-0.5">({services.length})</div>
-              </label>
-            </div>
-            <div>
-              <input
-                onChange={handleTypeOnChange}
-                type="radio"
-                id="font"
-                name="type"
-                className="hidden peer"
-              />
-              <label
-                htmlFor="font"
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
-                className="w-24 h-9 flex justify-center items-center cursor-pointer rounded-lg text-theme-5 dark:text-theme-d-c peer-checked:text-theme-w peer-checked:dark:text-theme-d-2 peer-checked:bg-theme-h-1 peer-checked:dark:bg-theme-f-8"
-              >
-                폰트<div className="text-sm ml-0.5">({fonts.length})</div>
-              </label>
-            </div>
-          </div>
-          {noticesList && noticesList.length > 0 ? (
-            noticesList.map((notice: INotice) => {
-              return (
-                <div
-                  key={notice.notice_id.toString()}
-                  className="notice group w-full flex flex-col gap-3"
+            {NOTICE_TYPES.map(({ value, label }) => (
+              <div key={value}>
+                <input
+                  onChange={() => setType(value)}
+                  type="radio"
+                  id={value}
+                  name="type"
+                  className="hidden"
+                  checked={type === value}
+                />
+                <label
+                  htmlFor={value}
+                  onMouseDown={(e) => onMouseDown(e, 0.9, true)}
+                  onMouseUp={onMouseUp}
+                  onMouseOut={onMouseOut}
+                  className={`${
+                    type === value
+                      ? "text-theme-w dark:text-theme-d-2 bg-theme-h-1 dark:bg-theme-f-8"
+                      : "text-theme-5 dark:text-theme-d-c"
+                  } w-24 h-9 flex justify-center items-center cursor-pointer rounded-lg`}
                 >
-                  <input
-                    type="checkbox"
-                    id={`notice-${notice.notice_id}`}
-                    className="hidden peer/expand"
-                  />
-                  <label
-                    htmlFor={`notice-${notice.notice_id}`}
-                    className="group/label rounded-lg cursor-pointer border-2 border-transparent bg-theme-f dark:bg-theme-d-3 hover:border-theme-h-1 hover:dark:border-theme-f-8 peer-checked/expand:border-theme-h-1 peer-checked/expand:dark:border-theme-f-8 peer-checked/expand:bg-transparent"
-                  >
-                    <div className="w-full h-14 text-sm flex justify-between items-center">
-                      <div className="flex items-center">
-                        <div className="lg:w-20 w-25 shrink-0 flex justify-center items-center">
-                          <div className="px-1 border-b-2 border-theme-h-1 dark:border-theme-f-8 selection:bg-transparent">
-                            {notice.notice_type === "service"
-                              ? "서비스"
-                              : "폰트"}
-                          </div>
-                        </div>
-                        <div className="w-full ml-3 selection:bg-transparent">
-                          <div className="ellipsed-text">
-                            {notice.notice_title}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center mr-5 text-theme-5 dark:text-theme-d-c">
-                        <div className="w-20 selection:bg-transparent">
-                          {dateUtil.setDate(
-                            notice.notice_created_at,
-                            "YYYY-MM-DD",
-                          )}
-                        </div>
-                        <i className="text-xs ml-5 duration-100 peer-checked/expand:group-[]/label:rotate-90 fa-solid fa-angle-right"></i>
-                      </div>
-                    </div>
-                  </label>
-                  <pre className="font-sans w-full h-0 whitespace-pre-wrap peer-checked/expand:h-auto px-8 peer-checked/expand:py-6 peer-checked/expand:mb-3 text-sm leading-6 duration-100 flex items-center rounded-lg overflow-hidden bg-theme-f dark:bg-theme-d-3">
-                    {notice.notice_content}
-                  </pre>
-                </div>
-              );
-            })
+                  {label}
+                  <div className="text-sm ml-0.5">
+                    ({getNoticesByType(value).length})
+                  </div>
+                </label>
+              </div>
+            ))}
+          </div>
+
+          {/* 공지 목록 */}
+          {noticesList.length > 0 ? (
+            noticesList.map((notice) => (
+              <NoticeItem key={notice.notice_id} notice={notice} />
+            ))
           ) : (
             <div className="w-full h-20 flex justify-center items-center text-sm text-center border-t border-theme-b dark:border-theme-d-6">
               공지사항을 찾을 수 없습니다.
@@ -251,19 +212,7 @@ export default function NoticesPage(props: IProps) {
 
           {/* Google AdSense */}
           <div className="w-full flex">
-            <AdSense
-              pc={{
-                style: "display: inline-block; width: 728px; height: 90px;",
-                client: "ca-pub-7819549426971576",
-                slot: "3707368535",
-              }}
-              mobile={{
-                style: "display: inline-block; width: 300px; height: 100px;",
-                client: "ca-pub-7819549426971576",
-                slot: "1032069893",
-              }}
-              marginTop={1}
-            />
+            <AdSense pc={AD_PC} mobile={AD_MOBILE} marginTop={1} />
           </div>
         </div>
       </div>

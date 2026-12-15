@@ -10,14 +10,7 @@ interface IProps {
   user: IUser;
 }
 
-export default function ConfirmPage(props: IProps) {
-  /**
-   * =====================================================================
-   *  지역변수 선언부
-   * =====================================================================
-   */
-  const { user } = props;
-
+export default function ConfirmPage({ user }: IProps) {
   /**
    * =====================================================================
    *  useEffect 선언부

@@ -1,4 +1,4 @@
-import { countLimit } from '@/libs/constants';
+import { COUNT_LIMIT } from '@/libs/constants';
 import prisma from '@/libs/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
     if (admin === "true") { // 관리자일 때
       alerts = await prisma.fontsAlert.findMany({
         orderBy: [{ alert_id: "desc" }],
-        take: countLimit,
+        take: COUNT_LIMIT,
         skip: cursor !== "" ? 1 : 0,
         cursor: cursorObj
       });
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
           recipent_auth: user_auth,
         },
         orderBy: [{ alert_id: "desc" }],
-        take: countLimit,
+        take: COUNT_LIMIT,
         skip: cursor !== "" ? 1 : 0,
         cursor: cursorObj
       });
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
       ok: true,
       msg: alerts && alerts.length > 0 ? "알람 조회에 성공했습니다." : "조회된 알람이 없습니다.",
       alerts: alerts || [],
-      nextId: alerts.length === countLimit ? alerts[countLimit - 1].alert_id : undefined,
+      nextId: alerts.length === COUNT_LIMIT ? alerts[COUNT_LIMIT - 1].alert_id : undefined,
     }, { status: 200 });
   } catch (err) {
     return NextResponse.json({

@@ -275,8 +275,6 @@ export default function FontBox(props: IProps) {
    */
   /**
    * 로그인 중이 아닐 때 좋아요 클릭 방지 이벤트 핸들러
-   * @param {React.MouseEvent<HTMLInputElement>} e
-   * @returns {void}
    */
   const handleLikeClick = (e: React.MouseEvent<HTMLInputElement>): void => {
     if (!user) {
@@ -287,8 +285,6 @@ export default function FontBox(props: IProps) {
 
   /**
    * 좋아요 여부 변경 이벤트 핸들러
-   * @param {number} fontCode
-   * @returns {void}
    */
   const handleLikeChange = (fontCode: number): void => {
     if (!user) return;
@@ -297,8 +293,6 @@ export default function FontBox(props: IProps) {
 
   /**
    * 현재 유저가 해당 폰트를 좋아요 했는지 여부
-   * @param {ISearchFontsData} font
-   * @returns {boolean}
    */
   const isLikedByUser = (font: ISearchFontsData): boolean => {
     return (

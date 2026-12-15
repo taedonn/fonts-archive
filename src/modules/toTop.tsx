@@ -29,7 +29,6 @@ export default function ToTop() {
    */
   /**
    * 맨 위로 버튼 클릭 이벤트 핸들러
-   * @returns {void}
    */
   const goUp = (): void => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -45,7 +44,6 @@ export default function ToTop() {
     /**
      * 스크롤 위치에 따른 버튼 노출 여부 및 풋터 접촉 여부 갱신
      * - 같은 값으로 setState 하면 React가 리렌더링을 건너뛰므로 스크롤 중 매번 렌더링되지 않고 상태가 바뀔 때만 렌더링됨
-     * @returns {void}
      */
     const update = (): void => {
       const footer = document.querySelector("footer");

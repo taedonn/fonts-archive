@@ -33,14 +33,14 @@ import Motion from "./motion";
  *  상수 선언부
  * =====================================================================
  */
-// 상단 네비게이션
+// 네비게이션 링크
 const NAV_LINKS = [
   { href: "/", label: "모든 폰트" },
   { href: "/issue", label: "문의하기" },
   { href: "/notices", label: "공지사항" },
 ];
 
-// 계정 메뉴: 로그인 유저
+// 메뉴: 로그인 유저
 const USER_LINKS = [
   {
     href: "/user/info",
@@ -62,7 +62,7 @@ const USER_LINKS = [
   },
 ];
 
-// 계정 메뉴: 관리자
+// 메뉴: 관리자
 const ADMIN_LINKS = [
   {
     href: "/admin/font/list",
@@ -116,23 +116,11 @@ const ADMIN_LINKS = [
 
 /**
  * =====================================================================
- *  유틸 / 커스텀 훅 선언부
+ *  유틸 선언부
  * =====================================================================
  */
 /**
- * 쿠키 유효기간 (호출 시점 기준 1달 후)
- * - 모듈 로드 시점에 한 번만 계산하면 오래 켜둔 탭에서 값이 어긋나므로 호출 시 계산
- * @returns {Date}
- */
-const getCookieExpires = (): Date => {
-  const expires = new Date();
-  expires.setMonth(expires.getMonth() + 1);
-  return expires;
-};
-
-/**
  * 눌림 효과 이벤트 묶음
- * @param {number} scale
  */
 const pressEvents = (scale: number) => ({
   onMouseDown: (e: MouseEvent<HTMLElement>) => onMouseDown(e, scale, true),
@@ -141,10 +129,12 @@ const pressEvents = (scale: number) => ({
 });
 
 /**
+ * =====================================================================
+ *  커스텀 훅 선언부
+ * =====================================================================
+ */
+/**
  * 영역 외 클릭 감지 (활성화되어 있을 때만 리스너 등록)
- * @param {RefObject<HTMLElement | null>} ref 트리거와 팝업을 모두 감싸는 요소
- * @param {boolean} active
- * @param {() => void} onClose
  */
 function useClickOutside(
   ref: RefObject<HTMLElement | null>,
@@ -165,7 +155,6 @@ function useClickOutside(
 
 /**
  * 유저 알림 무한 조회
- * @param {ISessionUser | undefined} user
  */
 function useAlerts(user?: ISessionUser) {
   const query = useInfiniteQuery({
@@ -345,8 +334,6 @@ export default function Header(props: IProps) {
 
   /**
    * 컬러 테마 변경 이벤트 핸들러
-   * @param {ChangeEvent<HTMLInputElement>} e
-   * @returns {void}
    */
   const handleThemeChange = (e: ChangeEvent<HTMLInputElement>): void => {
     const isDark = e.target.checked;
@@ -355,7 +342,7 @@ export default function Header(props: IProps) {
     if (isDark) {
       setCookie("theme", "dark", {
         path: "/",
-        expires: getCookieExpires(),
+        expires: commUtil.getCookieExpires(),
         secure: true,
         sameSite: "lax",
       });
@@ -370,7 +357,6 @@ export default function Header(props: IProps) {
 
   /**
    * 모든 알림 "읽음 표시"로 변경 이벤트 핸들러
-   * @returns {Promise<void>}
    */
   const handleReadAllAlerts = async (): Promise<void> => {
     if (!user) return;
@@ -386,9 +372,6 @@ export default function Header(props: IProps) {
 
   /**
    * 특정 알림 "읽음 표시"로 변경 이벤트 핸들러
-   * @param {number} alertId
-   * @param {boolean} alertRead
-   * @returns {Promise<void>}
    */
   const handleReadAlert = async (
     alertId: number,
@@ -397,14 +380,13 @@ export default function Header(props: IProps) {
     if (alertRead) return;
 
     try {
-      const res = await markAlertAsRead({ alert_id: String(alertId) });
+      const res = await markAlertAsRead({ alert_id: alertId });
       if (res.ok) refetch();
     } catch {}
   };
 
   /**
    * 로그인 버튼 클릭 이벤트 핸들러
-   * @returns {void}
    */
   const handleLoginClick = (): void => {
     sessionStorage.setItem("login_history", location.href);

@@ -9,13 +9,6 @@ import { usePathname, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Motion from "../motion";
 
-interface IProps {
-  deviceType: "WINDOWS" | "MAC" | "IOS" | "AOS" | null;
-  isSearchActive: boolean;
-  handleOpen: () => void;
-  handleClose: () => void;
-}
-
 interface IFontResult {
   code: number;
   name: string;
@@ -25,28 +18,18 @@ interface IFontResult {
 
 /**
  * =====================================================================
- *  상수 선언부
+ *  커스텀 훅 선언부
  * =====================================================================
  */
 /**
  * 폰트 상세 페이지 경로
- * @param {IFontResult} font
- * @returns {string}
  */
 const getFontHref = (font: IFontResult): string => {
   return `/post/${font.font_family.replaceAll(" ", "+")}`;
 };
 
 /**
- * =====================================================================
- *  커스텀 훅 선언부
- * =====================================================================
- */
-/**
  * 값 변경을 delay(ms) 만큼 늦춰서 반환 (디바운스)
- * @param {T} value
- * @param {number} delay
- * @returns {T}
  */
 function useDebouncedValue<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState<T>(value);
@@ -62,8 +45,6 @@ function useDebouncedValue<T>(value: T, delay: number): T {
 /**
  * 항상 최신 값을 가리키는 ref 반환
  * - props로 받은 콜백이 매 렌더링마다 바뀌어도 effect를 재실행하지 않기 위해 사용
- * @param {T} value
- * @returns {React.RefObject<T>}
  */
 function useLatest<T>(value: T): React.RefObject<T> {
   const ref = useRef<T>(value);
@@ -298,8 +279,15 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
 }
 
 /**
- * 검색 팝업 컴포넌트
+ * 메인 컴포넌트
  */
+interface IProps {
+  deviceType: "WINDOWS" | "MAC" | "IOS" | "AOS" | null;
+  isSearchActive: boolean;
+  handleOpen: () => void;
+  handleClose: () => void;
+}
+
 export default function FontSearch(props: IProps) {
   /**
    * =====================================================================

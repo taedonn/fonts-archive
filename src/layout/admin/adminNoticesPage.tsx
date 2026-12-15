@@ -6,31 +6,124 @@ import TextInput from "@/modules/textInput";
 import dateUtil from "@/utils/dateUtil";
 import { Switch } from "@mui/material";
 import Link from "next/link";
-import { useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import { adminEditNotice } from "../../functions/fnApiAdmin";
 
+/**
+ * =====================================================================
+ *  타입 선언부
+ * =====================================================================
+ */
+type TAlertStatus = "" | "success" | "fail";
+type TFieldAlert = "" | "empty";
+
+interface IStateMsg {
+  state: TFieldAlert;
+  msg: string;
+}
+
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+const CREATED_DATE_STATE_MSG: IStateMsg[] = [
+  { state: "", msg: "" },
+  { state: "empty", msg: "생성 날짜를 입력해 주세요." },
+];
+
+const UPDATED_DATE_STATE_MSG: IStateMsg[] = [
+  { state: "", msg: "" },
+  { state: "empty", msg: "수정 날짜를 입력해 주세요." },
+];
+
+const TITLE_STATE_MSG: IStateMsg[] = [
+  { state: "", msg: "" },
+  { state: "empty", msg: "제목을 입력해 주세요." },
+];
+
+const CONTENT_STATE_MSG: IStateMsg[] = [
+  { state: "", msg: "" },
+  { state: "empty", msg: "내용을 입력해 주세요." },
+];
+
+/**
+ * 결과 알럿 배너 컴포넌트
+ */
+interface IAlertBannerProps {
+  status: TAlertStatus;
+  onClose: () => void;
+}
+
+const AlertBanner = memo(function AlertBanner({
+  status,
+  onClose,
+}: IAlertBannerProps) {
+  if (status === "") return null;
+
+  const isSuccess = status === "success";
+
+  return (
+    <div
+      role="alert"
+      className={
+        isSuccess
+          ? "w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20"
+          : "w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20"
+      }
+    >
+      <div className="flex items-center">
+        <i
+          className={
+            isSuccess
+              ? "text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"
+              : "text-sm text-theme-h-r fa-regular fa-bell"
+          }
+        ></i>
+        <div className="ml-2">
+          {isSuccess
+            ? "공지 수정이 완료되었습니다."
+            : "공지 수정에 실패했습니다."}
+        </div>
+      </div>
+      <button
+        type="button"
+        aria-label="알림 닫기"
+        onClick={onClose}
+        className="flex justify-center items-center cursor-pointer"
+      >
+        <i className="text-sm fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  );
+});
+
+/**
+ * 메인 컴포넌트
+ */
 interface IProps {
   notice: INotice;
 }
 
-export default function AdminNoticesPage(props: IProps) {
+export default function AdminNoticesPage({ notice }: IProps) {
   /**
    * =====================================================================
-   *  지역변수 선언부
+   *  useRef 선언부
    * =====================================================================
    */
-  const { notice } = props;
+  // 중복 제출 방지 (state는 다음 렌더링에 반영되므로 ref로 즉시 차단)
+  const isSubmittingRef = useRef<boolean>(false);
 
   /**
    * =====================================================================
    *  useState 선언부
    * =====================================================================
    */
-  const [isEdited, setIsEdited] = useState<string>("");
-  const [createdDateAlert, setCreatedDateAlert] = useState<string>("");
-  const [updatedDateAlert, setUpdatedDateAlert] = useState<string>("");
-  const [titleAlert, setTitleAlert] = useState<string>("");
-  const [contentAlert, setContentAlert] = useState<string>("");
+  const [alertStatus, setAlertStatus] = useState<TAlertStatus>("");
+  const [createdDateAlert, setCreatedDateAlert] = useState<TFieldAlert>("");
+  const [updatedDateAlert, setUpdatedDateAlert] = useState<TFieldAlert>("");
+  const [titleAlert, setTitleAlert] = useState<TFieldAlert>("");
+  const [contentAlert, setContentAlert] = useState<TFieldAlert>("");
   const [isShow, setIsShow] = useState<boolean>(notice.notice_show_type);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -42,76 +135,95 @@ export default function AdminNoticesPage(props: IProps) {
   /**
    * 변경 이벤트 핸들러
    */
-  const handleToggleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsShow(e.target.checked);
-  };
-  const handleCreatedDateChange = () => {
+  const handleToggleChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>): void => {
+      setIsShow(e.target.checked);
+    },
+    [],
+  );
+
+  const handleCreatedDateChange = useCallback((): void => {
     setCreatedDateAlert("");
-  };
-  const handleUpdatedDateChange = () => {
+  }, []);
+
+  const handleUpdatedDateChange = useCallback((): void => {
     setUpdatedDateAlert("");
-  };
-  const handleTitleChange = () => {
+  }, []);
+
+  const handleTitleChange = useCallback((): void => {
     setTitleAlert("");
-  };
-  const handleContentChange = () => {
+  }, []);
+
+  const handleContentChange = useCallback((): void => {
     setContentAlert("");
-  };
+  }, []);
 
   /**
-   * 답변 완료 시 알럿 노출
-   * @returns {void}
+   * 알럿 닫기
    */
-  const handleOnEdit = (): void => {
-    setIsEdited("");
-  };
+  const handleAlertClose = useCallback((): void => {
+    setAlertStatus("");
+  }, []);
 
   /**
    * 공지사항 수정 이벤트 핸들러
-   * @returns {Promise<void>}
    */
   const handleBtnClick = async (): Promise<void> => {
+    if (isSubmittingRef.current) return;
+
     const createdDate = document.getElementById(
       "created_date",
-    ) as HTMLInputElement;
+    ) as HTMLInputElement | null;
     const updatedDate = document.getElementById(
       "updated_date",
-    ) as HTMLInputElement;
-    const title = document.getElementById("title") as HTMLInputElement;
-    const content = document.getElementById("content") as HTMLTextAreaElement;
+    ) as HTMLInputElement | null;
+    const title = document.getElementById("title") as HTMLInputElement | null;
+    const content = document.getElementById(
+      "content",
+    ) as HTMLTextAreaElement | null;
+
+    if (!createdDate || !updatedDate || !title || !content) return;
 
     if (createdDate.value === "") {
       setCreatedDateAlert("empty");
-    } else if (updatedDate.value === "") {
+      return;
+    }
+
+    if (updatedDate.value === "") {
       setUpdatedDateAlert("empty");
-    } else if (title.value === "") {
+      return;
+    }
+
+    if (title.value === "") {
       setTitleAlert("empty");
-    } else if (content.value === "") {
+      return;
+    }
+
+    if (content.value === "") {
       setContentAlert("empty");
-    } else {
-      setIsLoading(true);
+      return;
+    }
 
-      try {
-        const res = await adminEditNotice({
-          id: notice.notice_id,
-          show_type: isShow,
-          created_date: new Date(createdDate.value),
-          updated_date: new Date(updatedDate.value),
-          title: title.value,
-          content: content.value,
-        });
+    isSubmittingRef.current = true;
+    setIsLoading(true);
 
-        if (res.ok) {
-          setIsEdited("success");
-        } else {
-          setIsEdited("fail");
-        }
-      } catch {
-        setIsEdited("fail");
-      } finally {
-        setIsLoading(false);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
+    try {
+      const res = await adminEditNotice({
+        id: notice.notice_id,
+        show_type: isShow,
+        created_date: new Date(createdDate.value),
+        updated_date: new Date(updatedDate.value),
+        title: title.value,
+        content: content.value,
+      });
+
+      setAlertStatus(res.ok ? "success" : "fail");
+    } catch {
+      setAlertStatus("fail");
+    } finally {
+      isSubmittingRef.current = false;
+      setIsLoading(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -126,35 +238,7 @@ export default function AdminNoticesPage(props: IProps) {
         </Link>
         <h2 className="text-2xl font-bold mb-6">공지 수정</h2>
         <div id="reply-success" className="w-full">
-          {isEdited === "success" ? (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20">
-              <div className="flex items-center">
-                <i className="text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"></i>
-                <div className="ml-2">공지 수정이 완료되었습니다.</div>
-              </div>
-              <div
-                onClick={handleOnEdit}
-                className="flex justify-center items-center cursor-pointer"
-              >
-                <i className="text-sm fa-solid fa-xmark"></i>
-              </div>
-            </div>
-          ) : isEdited === "fail" ? (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20">
-              <div className="flex items-center">
-                <i className="text-sm text-theme-h-r fa-regular fa-bell"></i>
-                <div className="ml-2">공지 수정에 실패했습니다.</div>
-              </div>
-              <div
-                onClick={handleOnEdit}
-                className="flex justify-center items-center cursor-pointer"
-              >
-                <i className="text-sm fa-solid fa-xmark"></i>
-              </div>
-            </div>
-          ) : (
-            <></>
-          )}
+          <AlertBanner status={alertStatus} onClose={handleAlertClose} />
         </div>
         <div className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark">
           <div className="font-medium">숨김 여부</div>
@@ -176,10 +260,7 @@ export default function AdminNoticesPage(props: IProps) {
               <TextInput
                 onchange={handleCreatedDateChange}
                 state={createdDateAlert}
-                stateMsg={[
-                  { state: "", msg: "" },
-                  { state: "empty", msg: "생성 날짜를 입력해 주세요." },
-                ]}
+                stateMsg={CREATED_DATE_STATE_MSG}
                 value={dateUtil.setDate(notice.notice_created_at, "YYYY-MM-DD")}
                 id="created_date"
                 tabindex={1}
@@ -191,10 +272,7 @@ export default function AdminNoticesPage(props: IProps) {
               <TextInput
                 onchange={handleUpdatedDateChange}
                 state={updatedDateAlert}
-                stateMsg={[
-                  { state: "", msg: "" },
-                  { state: "empty", msg: "생성 날짜를 입력해 주세요." },
-                ]}
+                stateMsg={UPDATED_DATE_STATE_MSG}
                 value={dateUtil.setDate(notice.notice_updated_at, "YYYY-MM-DD")}
                 id="updated_date"
                 tabindex={2}
@@ -207,10 +285,7 @@ export default function AdminNoticesPage(props: IProps) {
           <TextInput
             onchange={handleTitleChange}
             state={titleAlert}
-            stateMsg={[
-              { state: "", msg: "" },
-              { state: "empty", msg: "제목을 입력해 주세요." },
-            ]}
+            stateMsg={TITLE_STATE_MSG}
             value={notice.notice_title}
             id="title"
             tabindex={3}
@@ -220,10 +295,7 @@ export default function AdminNoticesPage(props: IProps) {
           <TextArea
             onchange={handleContentChange}
             state={contentAlert}
-            stateMsg={[
-              { state: "", msg: "" },
-              { state: "empty", msg: "내용을 입력해 주세요." },
-            ]}
+            stateMsg={CONTENT_STATE_MSG}
             value={notice.notice_content}
             id="content"
             tabindex={4}
@@ -232,11 +304,16 @@ export default function AdminNoticesPage(props: IProps) {
             marginTop={2}
           />
           <Button marginTop={1}>
-            <button onClick={handleBtnClick} className="w-full h-full">
+            <button
+              type="button"
+              onClick={handleBtnClick}
+              disabled={isLoading}
+              className="w-full h-full"
+            >
               {isLoading ? (
                 <span className="loader border-2 border-theme-h-e dark:border-theme-d-6 border-b-theme-h-1 dark:border-b-theme-f-8 w-4 h-4"></span>
               ) : (
-                <>수정하기</>
+                "수정하기"
               )}
             </button>
           </Button>

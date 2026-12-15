@@ -1,11 +1,72 @@
 "use client";
 
 import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { ADMIN_USER_FILTERS } from "@/libs/constants";
 import SearchInput from "@/modules/searchInput";
 import dateUtil from "@/utils/dateUtil";
 import { Pagination } from "@mui/material";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+
+/**
+ * =====================================================================
+ *  유틸 선언부
+ * =====================================================================
+ */
+/**
+ * 유저 목록 URL 생성 (기본값인 항목은 쿼리스트링에서 생략)
+ */
+const buildUrl = ({
+  page = 1,
+  filter = "date",
+  search = "",
+}: {
+  page?: number;
+  filter?: string;
+  search?: string;
+}): string => {
+  const params = new URLSearchParams();
+
+  if (page !== 1) params.set("page", String(page));
+  if (filter !== "date") params.set("filter", filter);
+  if (search !== "") params.set("search", search);
+
+  const queryString = params.toString();
+
+  return `/admin/user/list${queryString === "" ? "" : `?${queryString}`}`;
+};
+
+/**
+ * 유저 항목 컴포넌트
+ */
+interface IUserItemProps {
+  user: IUser;
+}
+
+function UserItem({ user }: IUserItemProps) {
+  return (
+    <div className="px-6 py-4 relative rounded-lg bg-theme-f dark:bg-theme-d-3">
+      <div className="flex tlg:flex-col lg:items-center gap-2 mb-2">
+        <Link
+          href={`/admin/user/${user.user_no}`}
+          className="block text-theme-h-1 dark:text-theme-f-8 hover:underline"
+        >
+          {user.user_name}
+        </Link>
+        <div className="flex gap-2 items-center">
+          <div className="text-xs text-theme-5 dark:text-theme-d-c">
+            {dateUtil.setDate(user.created_at, "YYYY.MM.DD HH:mm")}
+          </div>
+          <div className="text-xs text-theme-5 dark:text-theme-d-c">
+            신고수: {user.nickname_reported}
+          </div>
+        </div>
+      </div>
+      <div className="w-full overflow-hidden">{user.user_id}</div>
+    </div>
+  );
+}
 
 interface IProps {
   page: number;
@@ -15,15 +76,21 @@ interface IProps {
   list?: IUser[];
 }
 
-export default function AdminUserListPage(props: IProps) {
+export default function AdminUserListPage({
+  page,
+  filter,
+  search,
+  list,
+  count,
+}: IProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
    * =====================================================================
    */
-  const { page, filter, search, list, count } = props;
-  // router
   const router = useRouter();
+  // 페이지 이동 중 상태 (목록을 유지한 채 이동 진행 여부를 표시)
+  const [isPending, startTransition] = useTransition();
 
   /**
    * =====================================================================
@@ -31,67 +98,56 @@ export default function AdminUserListPage(props: IProps) {
    * =====================================================================
    */
   /**
+   * 목록 이동
+   * - 현재 URL과 동일하면 불필요한 서버 요청을 하지 않습니다.
+   */
+  const navigate = (nextQuery: {
+    page?: number;
+    filter?: string;
+    search?: string;
+  }): void => {
+    const nextUrl = buildUrl(nextQuery);
+
+    if (nextUrl === buildUrl({ page, filter, search })) return;
+
+    startTransition(() => {
+      router.push(nextUrl);
+    });
+  };
+
+  /**
    * 페이지 변경 이벤트 핸들러
-   * @param {React.ChangeEvent<unknown>} e
-   * @param {number} value
-   * @returns {void}
    */
   const handlePageChange = (
-    e: React.ChangeEvent<unknown>,
+    _: React.ChangeEvent<unknown>,
     value: number,
   ): void => {
-    router.push(
-      `/admin/user/list${value === 1 ? "" : `?page=${value}`}${
-        filter === "date" ? "" : `${value === 1 ? "?" : "&"}filter=${filter}`
-      }${
-        search === ""
-          ? ""
-          : `${value === 1 && filter === "date" ? "?" : "&"}search=${search}`
-      }`,
-    );
+    navigate({ page: value, filter, search });
   };
 
   /**
-   * 핕터 변경 이벤트 핸들러
-   * @param {React.MouseEvent<HTMLButtonElement>} e
-   * @returns {void}
+   * 필터 변경 이벤트 핸들러 (페이지는 1로 초기화)
    */
-  const handleFilterChange = (e: React.MouseEvent<HTMLButtonElement>): void => {
-    router.push(
-      `/admin/user/list${
-        e.currentTarget.value === "date"
-          ? ""
-          : `?filter=${e.currentTarget.value}`
-      }${
-        search === ""
-          ? ""
-          : `${
-              page === 1 && e.currentTarget.value === "date" ? "?" : "&"
-            }search=${search}`
-      }`,
-    );
+  const handleFilterChange = (value: string): void => {
+    navigate({ page: 1, filter: value, search });
   };
 
   /**
-   * 검색어 변경 이벤트 핸들러
-   * @returns {void}
+   * 검색 제출 이벤트 핸들러 (페이지는 1로 초기화)
    */
-  const handleSearchClick = (): void => {
-    const input = document.getElementById("search") as HTMLInputElement;
-    router.push(
-      `/admin/user/list${filter === "date" ? "" : `?filter=${filter}`}${
-        input.value === ""
-          ? ""
-          : `${page === 1 && filter === "date" ? "?" : "&"}search=${
-              input.value
-            }`
-      }`,
-    );
+  const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+
+    const input = document.getElementById("search") as HTMLInputElement | null;
+
+    if (!input) return;
+
+    navigate({ page: 1, filter, search: input.value });
   };
 
   return (
     <form
-      onSubmit={(e) => e.preventDefault()}
+      onSubmit={handleSearchSubmit}
       className="w-full px-4 flex flex-col justify-center items-center text-theme-2 dark:text-theme-w"
     >
       <div className="w-full md:w-180 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
@@ -103,103 +159,48 @@ export default function AdminUserListPage(props: IProps) {
             value={search}
             color="light"
           />
-          <button onClick={handleSearchClick} className="hidden">
-            검색
-          </button>
         </div>
         <div className="flex items-center gap-1.5 mb-4">
-          <button
-            onClick={handleFilterChange}
-            value="date"
-            onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-            onMouseUp={onMouseUp}
-            onMouseOut={onMouseOut}
-            className={`${
-              filter === "date"
-                ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
-                : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
-            } w-20 h-9 flex justify-center items-center rounded-lg`}
-          >
-            최신순
-          </button>
-          <button
-            onClick={handleFilterChange}
-            value="name"
-            onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-            onMouseUp={onMouseUp}
-            onMouseOut={onMouseOut}
-            className={`${
-              filter === "name"
-                ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
-                : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
-            } w-20 h-9 flex justify-center items-center rounded-lg`}
-          >
-            이름순
-          </button>
-          <button
-            onClick={handleFilterChange}
-            value="report"
-            onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-            onMouseUp={onMouseUp}
-            onMouseOut={onMouseOut}
-            className={`${
-              filter === "report"
-                ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
-                : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
-            } w-20 h-9 flex justify-center items-center rounded-lg`}
-          >
-            신고순
-          </button>
+          {ADMIN_USER_FILTERS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => handleFilterChange(option.value)}
+              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
+              onMouseUp={onMouseUp}
+              onMouseOut={onMouseOut}
+              className={`${
+                filter === option.value
+                  ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
+                  : "text-theme-5 dark:text-theme-d-c hover:text-theme-h-1 hover:dark:text-theme-f-8"
+              } w-20 h-9 flex justify-center items-center rounded-lg`}
+            >
+              {option.name}
+            </button>
+          ))}
         </div>
-        <div className="w-full">
-          <div className="w-full text-sm">
-            <div className="flex flex-col gap-3">
-              {list && list.length > 0 ? (
-                <>
-                  {list.map((user: IUser) => {
-                    return (
-                      <div
-                        key={user.user_no}
-                        className="px-6 py-4 relative rounded-lg bg-theme-f dark:bg-theme-d-3"
-                      >
-                        <div className="flex tlg:flex-col lg:items-center gap-2 mb-2">
-                          <Link
-                            href={`/admin/user/${user.user_no}`}
-                            className="block text-theme-h-1 dark:text-theme-f-8 hover:underline"
-                          >
-                            {user.user_name}
-                          </Link>
-                          <div className="flex gap-2 items-center">
-                            <div className="text-xs text-theme-5 dark:text-theme-d-c">
-                              {dateUtil.setDate(
-                                user.created_at,
-                                "YYYY.MM.DD HH:mm",
-                              )}
-                            </div>
-                            <div className="text-xs text-theme-5 dark:text-theme-d-c">
-                              신고수: {user.nickname_reported}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="w-full overflow-hidden">
-                          {user.user_id}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </>
-              ) : (
-                <div className="h-16 text-base flex justify-center items-center text-center">
-                  유저가 없습니다.
-                </div>
-              )}
-            </div>
+        <div
+          aria-busy={isPending}
+          className={`${
+            isPending ? "opacity-60" : "opacity-100"
+          } w-full text-sm transition-opacity`}
+        >
+          <div className="flex flex-col gap-3">
+            {list && list.length > 0 ? (
+              list.map((user: IUser) => (
+                <UserItem key={user.user_no} user={user} />
+              ))
+            ) : (
+              <div className="h-16 text-base flex justify-center items-center text-center">
+                유저가 없습니다.
+              </div>
+            )}
           </div>
         </div>
         <div className="w-full flex justify-center mt-6">
           <Pagination
             count={count}
-            page={Number(page)}
+            page={page}
             onChange={handlePageChange}
             shape="rounded"
           />

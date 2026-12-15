@@ -4,7 +4,7 @@ import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
 import Button from "@/modules/button";
 import { AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, useTransition } from "react";
 import { deleteComment, deleteCommentByAdmin } from "../../functions/fnApiUser";
 import Motion from "../motion";
 
@@ -17,29 +17,29 @@ interface IProps {
   admin?: boolean;
 }
 
-export default function DeleteCommentModal(props: IProps) {
+export default function DeleteCommentModal({
+  display,
+  close,
+  font_id,
+  comment_id,
+  bundle_id,
+  admin = false,
+}: IProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
    * =====================================================================
    */
-  const {
-    display,
-    close,
-    font_id,
-    comment_id,
-    bundle_id,
-    admin = false,
-  } = props;
   // router
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
   /**
    * =====================================================================
    *  useRef 선언부
    * =====================================================================
    */
-  const thisModal = useRef<HTMLDivElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   /**
    * =====================================================================
@@ -48,75 +48,78 @@ export default function DeleteCommentModal(props: IProps) {
    */
   /**
    * 댓글 삭제
-   * @returns {Promise<void>}
    */
-  const deleteCommentByUser = useCallback(async (): Promise<void> => {
-    try {
-      const params = {
-        font_id,
-        comment_id,
-        bundle_id,
-      };
+  const handleDelete = (): void => {
+    if (isPending) return;
 
-      const res = admin
-        ? await deleteCommentByAdmin(params)
-        : await deleteComment(params);
+    startTransition(async () => {
+      try {
+        const params = { font_id, comment_id, bundle_id };
 
-      if (res.ok) {
-        router.refresh();
+        const res = admin
+          ? await deleteCommentByAdmin(params)
+          : await deleteComment(params);
+
+        if (res.ok) router.refresh();
+      } finally {
+        close();
       }
-    } finally {
+    });
+  };
+
+  /**
+   * 모달 영역 외 클릭 (항상 최신 close 참조, effect 재구독 없음)
+   */
+  const onClickOutside = useEffectEvent((e: MouseEvent): void => {
+    if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
       close();
     }
-  }, [admin, font_id, comment_id, bundle_id, router, close]);
+  });
+
+  /**
+   * 키보드 이벤트 (항상 최신 handleDelete 참조, effect 재구독 없음)
+   */
+  const onKeydown = useEffectEvent((e: KeyboardEvent): void => {
+    if (e.isComposing || e.repeat) return;
+
+    if (e.key === "Escape") {
+      close();
+    }
+
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleDelete();
+    }
+  });
 
   /**
    * =====================================================================
    *  useEffect 선언부
    * =====================================================================
    */
+  // 이벤트 리스너 등록
   useEffect(() => {
     if (!display) return;
 
-    /**
-     * 모달 영역 외 클릭 이벤트 핸들러
-     */
-    const handleClickOutside = (e: MouseEvent): void => {
-      if (thisModal.current && !thisModal.current.contains(e.target as Node)) {
-        close();
-      }
-    };
-
-    /**
-     * 키보드 이벤트 핸들러
-     */
-    const handleKeydown = (e: KeyboardEvent): void => {
-      if (e.isComposing || e.repeat) return;
-
-      if (e.key === "Escape") {
-        close();
-      }
-
-      if (e.key === "Enter") {
-        e.preventDefault();
-        void deleteCommentByUser();
-      }
-    };
-
-    document.addEventListener("mouseup", handleClickOutside);
-    window.addEventListener("keydown", handleKeydown);
+    document.addEventListener("mouseup", onClickOutside);
+    window.addEventListener("keydown", onKeydown);
 
     return () => {
-      document.removeEventListener("mouseup", handleClickOutside);
-      window.removeEventListener("keydown", handleKeydown);
+      document.removeEventListener("mouseup", onClickOutside);
+      window.removeEventListener("keydown", onKeydown);
     };
-  }, [display, close, deleteCommentByUser]);
+  }, [display]);
 
-  // 팝업 활성화 여부 변경 감지
+  // 모달이 열려 있는 동안 body 스크롤 잠금
   useEffect(() => {
-    const body = document.body;
-    if (display) body.style.overflow = "hidden";
-    else body.style.overflow = "auto";
+    if (!display) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
   }, [display]);
 
   return (
@@ -127,16 +130,18 @@ export default function DeleteCommentModal(props: IProps) {
           className="w-full h-full fixed left-0 top-0 z-40 pt-16 lg:pt-24 tlg:px-4 flex flex-col items-center backdrop-blur text-theme-2 dark:text-theme-w"
         >
           <div
-            ref={thisModal}
+            ref={modalRef}
             className="w-full sm:w-96 p-6 relative rounded-lg drop-shadow-default dark:drop-shadow-dark bg-theme-e dark:bg-theme-d-3"
           >
             <div className="w-full flex flex-col">
               <div className="font-medium">댓글 삭제</div>
               <button
+                type="button"
                 onClick={close}
                 onMouseDown={(e) => onMouseDown(e, 0.9, true)}
                 onMouseUp={onMouseUp}
                 onMouseOut={onMouseOut}
+                aria-label="닫기"
                 className="w-8 h-8 absolute right-3 top-3 rounded-full text-theme-2 dark:text-theme-w hover:bg-theme-d hover:dark:bg-theme-d-6"
               >
                 <i className="fa-solid fa-xmark"></i>
@@ -151,7 +156,11 @@ export default function DeleteCommentModal(props: IProps) {
               <div className="flex justify-between gap-2 mt-4">
                 <div className="w-1/2">
                   <Button color="gray">
-                    <button onClick={close} className="w-full h-full">
+                    <button
+                      type="button"
+                      onClick={close}
+                      className="w-full h-full"
+                    >
                       취소
                     </button>
                   </Button>
@@ -159,7 +168,9 @@ export default function DeleteCommentModal(props: IProps) {
                 <div className="w-1/2">
                   <Button>
                     <button
-                      onClick={deleteCommentByUser}
+                      type="button"
+                      onClick={handleDelete}
+                      disabled={isPending}
                       className="w-full h-full"
                     >
                       확인

@@ -1,4 +1,4 @@
-import AdminIssueListPageServerProvider from "@/layout/provider/admin/adminIssueListPageServerProvider";
+import AdminFontListPageServerProvider from "@/layout/provider/admin/adminFontListPageServerProvider";
 import { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -17,7 +17,7 @@ export default function Page({
 }) {
   return (
     <Suspense>
-      <AdminIssueListPageServerProvider searchParams={searchParams} />
+      <AdminFontListPageServerProvider searchParams={searchParams} />
     </Suspense>
   );
 }

@@ -4,6 +4,7 @@ import Footer from "@/modules/footer";
 import ToTop from "@/modules/toTop";
 import { getServerSession } from "next-auth";
 import { cookies, headers } from "next/headers";
+import { connection } from "next/server";
 import Header from "../../modules/header";
 
 export default async function MainLayoutServerProvider({
@@ -16,6 +17,7 @@ export default async function MainLayoutServerProvider({
    *  지역변수 선언부
    * =====================================================================
    */
+  await connection();
   // 헤더
   const headersList = await headers();
   // 기기
