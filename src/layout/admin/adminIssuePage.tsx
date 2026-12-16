@@ -1,6 +1,7 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
+import { ADMIN_ISSUE_TYPE_LABELS } from "@/libs/constants";
 import Button from "@/modules/button";
 import Motion from "@/modules/motion";
 import TextArea from "@/modules/textArea";
@@ -18,17 +19,6 @@ import {
   useTransition,
 } from "react";
 import { adminReplyIssue } from "../../functions/fnApiAdmin";
-
-/**
- * =====================================================================
- *  상수 선언부
- * =====================================================================
- */
-// 문의 유형 표시명
-const ISSUE_TYPE_LABELS: Record<string, string> = {
-  font: "폰트 관련 제보",
-  bug: "버그 관련 제보",
-};
 
 interface IProps {
   issue: IIssue;
@@ -255,7 +245,9 @@ export default function AdminIssuePage({ issue }: IProps) {
             className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark"
           >
             <TextInput
-              value={ISSUE_TYPE_LABELS[issue.issue_type] ?? "기타 문의 사항"}
+              value={
+                ADMIN_ISSUE_TYPE_LABELS[issue.issue_type] ?? "기타 문의 사항"
+              }
               disabled
               id="type"
               tabindex={1}
@@ -294,9 +286,7 @@ export default function AdminIssuePage({ issue }: IProps) {
                       key={n}
                       type="button"
                       onClick={() => setViewerIndex(index)}
-                      onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                      onMouseUp={onMouseUp}
-                      onMouseOut={onMouseOut}
+                      {...pressEvents(0.9)}
                       className="w-24 h-28 relative"
                     >
                       <Image
@@ -378,9 +368,7 @@ export default function AdminIssuePage({ issue }: IProps) {
               <button
                 type="button"
                 onClick={closeViewer}
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.9)}
                 aria-label="닫기"
                 className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-4 absolute right-23 tlg:right-16 tsm:right-10 -top-12 tlg:-top-10 flex justify-center items-center"
               >
@@ -389,15 +377,12 @@ export default function AdminIssuePage({ issue }: IProps) {
               <button
                 type="button"
                 onClick={showPrev}
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.9)}
                 aria-label="이전 이미지"
                 className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-4 mr-15 tlg:mr-10 tsm:mr-4 flex justify-center items-center"
               >
                 <i className="text-2xl -translate-x-px fa-solid fa-angle-left"></i>
               </button>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={images[viewerIndex ?? 0]?.src}
                 alt="이미지 미리보기"
@@ -406,9 +391,7 @@ export default function AdminIssuePage({ issue }: IProps) {
               <button
                 type="button"
                 onClick={showNext}
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.9)}
                 aria-label="다음 이미지"
                 className="w-8 h-8 lg:w-10 lg:h-10 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-4 ml-15 tlg:ml-10 tsm:ml-4 flex justify-center items-center"
               >

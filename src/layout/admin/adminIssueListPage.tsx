@@ -1,7 +1,9 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
+import { ADMIN_ISSUE_FILTERS, ISSUE_TYPE_LABELS } from "@/libs/constants";
 import SearchInput from "@/modules/searchInput";
+import commUtil from "@/utils/commUtil";
 import dateUtil from "@/utils/dateUtil";
 import { Pagination } from "@mui/material";
 import Link from "next/link";
@@ -12,47 +14,7 @@ import { useRouter } from "next/navigation";
  *  상수 선언부
  * =====================================================================
  */
-// 문의 유형 필터
-const FILTERS = [
-  { value: "all", label: "전체" },
-  { value: "font", label: "폰트" },
-  { value: "bug", label: "버그" },
-  { value: "etc", label: "기타" },
-];
-
-// 문의 유형 표시명
-const ISSUE_TYPE_LABELS: Record<string, string> = {
-  font: "폰트",
-  bug: "버그",
-};
-
-/**
- * =====================================================================
- *  유틸 선언부
- * =====================================================================
- */
-/**
- * 문의 목록 URL 생성 (기본값인 항목은 쿼리스트링에서 생략)
- */
-const buildUrl = ({
-  page = 1,
-  filter = "all",
-  search = "",
-}: {
-  page?: number;
-  filter?: string;
-  search?: string;
-}): string => {
-  const params = new URLSearchParams();
-
-  if (page !== 1) params.set("page", String(page));
-  if (filter !== "all") params.set("filter", filter);
-  if (search !== "") params.set("search", search);
-
-  const query = params.toString();
-
-  return `/admin/issue/list${query ? `?${query}` : ""}`;
-};
+const URL = "/admin/issue/list";
 
 interface IProps {
   page: number;
@@ -88,14 +50,27 @@ export default function AdminIssueListPage({
     _: React.ChangeEvent<unknown>,
     value: number,
   ): void => {
-    router.push(buildUrl({ page: value, filter, search }));
+    router.push(
+      commUtil.buildUrl({
+        url: URL,
+        page: value,
+        filter,
+        search,
+      }),
+    );
   };
 
   /**
    * 필터 변경 (검색어 유지, 1페이지로 이동)
    */
   const handleFilterChange = (value: string): void => {
-    router.push(buildUrl({ filter: value, search }));
+    router.push(
+      commUtil.buildUrl({
+        url: URL,
+        filter: value,
+        search,
+      }),
+    );
   };
 
   /**
@@ -109,7 +84,13 @@ export default function AdminIssueListPage({
       "search",
     ) as HTMLInputElement | null;
 
-    router.push(buildUrl({ filter, search: input?.value ?? "" }));
+    router.push(
+      commUtil.buildUrl({
+        url: URL,
+        filter,
+        search: input?.value,
+      }),
+    );
   };
 
   return (
@@ -132,14 +113,12 @@ export default function AdminIssueListPage({
           </button>
         </div>
         <div className="flex items-center gap-1.5 mb-4">
-          {FILTERS.map(({ value, label }) => (
+          {ADMIN_ISSUE_FILTERS.map(({ value, label }) => (
             <button
               key={value}
               type="button"
               onClick={() => handleFilterChange(value)}
-              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
+              {...pressEvents(0.9)}
               className={`${
                 filter === value
                   ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"

@@ -2,7 +2,8 @@
 
 import { updateLikes } from "@/functions/fnApiUser";
 import { useAlert } from "@/layout/provider/alertProvider";
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
+import { FONT_BOX_AD_MOBILE, FONT_BOX_AD_PC } from "@/libs/constants";
 import AdSense from "@/modules/adSense";
 import DummyText from "@/modules/font/dummyText";
 import { ISearchFontsData, ISearchFontsRes } from "@/types/fontTypes";
@@ -12,7 +13,6 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import FontFaceObserver from "fontfaceobserver";
-import { throttle } from "lodash";
 import { AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -22,15 +22,11 @@ import { searchFonts } from "../../functions/fnApiFont";
 import Motion from "../motion";
 import SkeletonBox from "./skeletonBox";
 
-// 조회 실패 시 반환할 빈 페이지
-const EMPTY_PAGE: ISearchFontsRes = {
-  ok: false,
-  msg: "",
-  fonts: [],
-  nextId: null,
-  sort: null,
-};
-
+/**
+ * =====================================================================
+ *  인터페이스 선언부
+ * =====================================================================
+ */
 interface IFontItemProps {
   font: ISearchFontsData;
   text: string;
@@ -41,20 +37,44 @@ interface IFontItemProps {
   onLikeChange: (fontCode: number) => void;
 }
 
+interface IProps {
+  expand: boolean;
+  license: string;
+  lang: string;
+  type: string;
+  sort: string;
+  user: ISessionUser;
+  filter: string;
+  searchword: string;
+  text: string;
+}
+
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+const EMPTY_PAGE: ISearchFontsRes = {
+  ok: false,
+  msg: "",
+  fonts: [],
+  nextId: null,
+  sort: null,
+};
+
 /**
  * 폰트 목록의 항목 컴포넌트
  * - 웹폰트 로딩 여부를 항목 자체 state로 관리 (해당 항목만 리렌더링)
  */
-function FontItem(props: IFontItemProps) {
-  const {
-    font,
-    text,
-    randomNum,
-    isLiked,
-    isLikePending,
-    onLikeClick,
-    onLikeChange,
-  } = props;
+function FontItem({
+  font,
+  text,
+  randomNum,
+  isLiked,
+  isLikePending,
+  onLikeClick,
+  onLikeChange,
+}: IFontItemProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
@@ -121,9 +141,7 @@ function FontItem(props: IFontItemProps) {
           />
           <label
             htmlFor={likeId}
-            onMouseDown={(e) => onMouseDown(e, 0.8, true)}
-            onMouseUp={onMouseUp}
-            onMouseOut={onMouseOut}
+            {...pressEvents(0.8)}
             className="block group cursor-pointer"
           >
             <i className="block group-peer-checked:hidden text-lg lg:text-xl bi bi-heart" />
@@ -134,8 +152,7 @@ function FontItem(props: IFontItemProps) {
               isLikePending ? "group-hover:hidden" : "group-hover:block"
             } w-max absolute z-10 left-1/2 top-8 px-3 py-1.5 text-[0.813rem] leading-none origin-top rounded hidden group-hover:animate-hover-delay bg-theme-5 dark:bg-theme-d-4 text-theme-w dark:text-theme-f-8 dark:drop-shadow-dark`}
           >
-            <span className="hidden group-has-checked:inline">좋아요 해제</span>
-            <span className="inline group-has-checked:hidden">좋아요</span>
+            좋아요
           </div>
         </div>
       </div>
@@ -160,36 +177,31 @@ function FontItem(props: IFontItemProps) {
   );
 }
 
-interface IProps {
-  expand: boolean;
-  license: string;
-  lang: string;
-  type: string;
-  sort: string;
-  user: ISessionUser;
-  filter: string;
-  searchword: string;
-  text: string;
-}
-
 /**
  * 폰트 목록 컴포넌트
  */
-export default function FontBox(props: IProps) {
+export default function FontBox({
+  expand,
+  license,
+  lang,
+  type,
+  sort,
+  user,
+  filter,
+  searchword,
+  text,
+}: IProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
    * =====================================================================
    */
-  // props
-  const { expand, license, lang, type, sort, user, filter, searchword, text } =
-    props;
   // 경로
   const pathname = usePathname();
   // react-intersection-observer 훅
   const { ref, inView, entry } = useInView();
   // 알럿 커스텀 훅
-  const { showLoginAlert, hideLoginAlert } = useAlert();
+  const { showLoginAlert } = useAlert();
   // 쿼리 클라이언트
   const queryClient = useQueryClient();
 
@@ -308,16 +320,6 @@ export default function FontBox(props: IProps) {
    *  useEffect 선언부
    * =====================================================================
    */
-  // 스크롤 시 알럿창 닫기 (lodash/throttle로 500ms에 한 번만 실행)
-  useEffect(() => {
-    const throttledHide = throttle(() => hideLoginAlert(), 500);
-    window.addEventListener("scroll", throttledHide, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", throttledHide);
-      throttledHide.cancel();
-    };
-  }, [hideLoginAlert]);
-
   // 감시 요소가 viewport에 보이면 다음 페이지 로딩
   useEffect(() => {
     if (!inView || !hasNextPage || isFetchingNextPage) return;
@@ -339,16 +341,8 @@ export default function FontBox(props: IProps) {
         {/* Google AdSense */}
         <div className="w-full flex">
           <AdSense
-            pc={{
-              style: "display: inline-block; width: 728px; height: 90px;",
-              client: "ca-pub-7819549426971576",
-              slot: "3707368535",
-            }}
-            mobile={{
-              style: "display: inline-block; width: 300px; height: 100px;",
-              client: "ca-pub-7819549426971576",
-              slot: "1032069893",
-            }}
+            pc={FONT_BOX_AD_PC}
+            mobile={FONT_BOX_AD_MOBILE}
             marginBottom={1}
           />
         </div>

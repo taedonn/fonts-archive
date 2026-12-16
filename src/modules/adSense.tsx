@@ -4,7 +4,6 @@ import React, { useEffect, useEffectEvent, useRef } from "react";
 
 interface IAdData {
   style: string;
-  client: string;
   slot: string;
 }
 
@@ -55,8 +54,8 @@ function AdSense({
 
     const data = window.innerWidth < MOBILE_BREAKPOINT ? mobile : pc;
 
-    ad.style.cssText = `margin-top: ${marginTop}rem; margin-bottom: ${marginBottom}rem; margin-left: ${marginLeft}rem; margin-right: ${marginRight}rem; ${data.style}`;
-    ad.setAttribute("data-ad-client", data.client);
+    ad.style.cssText = `display: inline-block; margin-top: ${marginTop}rem; margin-bottom: ${marginBottom}rem; margin-left: ${marginLeft}rem; margin-right: ${marginRight}rem; ${data.style}`;
+    ad.setAttribute("data-ad-client", "ca-pub-7819549426971576");
     ad.setAttribute("data-ad-slot", data.slot);
 
     try {

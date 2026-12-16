@@ -1,9 +1,10 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
 import { ADMIN_COMMENT_FILTERS } from "@/libs/constants";
 import SearchInput from "@/modules/searchInput";
 import DeleteCommentModal from "@/modules/user/deleteCommentModal";
+import commUtil from "@/utils/commUtil";
 import dateUtil from "@/utils/dateUtil";
 import { Pagination } from "@mui/material";
 import Link from "next/link";
@@ -11,38 +12,26 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 /**
- * 목록 주소 생성 (기본값인 1페이지 / 최신순 / 검색어 없음은 생략)
- * @param {string} pathname
- */
-const buildUrl = (
-  pathname: string,
-  {
-    page = 1,
-    filter = "date",
-    search = "",
-  }: {
-    page?: number;
-    filter?: string;
-    search?: string;
-  },
-): string => {
-  const query = new URLSearchParams();
-  if (page !== 1) query.set("page", String(page));
-  if (filter !== "date") query.set("filter", filter);
-  if (search !== "") query.set("search", search);
-
-  const queryString = query.toString();
-  return queryString ? `${pathname}?${queryString}` : pathname;
-};
-
-/**
- * 항목 컴포넌트
+ * =====================================================================
+ *  인터페이스 선언부
+ * =====================================================================
  */
 interface ICommentItemProps {
   comment: IComment;
   onDelete: (comment: IComment) => void;
 }
 
+interface IProps {
+  count: number;
+  comments: IComment[];
+  page: number;
+  filter: string;
+  search: string;
+}
+
+/**
+ * 항목 컴포넌트
+ */
 function CommentItem({ comment, onDelete }: ICommentItemProps) {
   const postHref = `/post/${comment.font_family.replaceAll(" ", "+")}`;
   // 신고 수 합계
@@ -100,14 +89,6 @@ function CommentItem({ comment, onDelete }: ICommentItemProps) {
 /**
  * 메인 컴포넌트
  */
-interface IProps {
-  count: number;
-  comments: IComment[];
-  page: number;
-  filter: string;
-  search: string;
-}
-
 export default function AdminCommentPage({
   count,
   comments,
@@ -151,7 +132,16 @@ export default function AdminCommentPage({
       search?: string;
     }>,
   ): void => {
-    router.push(buildUrl(pathname, { page: 1, filter, search, ...params }));
+    router.push(
+      commUtil.buildUrl({
+        url: pathname,
+        page: 1,
+        filter,
+        defaultFilter: "date",
+        search,
+        ...params,
+      }),
+    );
   };
 
   /**
@@ -232,9 +222,7 @@ export default function AdminCommentPage({
                 key={value}
                 type="button"
                 onClick={() => navigate({ filter: value })}
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.9)}
                 className={`${
                   filter === value
                     ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"

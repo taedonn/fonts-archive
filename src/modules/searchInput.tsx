@@ -9,21 +9,14 @@ interface IProps {
   color?: string;
 }
 
-export default function SearchInput(props: IProps) {
-  /**
-   * =====================================================================
-   *  지역변수 선언부
-   * =====================================================================
-   */
-  const {
-    onkeyup = () => {},
-    id,
-    placeholder = "",
-    marginTop = 0,
-    value = "",
-    color = "",
-  } = props;
-
+export default function SearchInput({
+  onkeyup = () => {},
+  id,
+  placeholder = "",
+  marginTop = 0,
+  value = "",
+  color = "",
+}: IProps) {
   return (
     <input
       onKeyUp={onkeyup}

@@ -1,6 +1,8 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { useClickOutside } from "@/customHooks/useClickOutside";
+import { pressEvents } from "@/libs/common";
+import { PW_PATTERN } from "@/libs/constants";
 import Button from "@/modules/button";
 import TextInput from "@/modules/textInput";
 import { AnimatePresence } from "motion/react";
@@ -9,32 +11,49 @@ import React, {
   SetStateAction,
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
 import { comparePw, updatePw } from "../../functions/fnApiUser";
 import Motion from "../motion";
 
-// 비밀번호 패턴: 영문, 숫자, 특수문자 포함 8~20자
-const PW_PATTERN = /^(?=.*?[a-zA-Z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,20}$/;
-
-// current: 현재 비밀번호 / next: 새 비밀번호 / confirm: 새 비밀번호 확인
-type PwField = "current" | "next" | "confirm";
-type PwState = Record<PwField, string>;
-
-const EMPTY_STATE: PwState = { current: "", next: "", confirm: "" };
-
+/**
+ * =====================================================================
+ *  인터페이스 선언부
+ * =====================================================================
+ */
 interface IFormProps {
   id: string;
   auth: string;
+  display: boolean;
   success: () => void;
   onClose: () => void;
 }
 
+interface IProps {
+  display: boolean;
+  setDisplay: Dispatch<SetStateAction<boolean>>;
+  success: () => void;
+  id: string;
+  auth: string;
+}
+
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+const EMPTY_STATE: Record<string, string> = {
+  current: "",
+  next: "",
+  confirm: "",
+};
+
 /**
  * 폼 컴포넌트
  */
-function ChangePwForm({ id, auth, success, onClose }: IFormProps) {
+function ChangePwForm({ id, auth, display, success, onClose }: IFormProps) {
   /**
    * =====================================================================
    *  useRef 선언부
@@ -50,9 +69,9 @@ function ChangePwForm({ id, auth, success, onClose }: IFormProps) {
   // 로딩 여부
   const [isLoading, setIsLoading] = useState<boolean>(false);
   // 입력값
-  const [values, setValues] = useState<PwState>(EMPTY_STATE);
+  const [values, setValues] = useState<Record<string, string>>(EMPTY_STATE);
   // 검증 상태 ("" 이면 정상)
-  const [checks, setChecks] = useState<PwState>(EMPTY_STATE);
+  const [checks, setChecks] = useState<Record<string, string>>(EMPTY_STATE);
 
   /**
    * =====================================================================
@@ -62,7 +81,7 @@ function ChangePwForm({ id, auth, success, onClose }: IFormProps) {
   /**
    * 검증 상태 변경
    */
-  const setCheck = (field: PwField, state: string): void => {
+  const setCheck = (field: string, state: string): void => {
     setChecks((prev) => ({ ...prev, [field]: state }));
   };
 
@@ -70,7 +89,7 @@ function ChangePwForm({ id, auth, success, onClose }: IFormProps) {
    * 인풋 변경 이벤트 핸들러 생성
    */
   const handleChange =
-    (field: PwField): ((e: React.ChangeEvent<HTMLInputElement>) => void) =>
+    (field: string): ((e: React.ChangeEvent<HTMLInputElement>) => void) =>
     (e: React.ChangeEvent<HTMLInputElement>): void => {
       setCheck(field, "");
       setValues((prev) => ({ ...prev, [field]: e.target.value }));
@@ -144,34 +163,24 @@ function ChangePwForm({ id, auth, success, onClose }: IFormProps) {
   };
 
   /**
-   * =====================================================================
-   *  useEffect 선언부
-   * =====================================================================
+   * 키보드 이벤트 (항상 최신 handleDelete 참조, effect 재구독 없음)
    */
-  // Esc 키 / 모달 영역 외 클릭 시 닫기
-  useEffect(() => {
-    const handleKeydown = (e: KeyboardEvent): void => {
-      // 한글 입력(조합) 중 keydown이 두 번 실행되는 현상 방지
-      if (e.isComposing) return;
-      if (e.key === "Escape") onClose();
-    };
+  const onKeydown = useEffectEvent((e: KeyboardEvent): void => {
+    // 한글 입력(조합) 중 keydown이 두 번 실행되는 현상 방지
+    if (e.isComposing || e.repeat) return;
+    if (e.key === "Escape") onClose();
+  });
 
-    const handlePointerDown = (e: PointerEvent): void => {
-      if (
-        refOutside.current &&
-        !refOutside.current.contains(e.target as Node)
-      ) {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeydown);
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeydown);
-      document.removeEventListener("pointerdown", handlePointerDown);
-    };
-  }, [onClose]);
+  /**
+   * 영역 외 클릭 감지
+   */
+  useClickOutside({
+    refs: refOutside,
+    active: display,
+    onClose: onClose,
+    onKeydown: onKeydown,
+    blockScrollOnActive: true,
+  });
 
   return (
     <div
@@ -184,9 +193,7 @@ function ChangePwForm({ id, auth, success, onClose }: IFormProps) {
           type="button"
           aria-label="닫기"
           onClick={onClose}
-          onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-          onMouseUp={onMouseUp}
-          onMouseOut={onMouseOut}
+          {...pressEvents(0.9)}
           className="w-8 h-8 absolute right-3 top-3 rounded-full hover:bg-theme-d hover:dark:bg-theme-d-6"
         >
           <i className="fa-solid fa-xmark"></i>
@@ -271,14 +278,6 @@ function ChangePwForm({ id, auth, success, onClose }: IFormProps) {
   );
 }
 
-interface IProps {
-  display: boolean;
-  setDisplay: Dispatch<SetStateAction<boolean>>;
-  success: () => void;
-  id: string;
-  auth: string;
-}
-
 /**
  * 메인 컴포넌트
  */
@@ -323,6 +322,7 @@ export default function ChangePwModal(props: IProps) {
           <ChangePwForm
             id={id}
             auth={auth}
+            display={display}
             success={success}
             onClose={handleClose}
           />

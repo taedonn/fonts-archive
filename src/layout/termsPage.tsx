@@ -1,3 +1,4 @@
+import { TERMS_PAGE_AD_MOBILE, TERMS_PAGE_AD_PC } from "@/libs/constants";
 import AdSense from "@/modules/adSense";
 import Link from "next/link";
 
@@ -7,18 +8,7 @@ export default function TermsPage() {
       <div className="w-182 tmd:w-full flex flex-col justify-center items-start mt-8 lg:mt-16 mb-24 lg:mb-32">
         {/* Google AdSense */}
         <div className="w-full flex">
-          <AdSense
-            pc={{
-              style: "display: inline-block; width: 728px; height: 90px;",
-              client: "ca-pub-7819549426971576",
-              slot: "3707368535",
-            }}
-            mobile={{
-              style: "display: inline-block; width: 300px; height: 100px;",
-              client: "ca-pub-7819549426971576",
-              slot: "1032069893",
-            }}
-          />
+          <AdSense pc={TERMS_PAGE_AD_PC} mobile={TERMS_PAGE_AD_MOBILE} />
         </div>
 
         <div className="w-full flex mt-4 lg:mt-8 text-sm">

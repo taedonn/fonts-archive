@@ -2,11 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-interface IStateMsg {
-  state: string;
-  msg: string;
-}
-
 interface IProps {
   onchange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   id: string;
@@ -24,29 +19,22 @@ interface IProps {
   color?: string;
 }
 
-export default function TextInput(props: IProps) {
-  /**
-   * =====================================================================
-   *  지역변수 선언부
-   * =====================================================================
-   */
-  const {
-    onchange = () => {},
-    id,
-    stateMsg = [{ state: "", msg: "" }],
-    state = "",
-    type = "text",
-    value = "",
-    disabled = false,
-    tabindex = 1,
-    autocomplete = "on",
-    placeholder = "",
-    label = "",
-    isLabeled = true,
-    marginTop = 0,
-    color = "",
-  } = props;
-
+export default function TextInput({
+  onchange = () => {},
+  id,
+  stateMsg = [{ state: "", msg: "" }],
+  state = "",
+  type = "text",
+  value = "",
+  disabled = false,
+  tabindex = 1,
+  autocomplete = "on",
+  placeholder = "",
+  label = "",
+  isLabeled = true,
+  marginTop = 0,
+  color = "",
+}: IProps) {
   /**
    * =====================================================================
    *  지역함수 선언부

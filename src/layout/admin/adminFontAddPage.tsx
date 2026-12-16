@@ -2,11 +2,7 @@
 
 import { adminAddFont } from "@/functions/fnApiAdmin";
 import Button from "@/modules/button";
-import {
-  FontFormFields,
-  readFontFields,
-  TFieldKey,
-} from "@/modules/font/fontFormFields";
+import { FontFormFields, readFontFields } from "@/modules/font/fontFormFields";
 import { useRef, useState, useTransition } from "react";
 
 export default function AdminFontAddPage() {
@@ -22,7 +18,9 @@ export default function AdminFontAddPage() {
    *  useState 선언부
    * =====================================================================
    */
-  const [alerts, setAlerts] = useState<Partial<Record<TFieldKey, string>>>({});
+  const [alerts, setAlerts] = useState<Partial<Record<TFontFieldKey, string>>>(
+    {},
+  );
   const [result, setResult] = useState<"" | "success" | "fail">("");
   const [isPending, startTransition] = useTransition();
 

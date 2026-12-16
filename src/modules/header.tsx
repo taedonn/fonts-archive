@@ -1,11 +1,12 @@
 "use client";
 
+import { useClickOutside } from "@/customHooks/useClickOutside";
 import {
   markAlertAsRead,
   markAllAlertsAsRead,
   searchUserAlerts,
 } from "@/functions/fnApiUser";
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
 import Button from "@/modules/button";
 import FontSearch from "@/modules/font/fontSearch";
 import { ISearchUserAlertsRes } from "@/types/userTypes";
@@ -16,17 +17,25 @@ import { signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type MouseEvent,
-  type RefObject,
-} from "react";
+import { useCallback, useRef, useState, type ChangeEvent } from "react";
 import { useCookies } from "react-cookie";
 import Motion from "./motion";
+
+/**
+ * =====================================================================
+ *  인터페이스 선언부
+ * =====================================================================
+ */
+interface IAlertItemProps {
+  alert: IAlert;
+  onRead: (alertId: number, alertRead: boolean) => void;
+}
+
+interface IProps {
+  deviceType: "WINDOWS" | "MAC" | "IOS" | "AOS" | null;
+  theme?: string | null;
+  user?: ISessionUser;
+}
 
 /**
  * =====================================================================
@@ -115,45 +124,6 @@ const ADMIN_LINKS = [
 ];
 
 /**
- * =====================================================================
- *  유틸 선언부
- * =====================================================================
- */
-/**
- * 눌림 효과 이벤트 묶음
- */
-const pressEvents = (scale: number) => ({
-  onMouseDown: (e: MouseEvent<HTMLElement>) => onMouseDown(e, scale, true),
-  onMouseUp,
-  onMouseOut,
-});
-
-/**
- * =====================================================================
- *  커스텀 훅 선언부
- * =====================================================================
- */
-/**
- * 영역 외 클릭 감지 (활성화되어 있을 때만 리스너 등록)
- */
-function useClickOutside(
-  ref: RefObject<HTMLElement | null>,
-  active: boolean,
-  onClose: () => void,
-): void {
-  useEffect(() => {
-    if (!active) return;
-
-    const handlePointerDown = (e: PointerEvent): void => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [ref, active, onClose]);
-}
-
-/**
  * 유저 알림 무한 조회
  */
 function useAlerts(user?: ISessionUser) {
@@ -185,11 +155,6 @@ function useAlerts(user?: ISessionUser) {
     ) ?? false;
 
   return { ...query, alerts, hasUnread };
-}
-
-interface IAlertItemProps {
-  alert: IAlert;
-  onRead: (alertId: number, alertRead: boolean) => void;
 }
 
 /**
@@ -243,23 +208,19 @@ function AlertItem({ alert, onRead }: IAlertItemProps) {
   );
 }
 
-interface IProps {
-  deviceType: "WINDOWS" | "MAC" | "IOS" | "AOS" | null;
-  theme?: string | null;
-  user?: ISessionUser;
-}
-
 /**
  * 헤더 컴포넌트
  */
-export default function Header(props: IProps) {
+export default function Header({
+  deviceType,
+  theme: defaultTheme,
+  user,
+}: IProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
    * =====================================================================
    */
-  // props
-  const { deviceType, theme: defaultTheme, user } = props;
   // 경로
   const pathname = usePathname();
   // 메인페이지 여부
@@ -398,27 +359,18 @@ export default function Header(props: IProps) {
    * =====================================================================
    */
   // 팝업 외 영역 클릭 시 닫기
-  useClickOutside(refMenu, isMenuActive, closeMenu);
-  useClickOutside(refAlert, isAlertActive, closeAlert);
-
-  // 메뉴가 열려 있을 때 스크롤하면 닫기
-  useEffect(() => {
-    if (!isMenuActive) return;
-
-    window.addEventListener("scroll", closeMenu, { passive: true });
-    return () => window.removeEventListener("scroll", closeMenu);
-  }, [isMenuActive, closeMenu]);
-
-  // 폰트 검색 팝업이 열려 있는 동안 body 스크롤 잠금
-  useEffect(() => {
-    if (!isSearchActive) return;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [isSearchActive]);
+  useClickOutside({
+    refs: refMenu,
+    active: isMenuActive,
+    onClose: closeMenu,
+    closeOnScroll: true,
+  });
+  useClickOutside({
+    refs: refAlert,
+    active: isAlertActive,
+    onClose: closeAlert,
+    closeOnScroll: true,
+  });
 
   return (
     <>

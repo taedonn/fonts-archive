@@ -7,14 +7,7 @@ interface IProps {
   user: IUser;
 }
 
-export default function UserSendEmailPage(props: IProps) {
-  /**
-   * =====================================================================
-   *  지역변수 선언부
-   * =====================================================================
-   */
-  const { user } = props;
-
+export default function UserSendEmailPage({ user }: IProps) {
   /**
    * 회원가입 검증 이메일 재발송
    * @returns {Promise<void>}

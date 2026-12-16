@@ -4,9 +4,8 @@ import React from "react";
 /**
  * 클라이언트 사이드에서 기기 유형 조회
  * 'WINDOWS' | 'MAC' | 'IOS' | 'AOS'
- * @returns {'WINDOWS' | 'MAC' | 'IOS' | 'AOS' | null}
  */
-export const getDeviceTypeClient = (): 'WINDOWS' | 'MAC' | 'IOS' | 'AOS' | null => {
+export const getDeviceTypeClient = (): TDeviceType => {
   if (typeof window !== 'undefined') {
     const ua = navigator.userAgent;
 
@@ -21,10 +20,8 @@ export const getDeviceTypeClient = (): 'WINDOWS' | 'MAC' | 'IOS' | 'AOS' | null 
 /**
  * 서버 사이드에서 기기 유형 조회
  * 'WINDOWS' | 'MAC' | 'IOS' | 'AOS'
- * @param {ReadonlyHeaders} headersList
- * @returns {'WINDOWS' | 'MAC' | 'IOS' | 'AOS' | null}
  */
-export const getDeviceTypeServer = (headersList: ReadonlyHeaders): 'WINDOWS' | 'MAC' | 'IOS' | 'AOS' | null => {
+export const getDeviceTypeServer = (headersList: ReadonlyHeaders): TDeviceType => {
   const ua = headersList.get('user-agent') || '';
 
   if (/Windows/i.test(ua)) return 'WINDOWS';
@@ -35,98 +32,89 @@ export const getDeviceTypeServer = (headersList: ReadonlyHeaders): 'WINDOWS' | '
 }
 
 /**
- * 객체를 쿼리스트링으로 변경
- * @param {{[key: string]: any}} params
- * @returns {string}
+ * 마우스 이벤트 묶음
  */
-export const objectToQueryString = (params: {[key: string]: any}): string => {
-  return `?${new URLSearchParams(params).toString()}`;
-}
+export const pressEvents = (scale?: number, enabled?: boolean) => ({
+  onMouseDown: (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.currentTarget as HTMLElement;
+    if (target && enabled !== false) {
+      target.style.transition = "0.2s";
+      if (scale) target.style.transform = `scale(${scale || 0.95})`;
+    }
+  },
+  onMouseUp: (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.currentTarget as HTMLElement;
+    if (target && enabled !== false) {
+      target.style.transform = "scale(1)";
+      target.style.transition = "0s";
+    }
+  },
+  onMouseOut: (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.currentTarget as HTMLElement;
+    if (target && enabled !== false) {
+      target.style.transform = "scale(1)";
+      target.style.transition = "0s";
+    }
+  },
+});
 
 /**
- * URI 변환 함수
- * @param {string} fontFamily
- * @returns {string}
+ * 사이드메뉴 마우스 이벤트 묶음
  */
-export const normalizeFontFamily = (fontFamily: string): string => {
-  return decodeURIComponent(fontFamily).replaceAll("+", " ");
-}
-
-/**
- * 마우스 클릭 시 줌인/아웃 이벤트
- * @param {React.MouseEvent} e
- * @param {number} scale
- * @param {boolean} enabled
- * @returns {void}
- */
-export const onMouseDown = (
-  e: React.MouseEvent,
-  scale: number,
-  enabled: boolean
-): void => {
-  const target = e.currentTarget as HTMLElement;
-  if (target && enabled) {
-    target.style.transition = "0.2s";
-    if (scale) target.style.transform = `scale(${scale})`;
+export const sideMenuPressEvents = () => ({
+  onMouseDown: (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.currentTarget as HTMLElement;
+    if (target) {
+      target.classList.remove(
+        "border-transparent",
+        "lg:hover:bg-theme-e",
+        "lg:hover:dark:bg-theme-d-4"
+      );
+      target.classList.add("border-theme-h-1", "dark:border-theme-f-8");
+    }
+  },
+  onMouseUp: (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.currentTarget as HTMLElement;
+    if (target) {
+      target.classList.remove("border-theme-h-1", "dark:border-theme-f-8");
+      target.classList.add(
+        "border-transparent",
+        "lg:hover:bg-theme-e",
+        "lg:hover:dark:bg-theme-d-4"
+      );
+    }
+  },
+  onMouseOut: (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.currentTarget as HTMLElement;
+    if (target) {
+      target.classList.remove("border-theme-h-1", "dark:border-theme-f-8");
+      target.classList.add(
+        "border-transparent",
+        "lg:hover:bg-theme-e",
+        "lg:hover:dark:bg-theme-d-4"
+      );
+    }
   }
-}
+});
 
 /**
- * 마우스 업 시 줌인 해제 이벤트
- * @param {React.MouseEvent} e
- * @returns {void}
+ * TextArea 높이 자동 조절
  */
-export const onMouseUp = (e: React.MouseEvent): void => {
-  const target = e.currentTarget as HTMLElement;
-  if (target) {
-    target.style.transform = "scale(1)";
-    target.style.transition = "0s";
-  }
-}
+export const resizeTextarea = (textarea: HTMLTextAreaElement): void => {
+  textarea.style.height = "0px";
+  textarea.style.height = `${textarea.scrollHeight + 4}px`;
+};
 
 /**
- * 마우스 다운 시 줌인 해제 이벤트
- * @param {React.MouseEvent} e
- * @returns {void}
+ * 요소 위치로 스크롤
  */
-export const onMouseOut = (e: React.MouseEvent): void => {
-  const target = e.currentTarget as HTMLElement;
-  if (target) {
-    target.style.transform = "scale(1)";
-    target.style.transition = "0s";
-  }
-}
+export const scrollToElement = (el: HTMLElement): void => {
+  window.scrollTo({ top: el.offsetTop, behavior: "smooth" });
+};
 
 /**
- * 마우스 클릭 시 스타일 변경 - 사이드 메뉴
- * @param {React.MouseEvent} e
- * @returns {void}
+ * 해당 ID의 입력 영역으로 스크롤
  */
-export const onSideMenuMouseDown = (e: React.MouseEvent): void => {
-  const target = e.currentTarget as HTMLElement;
-  if (target) {
-    target.classList.remove(
-      "border-transparent",
-      "lg:hover:bg-theme-e",
-      "lg:hover:dark:bg-theme-d-4"
-    );
-    target.classList.add("border-theme-h-1", "dark:border-theme-f-8");
-  }
-}
-
-/**
- * 마우스 클릭 해제 시 스타일 변경 - 사이드 메뉴
- * @param {React.MouseEvent} e
- * @returns {void}
- */
-export const onSideMenuMouseUp = (e: React.MouseEvent): void => {
-  const target = e.currentTarget as HTMLElement;
-  if (target) {
-    target.classList.remove("border-theme-h-1", "dark:border-theme-f-8");
-    target.classList.add(
-      "border-transparent",
-      "lg:hover:bg-theme-e",
-      "lg:hover:dark:bg-theme-d-4"
-    );
-  }
-}
+export const scrollToElementById = (id: string): void => {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" });
+};

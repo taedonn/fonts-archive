@@ -1,6 +1,6 @@
 import PostPage from "@/layout/postPage";
-import { normalizeFontFamily } from "@/libs/common";
 import prisma from "@/libs/prisma";
+import commUtil from "@/utils/commUtil";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
@@ -41,7 +41,7 @@ export default async function PostPageServerProvider({
   try {
     await connection();
     const { fontFamily } = await params;
-    fonts = await getFonts(normalizeFontFamily(fontFamily));
+    fonts = await getFonts(commUtil.normalizeFontFamily(fontFamily));
   } catch {
     notFound();
   }

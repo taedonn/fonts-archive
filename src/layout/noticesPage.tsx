@@ -1,41 +1,17 @@
 "use client";
 
 import { searchNotices } from "@/functions/fnApiNotices";
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
+import {
+  NOTICE_PAGE_AD_MOBILE,
+  NOTICE_PAGE_AD_PC,
+  NOTICE_TYPE_FILTERS,
+  NOTICE_TYPE_LABELS,
+} from "@/libs/constants";
 import AdSense from "@/modules/adSense";
 import SearchInput from "@/modules/searchInput";
 import dateUtil from "@/utils/dateUtil";
 import { useState } from "react";
-
-/**
- * =====================================================================
- *  상수 선언부
- * =====================================================================
- */
-// 공지 유형 탭
-const NOTICE_TYPES = [
-  { value: "all", label: "전체" },
-  { value: "service", label: "서비스" },
-  { value: "font", label: "폰트" },
-];
-
-// 공지 유형 표시명
-const NOTICE_TYPE_LABELS: Record<string, string> = {
-  service: "서비스",
-  font: "폰트",
-};
-
-// 구글 애드센스
-const AD_PC = {
-  style: "display: inline-block; width: 728px; height: 90px;",
-  client: "ca-pub-7819549426971576",
-  slot: "3707368535",
-};
-const AD_MOBILE = {
-  style: "display: inline-block; width: 300px; height: 100px;",
-  client: "ca-pub-7819549426971576",
-  slot: "1032069893",
-};
 
 /**
  * 공지사항 항목 컴포넌트
@@ -138,9 +114,7 @@ export default function NoticesPage({ notices }: IProps) {
       const res = await searchNotices({ text: e.currentTarget.value });
 
       if (res.ok && res.notices) setAllNotices(res.notices);
-    } catch (error) {
-      console.error("공지사항 검색에 실패했습니다.", error);
-    }
+    } catch {}
   };
 
   return (
@@ -164,12 +138,16 @@ export default function NoticesPage({ notices }: IProps) {
 
           {/* Google AdSense */}
           <div className="w-full flex">
-            <AdSense pc={AD_PC} mobile={AD_MOBILE} marginBottom={1.25} />
+            <AdSense
+              pc={NOTICE_PAGE_AD_PC}
+              mobile={NOTICE_PAGE_AD_MOBILE}
+              marginBottom={1.25}
+            />
           </div>
 
           {/* 공지 유형 */}
           <div className="flex items-center gap-1.5 mb-4">
-            {NOTICE_TYPES.map(({ value, label }) => (
+            {NOTICE_TYPE_FILTERS.map(({ value, label }) => (
               <div key={value}>
                 <input
                   onChange={() => setType(value)}
@@ -181,9 +159,7 @@ export default function NoticesPage({ notices }: IProps) {
                 />
                 <label
                   htmlFor={value}
-                  onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                  onMouseUp={onMouseUp}
-                  onMouseOut={onMouseOut}
+                  {...pressEvents(0.9)}
                   className={`${
                     type === value
                       ? "text-theme-w dark:text-theme-d-2 bg-theme-h-1 dark:bg-theme-f-8"
@@ -212,7 +188,11 @@ export default function NoticesPage({ notices }: IProps) {
 
           {/* Google AdSense */}
           <div className="w-full flex">
-            <AdSense pc={AD_PC} mobile={AD_MOBILE} marginTop={1} />
+            <AdSense
+              pc={NOTICE_PAGE_AD_PC}
+              mobile={NOTICE_PAGE_AD_MOBILE}
+              marginTop={1}
+            />
           </div>
         </div>
       </div>

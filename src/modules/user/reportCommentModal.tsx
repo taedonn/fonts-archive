@@ -1,22 +1,35 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { useClickOutside } from "@/customHooks/useClickOutside";
+import { pressEvents } from "@/libs/common";
 import Button from "@/modules/button";
 import { ISearchFontDetailComments } from "@/types/fontTypes";
 import { AnimatePresence } from "motion/react";
-import React, {
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-  useTransition,
-} from "react";
+import React, { useEffectEvent, useRef, useState, useTransition } from "react";
 import { reportComment } from "../../functions/fnApiUser";
 import Motion from "../motion";
 
-type ReportType = "nickname" | "politics" | "swearing" | "etc";
+/**
+ * =====================================================================
+ *  인터페이스 선언부
+ * =====================================================================
+ */
+interface IProps {
+  display: boolean;
+  close: () => void;
+  font_id: number;
+  user?: ISessionUser;
+  comment_id: number;
+  comment_user_no: number;
+  update: (comments: ISearchFontDetailComments[]) => void;
+}
 
-const INITIAL_REPORT_TYPES: Record<ReportType, boolean> = {
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+const INITIAL_REPORT_TYPES: Record<string, boolean> = {
   nickname: false,
   politics: false,
   swearing: false,
@@ -24,7 +37,7 @@ const INITIAL_REPORT_TYPES: Record<ReportType, boolean> = {
 };
 
 const REPORT_TYPE_OPTIONS: {
-  name: ReportType;
+  name: string;
   label: string;
   description: string;
 }[] = [
@@ -49,16 +62,6 @@ const REPORT_TYPE_OPTIONS: {
     description: "자세한 사유는 상세 입력칸에 적어주세요.",
   },
 ];
-
-interface IProps {
-  display: boolean;
-  close: () => void;
-  font_id: number;
-  user?: ISessionUser;
-  comment_id: number;
-  comment_user_no: number;
-  update: (comments: ISearchFontDetailComments[]) => void;
-}
 
 export default function ReportCommentModal({
   display,
@@ -161,15 +164,6 @@ export default function ReportCommentModal({
   };
 
   /**
-   * 모달 외부 클릭 (항상 최신 상태 참조, effect 재구독 없음)
-   */
-  const onClickOutside = useEffectEvent((e: MouseEvent): void => {
-    if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
-      reportClose();
-    }
-  });
-
-  /**
    * 키보드 이벤트 (항상 최신 상태 참조, effect 재구독 없음)
    */
   const onKeydown = useEffectEvent((e: KeyboardEvent): void => {
@@ -194,34 +188,15 @@ export default function ReportCommentModal({
   });
 
   /**
-   * =====================================================================
-   *  useEffect 선언부
-   * =====================================================================
+   * 영역 외 클릭 감지
    */
-  // 이벤트 리스너 등록
-  useEffect(() => {
-    if (!display) return;
-
-    document.addEventListener("mousedown", onClickOutside);
-    window.addEventListener("keydown", onKeydown);
-
-    return () => {
-      document.removeEventListener("mousedown", onClickOutside);
-      window.removeEventListener("keydown", onKeydown);
-    };
-  }, [display]);
-
-  // 모달이 열려 있는 동안 body 스크롤 잠금
-  useEffect(() => {
-    if (!display) return;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [display]);
+  useClickOutside({
+    refs: modalRef,
+    active: display,
+    onClose: reportClose,
+    onKeydown: onKeydown,
+    blockScrollOnActive: true,
+  });
 
   return (
     <AnimatePresence>
@@ -241,9 +216,7 @@ export default function ReportCommentModal({
               <button
                 type="button"
                 onClick={reportClose}
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.9)}
                 aria-label="닫기"
                 className="w-8 h-8 absolute right-3 top-3 rounded-full text-theme-2 dark:text-theme-w hover:bg-theme-d hover:dark:bg-theme-d-6"
               >

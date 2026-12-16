@@ -1,14 +1,19 @@
 "use client";
 
 import { searchFontsByKeyword } from "@/functions/fnApiFont";
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Motion from "../motion";
 
+/**
+ * =====================================================================
+ *  인터페이스 선언부
+ * =====================================================================
+ */
 interface IFontResult {
   code: number;
   name: string;
@@ -16,44 +21,11 @@ interface IFontResult {
   font_family: string;
 }
 
-/**
- * =====================================================================
- *  커스텀 훅 선언부
- * =====================================================================
- */
-/**
- * 폰트 상세 페이지 경로
- */
-const getFontHref = (font: IFontResult): string => {
-  return `/post/${font.font_family.replaceAll(" ", "+")}`;
-};
-
-/**
- * 값 변경을 delay(ms) 만큼 늦춰서 반환 (디바운스)
- */
-function useDebouncedValue<T>(value: T, delay: number): T {
-  const [debounced, setDebounced] = useState<T>(value);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-
-  return debounced;
-}
-
-/**
- * 항상 최신 값을 가리키는 ref 반환
- * - props로 받은 콜백이 매 렌더링마다 바뀌어도 effect를 재실행하지 않기 위해 사용
- */
-function useLatest<T>(value: T): React.RefObject<T> {
-  const ref = useRef<T>(value);
-
-  useEffect(() => {
-    ref.current = value;
-  });
-
-  return ref;
+interface IProps {
+  deviceType: TDeviceType;
+  isSearchActive: boolean;
+  handleOpen: () => void;
+  handleClose: () => void;
 }
 
 /**
@@ -72,9 +44,9 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
    *  useState 선언부
    * =====================================================================
    */
-  // 입력값 (즉시 반영) / 검색 키워드 (입력 후 500ms 뒤 반영)
+  // 입력값 (즉시 반영) / 검색 키워드 (입력 후 DEBOUNCE 뒤 반영)
   const [input, setInput] = useState<string>("");
-  const keyword = useDebouncedValue(input.trim(), 500);
+  const [keyword, setKeyword] = useState<string>("");
   // 활성화된 폰트 인덱스
   const [activeIdx, setActiveIdx] = useState<number>(0);
   // 이전 키워드 (키워드 변경 감지용)
@@ -85,6 +57,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
    *  useRef 선언부
    * =====================================================================
    */
+  const trimmedInput = input.trim();
   const outsideRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLAnchorElement>(null);
   // 방향키 누름 여부 (스크롤로 인한 마우스오버가 활성 항목을 덮어쓰는 것 방지)
@@ -101,34 +74,49 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
    *  useQuery 선언부
    * =====================================================================
    */
-  const { isFetching, data } = useQuery({
+  const { isLoading, isError, data } = useQuery({
     queryKey: ["searchFontsByKeyword", keyword],
-    queryFn: async (): Promise<IFontResult[] | null> => {
-      try {
-        const res = await searchFontsByKeyword({ keyword });
-        if (res.ok) return res.fonts || [];
-      } catch {}
+    queryFn: async (): Promise<IFontResult[]> => {
+      const res = await searchFontsByKeyword({ keyword });
 
-      return null;
+      // 실패는 에러로 던져서 성공 결과처럼 캐시되지 않게 함
+      if (!res.ok) throw new Error("폰트 검색에 실패했습니다.");
+
+      return res.fonts || [];
     },
     enabled: keyword !== "",
     staleTime: 60 * 1000,
+    retry: 1,
     refetchOnWindowFocus: false,
   });
 
-  // 검색 결과 수 (캐시된 결과를 불러와도 항상 정확)
-  const total = data?.length ?? 0;
+  // 최신 값 유지 (키보드/외부 클릭 리스너를 한 번만 등록하기 위함)
+  const latestRef = useRef({ data, activeIdx, onClose });
 
   /**
    * =====================================================================
    *  useEffect 선언부
    * =====================================================================
    */
+  // 최신 값 동기화 (아래 리스너 이펙트보다 먼저 선언)
+  useEffect(() => {
+    latestRef.current = { data, activeIdx, onClose };
+  });
+
+  // 입력 디바운스: 입력이 멈춘 뒤 키워드 반영
+  useEffect(() => {
+    const timer = setTimeout(() => setKeyword(trimmedInput), 500);
+    return () => clearTimeout(timer);
+  }, [trimmedInput]);
+
   // 키보드 제어: 방향키 이동 / Enter 이동 / Esc 닫기
   useEffect(() => {
     const handleKeydown = (e: KeyboardEvent): void => {
       // 한글 입력(조합) 중 keydown이 두 번 실행되는 현상 방지
       if (e.isComposing) return;
+
+      const { data, onClose } = latestRef.current;
+      const total = data?.length ?? 0;
 
       switch (e.key) {
         case "Escape":
@@ -136,33 +124,46 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
           break;
         case "ArrowUp":
           isArrowKeyDown.current = true;
-          setActiveIdx((idx) => (idx > 0 ? idx - 1 : idx));
+          if (total > 0) setActiveIdx((idx) => (idx > 0 ? idx - 1 : total - 1));
           e.preventDefault();
           break;
         case "ArrowDown":
           isArrowKeyDown.current = true;
-          setActiveIdx((idx) => (idx < total - 1 ? idx + 1 : 0));
+          if (total > 0) setActiveIdx((idx) => (idx < total - 1 ? idx + 1 : 0));
           e.preventDefault();
           break;
         case "Enter": {
-          const font = data?.[activeIdx];
-          if (font) router.push(getFontHref(font));
+          // 링크/버튼에 포커스가 있으면 해당 요소의 기본 동작에 맡김
+          if (e.target instanceof HTMLElement && e.target.closest("a, button"))
+            break;
+
+          const font = data?.[latestRef.current.activeIdx];
+
+          if (font) {
+            router.push(
+              `/post/${encodeURIComponent(font.font_family).replaceAll("%20", "+")}`,
+            );
+            onClose();
+          }
           break;
         }
       }
     };
 
-    const handleKeyup = (): void => {
+    const resetArrowKey = (): void => {
       isArrowKeyDown.current = false;
     };
 
     window.addEventListener("keydown", handleKeydown);
-    window.addEventListener("keyup", handleKeyup);
+    window.addEventListener("keyup", resetArrowKey);
+    // 키를 누른 채 창 포커스를 잃어도 상태가 남지 않도록 초기화
+    window.addEventListener("blur", resetArrowKey);
     return () => {
       window.removeEventListener("keydown", handleKeydown);
-      window.removeEventListener("keyup", handleKeyup);
+      window.removeEventListener("keyup", resetArrowKey);
+      window.removeEventListener("blur", resetArrowKey);
     };
-  }, [data, total, activeIdx, onClose, router]);
+  }, [router]);
 
   // 검색 영역 외 클릭 시 닫기
   useEffect(() => {
@@ -171,22 +172,28 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
         outsideRef.current &&
         !outsideRef.current.contains(e.target as Node)
       ) {
-        onClose();
+        latestRef.current.onClose();
       }
     };
 
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [onClose]);
+  }, []);
 
-  // 활성 항목이 목록 영역 밖에 있으면 보이는 위치까지 스크롤
+  // 방향키로 이동한 활성 항목이 목록 영역 밖에 있으면 보이는 위치까지 스크롤
+  // (마우스 호버로 활성화될 때는 스크롤하지 않음: 가장자리 항목 호버 시 연쇄 스크롤 방지)
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: "nearest" });
+    if (isArrowKeyDown.current) {
+      activeRef.current?.scrollIntoView({ block: "nearest" });
+    }
   }, [activeIdx]);
 
   return (
     <div
       ref={outsideRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="폰트 검색"
       className="w-full lg:w-180 relative rounded-lg drop-shadow-default dark:drop-shadow-dark bg-theme-w dark:bg-theme-d-2"
     >
       <div className="w-full flex flex-col">
@@ -197,10 +204,13 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
             onChange={(e) => setInput(e.target.value)}
             type="text"
             placeholder="폰트 검색하기..."
+            aria-label="폰트 검색"
             autoFocus
             className="w-full h-full leading-none placeholder-theme-5 dark:placeholder-theme-d-c bg-transparent"
           />
           <button
+            type="button"
+            aria-label="닫기"
             onClick={onClose}
             className="w-8 h-8 absolute right-3 top-1/2 -translate-y-1/2 rounded-full hover:bg-theme-e hover:dark:bg-theme-d-3"
           >
@@ -210,9 +220,13 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="w-full min-h-30 lg:min-h-37.5 relative">
-          {isFetching ? (
+          {isLoading ? (
             <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center">
               <span className="loader w-9 h-9 border-2 border-theme-h-e dark:border-theme-d-9 border-b-theme-h-1 dark:border-b-theme-f-8"></span>
+            </div>
+          ) : isError ? (
+            <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center tlg:text-sm text-theme-5 dark:text-theme-d-c">
+              검색에 실패했습니다. 잠시 후 다시 시도해 주세요.
             </div>
           ) : !data ? (
             <div className="w-full h-full absolute left-0 top-0 flex justify-center items-center tlg:text-sm text-theme-5 dark:text-theme-d-c">
@@ -240,15 +254,14 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                 {data.map((font, idx) => (
                   <Link
                     key={font.code}
-                    href={getFontHref(font)}
+                    href={`/post/${encodeURIComponent(font.font_family).replaceAll("%20", "+")}`}
                     id={activeIdx === idx ? "active" : undefined}
                     ref={activeIdx === idx ? activeRef : null}
+                    onClick={onClose}
                     onMouseOver={() => {
                       if (!isArrowKeyDown.current) setActiveIdx(idx);
                     }}
-                    onMouseDown={(e) => onMouseDown(e, 0.95, true)}
-                    onMouseUp={onMouseUp}
-                    onMouseOut={onMouseOut}
+                    {...pressEvents()}
                     className="px-4 mt-2.5 first:mt-0 w-full h-12 lg:h-16 gap-3 relative flex items-center rounded-lg bg-theme-f dark:bg-theme-d-3 cursor-pointer"
                   >
                     <div className="when-active-1 w-6 h-6 rounded-md flex justify-center items-center bg-theme-e dark:bg-theme-d-4">
@@ -281,31 +294,46 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
 /**
  * 메인 컴포넌트
  */
-interface IProps {
-  deviceType: "WINDOWS" | "MAC" | "IOS" | "AOS" | null;
-  isSearchActive: boolean;
-  handleOpen: () => void;
-  handleClose: () => void;
-}
-
-export default function FontSearch(props: IProps) {
+export default function FontSearch({
+  deviceType,
+  isSearchActive,
+  handleOpen,
+  handleClose,
+}: IProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
    * =====================================================================
    */
-  const { deviceType, isSearchActive, handleOpen, handleClose } = props;
   const pathname = usePathname();
+
+  /**
+   * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
   // 부모가 매 렌더링마다 새 함수를 넘겨도 effect가 재실행되지 않도록 최신 값만 참조
-  const openRef = useLatest(handleOpen);
-  const closeRef = useLatest(handleClose);
-  const close = useCallback(() => closeRef.current(), [closeRef]);
+  const openRef = useRef<() => void>(handleOpen);
+  const closeRef = useRef<() => void>(handleClose);
+  // 이전 경로 (경로 변경 감지용)
+  const prevPathnameRef = useRef<string>(pathname);
+
+  // 참조가 고정된 닫기 함수 (SearchDialog에 전달)
+  const close = useCallback((): void => {
+    closeRef.current();
+  }, []);
 
   /**
    * =====================================================================
    *  useEffect 선언부
    * =====================================================================
    */
+  // 최신 콜백 동기화 (아래 이펙트들보다 먼저 선언)
+  useEffect(() => {
+    openRef.current = handleOpen;
+    closeRef.current = handleClose;
+  });
+
   // 단축키로 검색 팝업 열기: Mac은 Cmd + K, 그 외는 Ctrl + K
   useEffect(() => {
     const handleKeydown = (e: KeyboardEvent): void => {
@@ -322,12 +350,26 @@ export default function FontSearch(props: IProps) {
 
     window.addEventListener("keydown", handleKeydown);
     return () => window.removeEventListener("keydown", handleKeydown);
-  }, [deviceType, openRef]);
+  }, [deviceType]);
 
-  // 페이지 이동 시 닫기
+  // 페이지 이동 시 닫기 (경로가 실제로 바뀐 경우에만, 최초 마운트에서는 실행하지 않음)
   useEffect(() => {
+    if (prevPathnameRef.current === pathname) return;
+
+    prevPathnameRef.current = pathname;
     closeRef.current();
-  }, [pathname, closeRef]);
+  }, [pathname]);
+
+  // 폰트 검색 팝업이 열려 있는 동안 body 스크롤 잠금
+  useEffect(() => {
+    if (!isSearchActive) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isSearchActive]);
 
   return (
     <AnimatePresence>

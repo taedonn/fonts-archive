@@ -1,8 +1,9 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
 import { ADMIN_NOTICE_FILTERS } from "@/libs/constants";
 import SearchInput from "@/modules/searchInput";
+import commUtil from "@/utils/commUtil";
 import dateUtil from "@/utils/dateUtil";
 import { Pagination } from "@mui/material";
 import Link from "next/link";
@@ -11,39 +12,31 @@ import { useTransition } from "react";
 
 /**
  * =====================================================================
- *  유틸 선언부
+ *  인터페이스 선언부
  * =====================================================================
- */
-/**
- * 공지 목록 URL 생성 (기본값인 항목은 쿼리스트링에서 생략)
- */
-const buildUrl = ({
-  page = 1,
-  filter = "all",
-  search = "",
-}: {
-  page?: number;
-  filter?: string;
-  search?: string;
-}): string => {
-  const params = new URLSearchParams();
-
-  if (page !== 1) params.set("page", String(page));
-  if (filter !== "all") params.set("filter", filter);
-  if (search !== "") params.set("search", search);
-
-  const queryString = params.toString();
-
-  return `/admin/notices/list${queryString === "" ? "" : `?${queryString}`}`;
-};
-
-/**
- * 공지사항 항목 컴포넌트
  */
 interface INoticeItemProps {
   notice: INotice;
 }
 
+interface IProps {
+  page: number;
+  filter: string;
+  search: string;
+  count?: number;
+  list?: INotice[];
+}
+
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+const URL = "/admin/notices/list";
+
+/**
+ * 공지사항 항목 컴포넌트
+ */
 function NoticeItem({ notice }: INoticeItemProps) {
   return (
     <div className="px-6 py-4 relative rounded-lg bg-theme-f dark:bg-theme-d-3">
@@ -70,14 +63,6 @@ function NoticeItem({ notice }: INoticeItemProps) {
 /**
  * 메인 컴포넌트
  */
-interface IProps {
-  page: number;
-  filter: string;
-  search: string;
-  count?: number;
-  list?: INotice[];
-}
-
 export default function AdminNoticesListPage({
   page,
   filter,
@@ -108,9 +93,30 @@ export default function AdminNoticesListPage({
     filter?: string;
     search?: string;
   }): void => {
-    const nextUrl = buildUrl(nextQuery);
+    const {
+      page: nextPage,
+      filter: nextFilter,
+      search: nextSearch,
+    } = nextQuery;
 
-    if (nextUrl === buildUrl({ page, filter, search })) return;
+    const nextUrl = commUtil.buildUrl({
+      url: URL,
+      page: nextPage,
+      filter: nextFilter,
+      search: nextSearch,
+    });
+
+    if (
+      nextUrl ===
+      commUtil.buildUrl({
+        url: URL,
+        page: page,
+        filter,
+        search,
+      })
+    ) {
+      return;
+    }
 
     startTransition(() => {
       router.push(nextUrl);
@@ -172,9 +178,7 @@ export default function AdminNoticesListPage({
               key={option.value}
               type="button"
               onClick={() => handleFilterChange(option.value)}
-              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
+              {...pressEvents(0.9)}
               className={`${
                 filter === option.value
                   ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"

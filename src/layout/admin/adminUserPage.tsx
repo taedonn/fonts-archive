@@ -1,8 +1,9 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents, scrollToElement } from "@/libs/common";
 import Button from "@/modules/button";
 import TextInput from "@/modules/textInput";
+import commUtil from "@/utils/commUtil";
 import { Switch } from "@mui/material";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,15 +12,16 @@ import { adminUpdateUserInfo } from "../../functions/fnApiAdmin";
 
 /**
  * =====================================================================
- *  타입 선언부
+ *  인터페이스 선언부
  * =====================================================================
  */
-type TAlertStatus = "" | "success" | "fail";
-type TFieldAlert = "" | "empty";
+interface IAlertBannerProps {
+  status: string;
+  onClose: () => void;
+}
 
-interface IStateMsg {
-  state: TFieldAlert;
-  msg: string;
+interface IProps {
+  user: IUser;
 }
 
 /**
@@ -27,12 +29,6 @@ interface IStateMsg {
  *  상수 선언부
  * =====================================================================
  */
-// 기본 프로필 이미지 개수
-const PROFILE_IMG_COUNT = 6;
-
-// 복사 완료 표시 유지 시간(ms)
-const COPY_FEEDBACK_MS = 1000;
-
 const USER_NAME_STATE_MSG: IStateMsg[] = [
   { state: "", msg: "" },
   { state: "empty", msg: "유저 이름을 올바르게 입력해 주세요." },
@@ -49,31 +45,8 @@ const USER_PW_STATE_MSG: IStateMsg[] = [
 ];
 
 /**
- * =====================================================================
- *  유틸 선언부
- * =====================================================================
- */
-/**
- * 1 이상 max 이하의 랜덤 정수
- */
-const getRandomInt = (max: number): number =>
-  Math.floor(Math.random() * max) + 1;
-
-/**
- * 요소 위치로 스크롤
- */
-const scrollToElement = (el: HTMLElement): void => {
-  window.scrollTo({ top: el.offsetTop, behavior: "smooth" });
-};
-
-/**
  * 결과 알럿 배너 컴포넌트
  */
-interface IAlertBannerProps {
-  status: TAlertStatus;
-  onClose: () => void;
-}
-
 const AlertBanner = memo(function AlertBanner({
   status,
   onClose,
@@ -117,10 +90,6 @@ const AlertBanner = memo(function AlertBanner({
   );
 });
 
-interface IProps {
-  user: IUser;
-}
-
 export default function AdminUserPage({ user }: IProps) {
   /**
    * =====================================================================
@@ -139,12 +108,11 @@ export default function AdminUserPage({ user }: IProps) {
    */
   const [profileImg, setProfileImg] = useState<string>(user.profile_img);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [alertStatus, setAlertStatus] = useState<TAlertStatus>("");
-  const [userNameAlert, setUserNameAlert] = useState<TFieldAlert>("");
-  const [userNameReportAlert, setUserNameReportAlert] =
-    useState<TFieldAlert>("");
-  const [userPwAlert, setUserPwAlert] = useState<TFieldAlert>("");
-  const [emailTokenAlert, setEmailTokenAlert] = useState<TFieldAlert>("");
+  const [alertStatus, setAlertStatus] = useState<string>("");
+  const [userNameAlert, setUserNameAlert] = useState<string>("");
+  const [userNameReportAlert, setUserNameReportAlert] = useState<string>("");
+  const [userPwAlert, setUserPwAlert] = useState<string>("");
+  const [emailTokenAlert, setEmailTokenAlert] = useState<string>("");
   const [emailCnfm, setEmailCnfm] = useState<boolean>(user.user_email_confirm);
   const [isCopied, setIsCopied] = useState<boolean>(false);
 
@@ -200,7 +168,7 @@ export default function AdminUserPage({ user }: IProps) {
     ) as HTMLInputElement | null;
 
     // 닉네임 변경 및 신고 수 0으로 초기화
-    if (name) name.value = `부적절한 닉네임 ${getRandomInt(100)}`;
+    if (name) name.value = `부적절한 닉네임 ${commUtil.getRandomInt(100)}`;
     if (report) report.value = "0";
 
     // 값을 채웠으므로 빈 값 알럿 해제
@@ -229,7 +197,7 @@ export default function AdminUserPage({ user }: IProps) {
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = setTimeout(() => {
       setIsCopied(false);
-    }, COPY_FEEDBACK_MS);
+    }, 1000);
   };
 
   /**
@@ -253,7 +221,7 @@ export default function AdminUserPage({ user }: IProps) {
    */
   const handleProfileImgChange = (): void => {
     setProfileImg(
-      `/fonts-archive-base-profile-img-${getRandomInt(PROFILE_IMG_COUNT)}.svg`,
+      `/fonts-archive-base-profile-img-${commUtil.getRandomInt(6)}.svg`,
     );
   };
 
@@ -379,9 +347,7 @@ export default function AdminUserPage({ user }: IProps) {
               <button
                 type="button"
                 onClick={handleProfileImgChange}
-                onMouseDown={(e) => onMouseDown(e, 0.95, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents()}
                 className="group absolute top-0 -right-1 w-7 h-7 rounded-full bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
               >
                 <i className="text-sm duration-200 group-hover:rotate-90 fa-solid fa-rotate"></i>
@@ -415,9 +381,7 @@ export default function AdminUserPage({ user }: IProps) {
             <button
               type="button"
               onClick={handleBadNickname}
-              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
+              {...pressEvents(0.9)}
               className="text-sm font-medium rounded-full px-4 py-1.5 ml-3 bg-theme-h-1 dark:bg-theme-f-8 hover:bg-theme-h-0 hover:dark:bg-theme-f-9 text-theme-w dark:text-theme-d-2"
             >
               부적절한 닉네임

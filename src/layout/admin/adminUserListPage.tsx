@@ -1,8 +1,9 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
 import { ADMIN_USER_FILTERS } from "@/libs/constants";
 import SearchInput from "@/modules/searchInput";
+import commUtil from "@/utils/commUtil";
 import dateUtil from "@/utils/dateUtil";
 import { Pagination } from "@mui/material";
 import Link from "next/link";
@@ -11,39 +12,31 @@ import { useTransition } from "react";
 
 /**
  * =====================================================================
- *  유틸 선언부
+ *  인터페이스 선언부
  * =====================================================================
- */
-/**
- * 유저 목록 URL 생성 (기본값인 항목은 쿼리스트링에서 생략)
- */
-const buildUrl = ({
-  page = 1,
-  filter = "date",
-  search = "",
-}: {
-  page?: number;
-  filter?: string;
-  search?: string;
-}): string => {
-  const params = new URLSearchParams();
-
-  if (page !== 1) params.set("page", String(page));
-  if (filter !== "date") params.set("filter", filter);
-  if (search !== "") params.set("search", search);
-
-  const queryString = params.toString();
-
-  return `/admin/user/list${queryString === "" ? "" : `?${queryString}`}`;
-};
-
-/**
- * 유저 항목 컴포넌트
  */
 interface IUserItemProps {
   user: IUser;
 }
 
+interface IProps {
+  page: number;
+  filter: string;
+  search: string;
+  count?: number;
+  list?: IUser[];
+}
+
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+const URL = "/admin/user/list";
+
+/**
+ * 유저 항목 컴포넌트
+ */
 function UserItem({ user }: IUserItemProps) {
   return (
     <div className="px-6 py-4 relative rounded-lg bg-theme-f dark:bg-theme-d-3">
@@ -68,14 +61,9 @@ function UserItem({ user }: IUserItemProps) {
   );
 }
 
-interface IProps {
-  page: number;
-  filter: string;
-  search: string;
-  count?: number;
-  list?: IUser[];
-}
-
+/**
+ * 메인 컴포넌트
+ */
 export default function AdminUserListPage({
   page,
   filter,
@@ -106,9 +94,31 @@ export default function AdminUserListPage({
     filter?: string;
     search?: string;
   }): void => {
-    const nextUrl = buildUrl(nextQuery);
+    const {
+      page: nextPage,
+      filter: nextFilter,
+      search: nextSearch,
+    } = nextQuery;
 
-    if (nextUrl === buildUrl({ page, filter, search })) return;
+    const nextUrl = commUtil.buildUrl({
+      url: URL,
+      page: nextPage,
+      filter: nextFilter,
+      defaultFilter: "date",
+      search: nextSearch,
+    });
+
+    if (
+      nextUrl ===
+      commUtil.buildUrl({
+        url: URL,
+        page,
+        filter,
+        defaultFilter: "date",
+        search,
+      })
+    )
+      return;
 
     startTransition(() => {
       router.push(nextUrl);
@@ -166,9 +176,7 @@ export default function AdminUserListPage({
               key={option.value}
               type="button"
               onClick={() => handleFilterChange(option.value)}
-              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
+              {...pressEvents(0.9)}
               className={`${
                 filter === option.value
                   ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"

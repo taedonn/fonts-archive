@@ -1,5 +1,5 @@
-import { objectToQueryString } from "@/libs/common";
 import { ISearchFontsByGroupReq, ISearchFontsByGroupRes, ISearchFontsByKeywordReq, ISearchFontsByKeywordRes, ISearchFontsReq, ISearchFontsRes, IUpdateViewReq } from "@/types/fontTypes";
+import commUtil from "@/utils/commUtil";
 
 /**
  * 폰트 목록 조회 API
@@ -21,7 +21,7 @@ export const searchFonts = async (params: ISearchFontsReq): Promise<ISearchFonts
  * @returns {Promise<ISearchFontsByKeywordRes>}
  */
 export const searchFontsByKeyword = async (params: ISearchFontsByKeywordReq): Promise<ISearchFontsByKeywordRes> => {
-  const queryString = objectToQueryString(params);
+  const queryString = commUtil.objectToQueryString(params);
   const res = await fetch("/api/font/searchFontsByKeyword" + queryString, {
     method: "GET",
     headers: { "Content-Type": "application/json" },
@@ -35,7 +35,7 @@ export const searchFontsByKeyword = async (params: ISearchFontsByKeywordReq): Pr
  * @returns {Promise<ISearchFontsByGroupRes>}
  */
 export const searchFontsByGroup = async (params: ISearchFontsByGroupReq): Promise<ISearchFontsByGroupRes> => {
-  const queryString = objectToQueryString(params);
+  const queryString = commUtil.objectToQueryString(params);
   const res = await fetch("/api/font/searchFontsByGroup" + queryString, {
     method: "GET",
     headers: { "Content-Type": "application/json" },

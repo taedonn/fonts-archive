@@ -1,6 +1,7 @@
 "use client";
 
 import { issueCreateIssue, issueUploadImg } from "@/functions/fnApiIssue";
+import { scrollToElementById } from "@/libs/common";
 import {
   EMAIL_PATTERN,
   ISSUE_PAGE_AD_MOBILE,
@@ -10,7 +11,6 @@ import {
 import Button from "@/modules/button";
 import TextArea from "@/modules/textArea";
 import TextInput from "@/modules/textInput";
-import commUtil from "@/utils/commUtil";
 import imageCompression from "browser-image-compression";
 import Image from "next/image";
 import React, { useRef, useState, useTransition } from "react";
@@ -76,8 +76,6 @@ export default function IssuePage() {
    */
   /**
    * 입력값 변경 (값 저장 + 경고 문구 제거)
-   * @param {FieldName} field
-   * @returns {(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void}
    */
   const handleFieldChange =
     (field: string) =>
@@ -117,25 +115,25 @@ export default function IssuePage() {
 
     if (title.trim() === "") {
       setAlerts((prev) => ({ ...prev, title: "empty" }));
-      commUtil.scrollToField("title");
+      scrollToElementById("title");
       return false;
     }
 
     if (email.trim() === "") {
       setAlerts((prev) => ({ ...prev, email: "empty" }));
-      commUtil.scrollToField("email");
+      scrollToElementById("email");
       return false;
     }
 
     if (!EMAIL_PATTERN.test(email)) {
       setAlerts((prev) => ({ ...prev, email: "invalid" }));
-      commUtil.scrollToField("email");
+      scrollToElementById("email");
       return false;
     }
 
     if (content.trim() === "") {
       setAlerts((prev) => ({ ...prev, content: "empty" }));
-      commUtil.scrollToField("content");
+      scrollToElementById("content");
       return false;
     }
 

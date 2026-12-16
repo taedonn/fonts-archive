@@ -1,9 +1,15 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
+import {
+  USER_COMMENT_FILTERS,
+  USER_COMMENTS_PAGE_AD_MOBILE,
+  USER_COMMENTS_PAGE_AD_PC,
+} from "@/libs/constants";
 import AdSense from "@/modules/adSense";
 import SearchInput from "@/modules/searchInput";
 import DeleteCommentModal from "@/modules/user/deleteCommentModal";
+import commUtil from "@/utils/commUtil";
 import dateUtil from "@/utils/dateUtil";
 import { Pagination } from "@mui/material";
 import Link from "next/link";
@@ -15,51 +21,7 @@ import { useState } from "react";
  *  상수 선언부
  * =====================================================================
  */
-// 정렬 필터
-const FILTERS = [
-  { value: "date", label: "최신순" },
-  { value: "name", label: "이름순" },
-];
-
-// 구글 애드센스
-const AD_PC = {
-  style: "display: inline-block; width: 728px; height: 90px;",
-  client: "ca-pub-7819549426971576",
-  slot: "3707368535",
-};
-const AD_MOBILE = {
-  style: "display: inline-block; width: 300px; height: 100px;",
-  client: "ca-pub-7819549426971576",
-  slot: "1032069893",
-};
-
-/**
- * =====================================================================
- *  유틸 선언부
- * =====================================================================
- */
-/**
- * 내 댓글 목록 URL 생성 (기본값인 항목은 쿼리스트링에서 생략)
- */
-const buildUrl = ({
-  page = 1,
-  filter = "date",
-  search = "",
-}: {
-  page?: number;
-  filter?: string;
-  search?: string;
-}): string => {
-  const params = new URLSearchParams();
-
-  if (page !== 1) params.set("page", String(page));
-  if (filter !== "date") params.set("filter", filter);
-  if (search !== "") params.set("search", search);
-
-  const query = params.toString();
-
-  return `/user/comments${query ? `?${query}` : ""}`;
-};
+const URL = "/user/comments";
 
 interface IProps {
   count: number;
@@ -107,14 +69,29 @@ export default function UserCommentsPage({
     _: React.ChangeEvent<unknown>,
     value: number,
   ): void => {
-    router.push(buildUrl({ page: value, filter, search }));
+    router.push(
+      commUtil.buildUrl({
+        url: URL,
+        page: value,
+        filter,
+        defaultFilter: "date",
+        search,
+      }),
+    );
   };
 
   /**
    * 필터 변경 (검색어 유지, 1페이지로 이동)
    */
   const handleFilterChange = (value: string): void => {
-    router.push(buildUrl({ filter: value, search }));
+    router.push(
+      commUtil.buildUrl({
+        url: URL,
+        filter: value,
+        defaultFilter: "date",
+        search,
+      }),
+    );
   };
 
   /**
@@ -128,7 +105,14 @@ export default function UserCommentsPage({
       "search",
     ) as HTMLInputElement | null;
 
-    router.push(buildUrl({ filter, search: input?.value ?? "" }));
+    router.push(
+      commUtil.buildUrl({
+        url: URL,
+        filter: filter,
+        defaultFilter: "date",
+        search: input?.value,
+      }),
+    );
   };
 
   return (
@@ -161,17 +145,19 @@ export default function UserCommentsPage({
             </button>
           </div>
           <div className="w-full flex">
-            <AdSense pc={AD_PC} mobile={AD_MOBILE} marginBottom={1} />
+            <AdSense
+              pc={USER_COMMENTS_PAGE_AD_PC}
+              mobile={USER_COMMENTS_PAGE_AD_MOBILE}
+              marginBottom={1}
+            />
           </div>
           <div className="flex items-center gap-1.5 mb-4">
-            {FILTERS.map(({ value, label }) => (
+            {USER_COMMENT_FILTERS.map(({ value, label }) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => handleFilterChange(value)}
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.9)}
                 className={`${
                   filter === value
                     ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
@@ -262,7 +248,11 @@ export default function UserCommentsPage({
             />
           </div>
           <div className="w-full flex">
-            <AdSense pc={AD_PC} mobile={AD_MOBILE} marginTop={2} />
+            <AdSense
+              pc={USER_COMMENTS_PAGE_AD_PC}
+              mobile={USER_COMMENTS_PAGE_AD_MOBILE}
+              marginTop={2}
+            />
           </div>
         </div>
       </form>

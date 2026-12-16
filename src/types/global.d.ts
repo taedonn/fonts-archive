@@ -6,6 +6,36 @@ declare global {
    *  공통 선언부
    * =====================================================================
    */
+  type TDeviceType = "WINDOWS" | "MAC" | "IOS" | "AOS" | null;
+
+  type TFontFieldKey =
+    | "name"
+    | "lang"
+    | "date"
+    | "font_family"
+    | "font_type"
+    | "font_weight"
+    | "source"
+    | "source_link"
+    | "download_link"
+    | "cdn_css"
+    | "cdn_link"
+    | "cdn_import"
+    | "cdn_font_face"
+    | "cdn_url"
+    | "license"
+    | "license_text";
+
+  type TLicenseFieldKey =
+    | "license_print"
+    | "license_web"
+    | "license_video"
+    | "license_package"
+    | "license_embed"
+    | "license_bici"
+    | "license_ofl"
+    | "license_purpose";
+
   interface IWindow {
     Kakao: any;
   }
@@ -14,6 +44,11 @@ declare global {
     ok: boolean;
     msg: string;
     err?: unknown;
+  }
+
+  interface IStateMsg {
+    state: string;
+    msg: string;
   }
 
   interface IOption {
@@ -206,6 +241,7 @@ declare global {
    * =====================================================================
    */
   interface ILoginAlertOptions {
+    isActive: boolean;
     onClose: () => void;
   }
 }

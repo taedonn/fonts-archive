@@ -11,15 +11,16 @@ import { adminEditNotice } from "../../functions/fnApiAdmin";
 
 /**
  * =====================================================================
- *  타입 선언부
+ *  인터페이스 선언부
  * =====================================================================
  */
-type TAlertStatus = "" | "success" | "fail";
-type TFieldAlert = "" | "empty";
+interface IAlertBannerProps {
+  status: string;
+  onClose: () => void;
+}
 
-interface IStateMsg {
-  state: TFieldAlert;
-  msg: string;
+interface IProps {
+  notice: INotice;
 }
 
 /**
@@ -50,11 +51,6 @@ const CONTENT_STATE_MSG: IStateMsg[] = [
 /**
  * 결과 알럿 배너 컴포넌트
  */
-interface IAlertBannerProps {
-  status: TAlertStatus;
-  onClose: () => void;
-}
-
 const AlertBanner = memo(function AlertBanner({
   status,
   onClose,
@@ -101,10 +97,6 @@ const AlertBanner = memo(function AlertBanner({
 /**
  * 메인 컴포넌트
  */
-interface IProps {
-  notice: INotice;
-}
-
 export default function AdminNoticesPage({ notice }: IProps) {
   /**
    * =====================================================================
@@ -119,11 +111,11 @@ export default function AdminNoticesPage({ notice }: IProps) {
    *  useState 선언부
    * =====================================================================
    */
-  const [alertStatus, setAlertStatus] = useState<TAlertStatus>("");
-  const [createdDateAlert, setCreatedDateAlert] = useState<TFieldAlert>("");
-  const [updatedDateAlert, setUpdatedDateAlert] = useState<TFieldAlert>("");
-  const [titleAlert, setTitleAlert] = useState<TFieldAlert>("");
-  const [contentAlert, setContentAlert] = useState<TFieldAlert>("");
+  const [alertStatus, setAlertStatus] = useState<string>("");
+  const [createdDateAlert, setCreatedDateAlert] = useState<string>("");
+  const [updatedDateAlert, setUpdatedDateAlert] = useState<string>("");
+  const [titleAlert, setTitleAlert] = useState<string>("");
+  const [contentAlert, setContentAlert] = useState<string>("");
   const [isShow, setIsShow] = useState<boolean>(notice.notice_show_type);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 

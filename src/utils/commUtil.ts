@@ -67,9 +67,84 @@ export default class commUtil {
   };
 
   /**
-   * 해당 id 의 입력 영역으로 스크롤
+   * 객체를 쿼리스트링으로 변경
    */
-  static scrollToField = (id: string): void => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  static objectToQueryString = (params: {[key: string]: any}): string => {
+    return `?${new URLSearchParams(params).toString()}`;
+  }
+
+  /**
+   * URI 변환 함수
+   */
+  static normalizeFontFamily = (fontFamily: string): string => {
+    return decodeURIComponent(fontFamily).replaceAll("+", " ");
+  }
+
+  /**
+   * 1 이상 max 이하의 랜덤 정수
+   */
+  static getRandomInt = (max: number): number => {
+    return Math.floor(Math.random() * max) + 1;
+  }
+
+  /**
+   * 유저 프로필 이미지 (공개 프로필 설정 반영)
+   */
+  static getProfileImage = (user: ISessionUser): string => {
+    return user.protected && user.provider !== "credentials"
+      ? user.public_img
+      : user.image;
   };
+
+  /**
+   * 댓글/답글 생성 시 공통으로 전달하는 작성자 정보
+   */
+  static getAuthorPayload = (font: IFont, user: ISessionUser) => ({
+    font_id: font.code,
+    font_name: font.name,
+    font_family: font.font_family,
+    user_id: user.id,
+    user_name: user.name,
+    user_email: user.email,
+    user_auth: user.provider,
+    user_image: this.getProfileImage(user),
+    user_privacy: user.protected,
+  });
+
+  /**
+   * URL 생성 (기본값인 항목은 undefined로 전달)
+   */
+  static buildUrl = ({
+    url,
+    page,
+    defaultPage = 1,
+    filter,
+    defaultFilter = "all",
+    search,
+    defaultSearch = ""
+  }: {
+    url: string,
+    page?: number,
+    defaultPage?: number;
+    filter?: string,
+    defaultFilter?: string,
+    search?: string,
+    defaultSearch?: string,
+  }) => {
+    const params = new URLSearchParams();
+
+    if (page) {
+      if (!defaultPage || defaultPage !== page) params.set("page", String(page));
+    }
+    if (filter) {
+      if (!defaultFilter || defaultFilter !== filter) params.set("filter", filter);
+    }
+    if (search) {
+      if (!defaultSearch || defaultSearch !== search) params.set("search", search);
+    }
+
+    const queryString = params.toString();
+
+    return `${url}${queryString === "" ? "" : `?${queryString}`}`;
+  }
 }

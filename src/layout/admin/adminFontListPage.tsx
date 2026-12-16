@@ -1,8 +1,9 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
 import { ADMIN_FONT_FILTERS, FONT_TYPE_LABELS } from "@/libs/constants";
 import SearchInput from "@/modules/searchInput";
+import commUtil from "@/utils/commUtil";
 import dateUtil from "@/utils/dateUtil";
 import { Pagination } from "@mui/material";
 import Link from "next/link";
@@ -10,31 +11,10 @@ import { useRouter } from "next/navigation";
 
 /**
  * =====================================================================
- *  유틸 선언부
+ *  상수 선언부
  * =====================================================================
  */
-/**
- * 폰트 목록 URL 생성 (기본값인 항목은 쿼리스트링에서 생략)
- */
-const buildUrl = ({
-  page = 1,
-  filter = "date",
-  search = "",
-}: {
-  page?: number;
-  filter?: string;
-  search?: string;
-}): string => {
-  const params = new URLSearchParams();
-
-  if (page !== 1) params.set("page", String(page));
-  if (filter !== "date") params.set("filter", filter);
-  if (search !== "") params.set("search", search);
-
-  const query = params.toString();
-
-  return `/admin/font/list${query ? `?${query}` : ""}`;
-};
+const URL = "/admin/font/list";
 
 interface IProps {
   page: number;
@@ -70,14 +50,29 @@ export default function AdminFontListPage({
     _: React.ChangeEvent<unknown>,
     value: number,
   ): void => {
-    router.push(buildUrl({ page: value, filter, search }));
+    router.push(
+      commUtil.buildUrl({
+        url: URL,
+        page: value,
+        filter,
+        defaultFilter: "date",
+        search,
+      }),
+    );
   };
 
   /**
    * 필터 변경 (검색어 유지, 1페이지로 이동)
    */
   const handleFilterChange = (value: string): void => {
-    router.push(buildUrl({ filter: value, search }));
+    router.push(
+      commUtil.buildUrl({
+        url: URL,
+        filter: value,
+        defaultFilter: "date",
+        search,
+      }),
+    );
   };
 
   /**
@@ -91,7 +86,14 @@ export default function AdminFontListPage({
       "search",
     ) as HTMLInputElement | null;
 
-    router.push(buildUrl({ filter, search: input?.value ?? "" }));
+    router.push(
+      commUtil.buildUrl({
+        url: URL,
+        filter,
+        defaultFilter: "date",
+        search: input?.value,
+      }),
+    );
   };
 
   return (
@@ -119,9 +121,7 @@ export default function AdminFontListPage({
               key={value}
               type="button"
               onClick={() => handleFilterChange(value)}
-              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
+              {...pressEvents(0.9)}
               className={`${
                 filter === value
                   ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"

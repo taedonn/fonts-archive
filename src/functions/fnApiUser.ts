@@ -1,5 +1,5 @@
-import { objectToQueryString } from "@/libs/common";
 import { IComparePwReq, IComparePwRes, ICreateCommentReq, ICreateCommentRes, ICreateReplyReq, ICreateReplyRes, IDeleteCommentByAdminReq, IDeleteCommentReq, IDeleteUserInfoReq, IDeleteUserProfileImgReq, IDeleteUserProfileImgRes, IFindUserPwReq, IMarkAlertAsReadReq, IMarkAllAlertsAsReadReq, IRegisterUserReq, IRegisterUserRes, IRegisterVerifyIdReq, IRegisterVerifyIdRes, IReportCommentReq, IReportCommentRes, ISearchUserAlertsReq, ISearchUserAlertsRes, ISendRegisterVerifyEmailReq, ISendRegisterVerifyEmailRes, IUpdateCommentReq, IUpdateCommentRes, IUpdateLikesReq, IUpdateLikesRes, IUpdatePwReq, IUpdateUserNameReq, IUpdateUserPrivacyReq, IUpdateUserProfileImgReq, IUpdateUserProfileImgRes, IUploadUserProfileImgUrlReq, IUploadUserProfileImgUrlRes, IValidateEmailReq } from "@/types/userTypes";
+import commUtil from "@/utils/commUtil";
 
 /**
  * 유저 알림 조회
@@ -7,7 +7,7 @@ import { IComparePwReq, IComparePwRes, ICreateCommentReq, ICreateCommentRes, ICr
  * @returns {Promise<ISearchUserAlertsRes>}
  */
 export const searchUserAlerts = async (params: ISearchUserAlertsReq): Promise<ISearchUserAlertsRes> => {
-  const queryString = objectToQueryString(params);
+  const queryString = commUtil.objectToQueryString(params);
   const res = await fetch("/api/user/searchUserAlerts" + queryString, {
     method: "GET",
     headers: { "Content-Type": "application/json" },

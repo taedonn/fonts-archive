@@ -1,6 +1,7 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
+import { USER_LOGIN_PAGE_AD } from "@/libs/constants";
 import AdSense from "@/modules/adSense";
 import Button from "@/modules/button";
 import TextInput from "@/modules/textInput";
@@ -10,17 +11,8 @@ import { ReactNode, useState } from "react";
 
 /**
  * =====================================================================
- *  상수 선언부
+ *  인터페이스 선언부
  * =====================================================================
- */
-const SIDE_AD = {
-  style: "display: inline-block; width: 160px; height: 600px;",
-  client: "ca-pub-7819549426971576",
-  slot: "3299140583",
-};
-
-/**
- * OAuth 로그인 컴포넌트
  */
 interface IOAuthButtonProps {
   label: string;
@@ -32,6 +24,9 @@ interface IOAuthButtonProps {
   children: ReactNode;
 }
 
+/**
+ * OAuth 로그인 컴포넌트
+ */
 function OAuthButton(props: IOAuthButtonProps) {
   const { label, onClick, className, tooltipClassName, children } = props;
 
@@ -40,9 +35,7 @@ function OAuthButton(props: IOAuthButtonProps) {
       type="button"
       aria-label={label}
       onClick={onClick}
-      onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-      onMouseUp={onMouseUp}
-      onMouseOut={onMouseOut}
+      {...pressEvents(0.9)}
       className={`${className} w-8 h-8 rounded-md group relative flex justify-center items-center cursor-pointer`}
     >
       {children}
@@ -143,12 +136,20 @@ export default function UserLoginPage() {
     <div className="w-full flex flex-col justify-center items-center">
       {/* Google AdSense */}
       <div className="hidden lg:flex fixed left-8 top-40">
-        <AdSense pc={SIDE_AD} mobile={SIDE_AD} marginLeft={2} />
+        <AdSense
+          pc={USER_LOGIN_PAGE_AD}
+          mobile={USER_LOGIN_PAGE_AD}
+          marginLeft={2}
+        />
       </div>
 
       {/* Google AdSense */}
       <div className="hidden lg:flex fixed right-8 top-40">
-        <AdSense pc={SIDE_AD} mobile={SIDE_AD} marginRight={2} />
+        <AdSense
+          pc={USER_LOGIN_PAGE_AD}
+          mobile={USER_LOGIN_PAGE_AD}
+          marginRight={2}
+        />
       </div>
 
       <div className="w-90 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16 text-theme-2 dark:text-theme-w">

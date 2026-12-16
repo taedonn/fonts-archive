@@ -20,22 +20,20 @@ interface IProps {
   optionChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-export default function SelectBox(props: IProps) {
+export default function SelectBox({
+  height = 4,
+  title,
+  icon,
+  value,
+  select,
+  options,
+  optionChange,
+}: IProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
    * =====================================================================
    */
-  // props
-  const {
-    height = 4,
-    title,
-    icon,
-    value,
-    select,
-    options,
-    optionChange,
-  } = props;
   const optionListHeight =
     options.length >= 5 ? "13.5rem" : options.length * 2.5 + 1 + "rem";
   const selectedName = options.find((option) => option.value === select)?.name;

@@ -1,11 +1,7 @@
 "use client";
 
 import Button from "@/modules/button";
-import {
-  FontFormFields,
-  readFontFields,
-  TFieldKey,
-} from "@/modules/font/fontFormFields";
+import { FontFormFields, readFontFields } from "@/modules/font/fontFormFields";
 import Motion from "@/modules/motion";
 import TextInput from "@/modules/textInput";
 import { Switch } from "@mui/material";
@@ -14,53 +10,6 @@ import { AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { adminEditFont, adminSearchFonts } from "../../functions/fnApiAdmin";
-
-/**
- * =====================================================================
- *  상수 선언부
- * =====================================================================
- */
-// 검색어 디바운스 시간 (ms)
-const SEARCH_DEBOUNCE_MS = 500;
-
-/**
- * =====================================================================
- *  유틸 선언부
- * =====================================================================
- */
-/**
- * 폰트 정보를 입력 폼의 기본값으로 변환
- */
-const getFontValues = (
-  font?: IFont | null,
-): Partial<Record<TFieldKey, string>> => ({
-  name: font?.name || "",
-  lang: font?.lang || "",
-  date: font?.date || "",
-  font_family: font?.font_family || "",
-  font_type: font?.font_type || "",
-  font_weight: font?.font_weight || "",
-  source: font?.source || "",
-  source_link: font?.source_link || "",
-  download_link: font?.github_link || "",
-  cdn_css: font?.cdn_css || "",
-  cdn_link: font?.cdn_link || "",
-  cdn_import: font?.cdn_import || "",
-  cdn_font_face: font?.cdn_font_face || "",
-  cdn_url: font?.cdn_url || "",
-  license: font
-    ? font.license_print +
-      font.license_web +
-      font.license_video +
-      font.license_package +
-      font.license_embed +
-      font.license_bici +
-      font.license_ofl +
-      font.license_purpose +
-      font.license_source
-    : "",
-  license_text: font?.license || "",
-});
 
 /**
  * 폰트 검색 컴포넌트
@@ -101,10 +50,7 @@ function FontSearch() {
     const value = e.target.value;
 
     clearTimeout(searchTimerRef.current);
-    searchTimerRef.current = setTimeout(
-      () => setKeyword(value),
-      SEARCH_DEBOUNCE_MS,
-    );
+    searchTimerRef.current = setTimeout(() => setKeyword(value), 500);
   };
 
   /**
@@ -228,7 +174,9 @@ export default function AdminFontEditPage({ font }: IProps) {
    * =====================================================================
    */
   const [showType, setShowType] = useState(font?.show_type || false);
-  const [alerts, setAlerts] = useState<Partial<Record<TFieldKey, string>>>({});
+  const [alerts, setAlerts] = useState<Partial<Record<TFontFieldKey, string>>>(
+    {},
+  );
   const [result, setResult] = useState<"" | "success" | "fail">("");
   // 다른 폰트를 선택하면 보임/숨김, 경고, 결과를 초기화
   const [prevCode, setPrevCode] = useState(font?.code);
@@ -281,6 +229,40 @@ export default function AdminFontEditPage({ font }: IProps) {
       }
     });
   };
+
+  /**
+   * 폰트 정보를 입력 폼의 기본값으로 변환
+   */
+  const getFontValues = (
+    font?: IFont | null,
+  ): Partial<Record<TFontFieldKey, string>> => ({
+    name: font?.name || "",
+    lang: font?.lang || "",
+    date: font?.date || "",
+    font_family: font?.font_family || "",
+    font_type: font?.font_type || "",
+    font_weight: font?.font_weight || "",
+    source: font?.source || "",
+    source_link: font?.source_link || "",
+    download_link: font?.github_link || "",
+    cdn_css: font?.cdn_css || "",
+    cdn_link: font?.cdn_link || "",
+    cdn_import: font?.cdn_import || "",
+    cdn_font_face: font?.cdn_font_face || "",
+    cdn_url: font?.cdn_url || "",
+    license: font
+      ? font.license_print +
+        font.license_web +
+        font.license_video +
+        font.license_package +
+        font.license_embed +
+        font.license_bici +
+        font.license_ofl +
+        font.license_purpose +
+        font.license_source
+      : "",
+    license_text: font?.license || "",
+  });
 
   return (
     <div className="w-full px-4 flex flex-col justify-center items-center text-theme-2 dark:text-theme-w">

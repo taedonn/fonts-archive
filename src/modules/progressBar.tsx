@@ -8,15 +8,12 @@ interface IProps {
   theme?: string;
 }
 
-export default function ProgressBar(props: IProps) {
+export default function ProgressBar({ theme }: IProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
    * =====================================================================
    */
-  // props
-  const { theme } = props;
-  // 쿠키
   const [cookies] = useCookies(["theme"]);
 
   /**

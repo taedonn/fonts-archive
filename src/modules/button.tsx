@@ -1,6 +1,6 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
 
 interface IProps {
   children: React.ReactNode;
@@ -11,21 +11,14 @@ interface IProps {
   mouseScale?: number;
 }
 
-export default function Button(props: IProps) {
-  /**
-   * =====================================================================
-   *  지역변수 선언부
-   * =====================================================================
-   */
-  const {
-    children,
-    color = "main",
-    height = 3,
-    marginTop = 0,
-    marginBottom = 0,
-    mouseScale = 0.9,
-  } = props;
-
+export default function Button({
+  children,
+  color = "main",
+  height = 3,
+  marginTop = 0,
+  marginBottom = 0,
+  mouseScale = 0.9,
+}: IProps) {
   return (
     <div
       style={{
@@ -33,9 +26,7 @@ export default function Button(props: IProps) {
         marginTop: marginTop + "rem",
         marginBottom: marginBottom + "rem",
       }}
-      onMouseDown={(e) => onMouseDown(e, mouseScale, true)}
-      onMouseUp={onMouseUp}
-      onMouseOut={onMouseOut}
+      {...pressEvents(mouseScale)}
       className={`${
         color === "main"
           ? "bg-theme-h-1 dark:bg-theme-f-8  hover:bg-theme-h-0 hover:dark:bg-theme-f-9 text-theme-w dark:text-theme-d-2"

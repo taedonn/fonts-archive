@@ -1,5 +1,6 @@
 "use client";
 
+import { OAUTH_TYPE_LABELS, USER_INFO_PAGE_AD } from "@/libs/constants";
 import AdSense from "@/modules/adSense";
 import Button from "@/modules/button";
 import Motion from "@/modules/motion";
@@ -30,17 +31,6 @@ import {
  *  상수 선언부
  * =====================================================================
  */
-// 프로필 이미지 리사이징 기준 (px)
-const PROFILE_IMG_MAX_SIZE = 500;
-
-// 연동 서비스 표시명
-const AUTH_LABELS: Record<string, string> = {
-  google: "Google",
-  kakao: "카카오",
-  github: "GitHub",
-  naver: "네이버",
-};
-
 // 상단 알림 문구
 const NOTICE_MESSAGES = {
   name: "이름이 변경되었습니다.",
@@ -73,32 +63,6 @@ const WITHDRAW_TIPS = [
   "탈퇴 시 계정의 모든 정보는 삭제됩니다.",
   "재가입 시에도 삭제된 정보는 복구되지 않습니다.",
 ];
-
-const AD_SIDE = {
-  style: "display: inline-block; width: 160px; height: 600px;",
-  client: "ca-pub-7819549426971576",
-  slot: "3299140583",
-};
-
-/**
- * =====================================================================
- *  유틸 선언부
- * =====================================================================
- */
-/**
- * jpeg/png 이미지가 기준 크기를 넘으면 리사이징
- */
-const resizeImage = async (file: File, maxSize: number): Promise<File> => {
-  if (file.type !== "image/jpeg" && file.type !== "image/png") return file;
-
-  const bitmap = await createImageBitmap(file);
-  const { width, height } = bitmap;
-  bitmap.close();
-
-  if (width <= maxSize && height <= maxSize) return file;
-
-  return imageCompression(file, { maxWidthOrHeight: maxSize });
-};
 
 interface IProps {
   user: IUser;
@@ -200,10 +164,25 @@ export default function UserInfoPage({ user }: IProps) {
   };
 
   /**
+   * jpeg / png 이미지가 기준 크기를 넘으면 리사이징
+   */
+  const resizeImage = async (file: File, maxSize: number): Promise<File> => {
+    if (file.type !== "image/jpeg" && file.type !== "image/png") return file;
+
+    const bitmap = await createImageBitmap(file);
+    const { width, height } = bitmap;
+    bitmap.close();
+
+    if (width <= maxSize && height <= maxSize) return file;
+
+    return imageCompression(file, { maxWidthOrHeight: maxSize });
+  };
+
+  /**
    * 프로필 이미지 업로드 후 변경된 이미지 URL 반환
    */
   const uploadProfileImg = async (file: File): Promise<string> => {
-    const resized = await resizeImage(file, PROFILE_IMG_MAX_SIZE);
+    const resized = await resizeImage(file, 500);
     const fileType = file.name.split(".").pop() as string;
 
     // 업로드 URL 발급
@@ -310,12 +289,20 @@ export default function UserInfoPage({ user }: IProps) {
       <div className="w-full flex flex-col justify-center items-center text-theme-2 dark:text-theme-w">
         {/* Google AdSense */}
         <div className="hidden lg:flex fixed left-8 top-40">
-          <AdSense pc={AD_SIDE} mobile={AD_SIDE} marginLeft={2} />
+          <AdSense
+            pc={USER_INFO_PAGE_AD}
+            mobile={USER_INFO_PAGE_AD}
+            marginLeft={2}
+          />
         </div>
 
         {/* Google AdSense */}
         <div className="hidden lg:flex fixed right-8 top-40">
-          <AdSense pc={AD_SIDE} mobile={AD_SIDE} marginRight={2} />
+          <AdSense
+            pc={USER_INFO_PAGE_AD}
+            mobile={USER_INFO_PAGE_AD}
+            marginRight={2}
+          />
         </div>
         <div className="w-90 flex flex-col justify-center items-start my-16 lg:my-24 mt-8 lg:mt-16">
           <h2 className="text-2xl font-bold mb-6">프로필 정보</h2>
@@ -346,7 +333,7 @@ export default function UserInfoPage({ user }: IProps) {
             {!isCredentials && (
               <div className="text-xs lg:text-sm h-8 lg:h-10 px-3 mb-4 flex items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 bg-theme-h-1/20 dark:bg-theme-f-8/20">
                 <div className="mr-0.5 font-bold">
-                  [{AUTH_LABELS[user.auth] ?? ""}]
+                  [{OAUTH_TYPE_LABELS[user.auth] ?? ""}]
                 </div>
                 에서 연동 중
               </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ADMIN_NOTICE_ADD_FILTERS } from "@/libs/constants";
 import TextArea from "@/modules/textArea";
 import TextInput from "@/modules/textInput";
 import { memo, useCallback, useRef, useState } from "react";
@@ -9,21 +10,12 @@ import SelectBox from "../../modules/selectBox";
 
 /**
  * =====================================================================
- *  타입 선언부
+ *  인터페이스 선언부
  * =====================================================================
  */
-type TNoticeType = "service" | "font";
-type TAlertStatus = "" | "success" | "fail";
-type TFieldAlert = "" | "empty";
-
-interface INoticeTypeOption {
-  value: TNoticeType;
-  name: string;
-}
-
-interface IStateMsg {
-  state: TFieldAlert;
-  msg: string;
+interface IAlertBannerProps {
+  status: string;
+  onClose: () => void;
 }
 
 /**
@@ -31,11 +23,6 @@ interface IStateMsg {
  *  상수 선언부
  * =====================================================================
  */
-const NOTICE_TYPE_OPTIONS: INoticeTypeOption[] = [
-  { value: "service", name: "서비스" },
-  { value: "font", name: "폰트" },
-];
-
 const TITLE_STATE_MSG: IStateMsg[] = [
   { state: "", msg: "" },
   { state: "empty", msg: "제목을 입력해 주세요." },
@@ -46,14 +33,14 @@ const CONTENT_STATE_MSG: IStateMsg[] = [
   { state: "empty", msg: "내용을 입력해 주세요." },
 ];
 
-/**
- * 결과 알럿 배너 컴포넌트
- */
 interface IAlertBannerProps {
-  status: TAlertStatus;
+  status: string;
   onClose: () => void;
 }
 
+/**
+ * 결과 알럿 배너 컴포넌트
+ */
 const AlertBanner = memo(function AlertBanner({
   status,
   onClose,
@@ -111,11 +98,11 @@ export default function AdminNoticesAddPage() {
    *  useState 선언부
    * =====================================================================
    */
-  const [titleAlert, setTitleAlert] = useState<TFieldAlert>("");
-  const [contentAlert, setContentAlert] = useState<TFieldAlert>("");
+  const [titleAlert, setTitleAlert] = useState<string>("");
+  const [contentAlert, setContentAlert] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [alertStatus, setAlertStatus] = useState<TAlertStatus>("");
-  const [option, setOption] = useState<TNoticeType>("service");
+  const [alertStatus, setAlertStatus] = useState<string>("");
+  const [option, setOption] = useState<string>("service");
 
   /**
    * =====================================================================
@@ -135,7 +122,7 @@ export default function AdminNoticesAddPage() {
 
   const handleSelectBoxChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>): void => {
-      setOption(e.target.value as TNoticeType);
+      setOption(e.target.value);
     },
     [],
   );
@@ -224,7 +211,7 @@ export default function AdminNoticesAddPage() {
               icon="bi-send"
               value="type"
               select={option}
-              options={NOTICE_TYPE_OPTIONS}
+              options={ADMIN_NOTICE_ADD_FILTERS}
               optionChange={handleSelectBoxChange}
             />
             <TextInput

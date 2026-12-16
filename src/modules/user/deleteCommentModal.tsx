@@ -1,10 +1,11 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { useClickOutside } from "@/customHooks/useClickOutside";
+import { pressEvents } from "@/libs/common";
 import Button from "@/modules/button";
 import { AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useRef, useTransition } from "react";
+import { useEffectEvent, useRef, useTransition } from "react";
 import { deleteComment, deleteCommentByAdmin } from "../../functions/fnApiUser";
 import Motion from "../motion";
 
@@ -30,7 +31,6 @@ export default function DeleteCommentModal({
    *  지역변수 선언부
    * =====================================================================
    */
-  // router
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -68,15 +68,6 @@ export default function DeleteCommentModal({
   };
 
   /**
-   * 모달 영역 외 클릭 (항상 최신 close 참조, effect 재구독 없음)
-   */
-  const onClickOutside = useEffectEvent((e: MouseEvent): void => {
-    if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
-      close();
-    }
-  });
-
-  /**
    * 키보드 이벤트 (항상 최신 handleDelete 참조, effect 재구독 없음)
    */
   const onKeydown = useEffectEvent((e: KeyboardEvent): void => {
@@ -93,34 +84,15 @@ export default function DeleteCommentModal({
   });
 
   /**
-   * =====================================================================
-   *  useEffect 선언부
-   * =====================================================================
+   * 영역 외 클릭 감지
    */
-  // 이벤트 리스너 등록
-  useEffect(() => {
-    if (!display) return;
-
-    document.addEventListener("mouseup", onClickOutside);
-    window.addEventListener("keydown", onKeydown);
-
-    return () => {
-      document.removeEventListener("mouseup", onClickOutside);
-      window.removeEventListener("keydown", onKeydown);
-    };
-  }, [display]);
-
-  // 모달이 열려 있는 동안 body 스크롤 잠금
-  useEffect(() => {
-    if (!display) return;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [display]);
+  useClickOutside({
+    refs: modalRef,
+    active: display,
+    onClose: close,
+    onKeydown: onKeydown,
+    blockScrollOnActive: true,
+  });
 
   return (
     <AnimatePresence>
@@ -138,9 +110,7 @@ export default function DeleteCommentModal({
               <button
                 type="button"
                 onClick={close}
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.9)}
                 aria-label="닫기"
                 className="w-8 h-8 absolute right-3 top-3 rounded-full text-theme-2 dark:text-theme-w hover:bg-theme-d hover:dark:bg-theme-d-6"
               >

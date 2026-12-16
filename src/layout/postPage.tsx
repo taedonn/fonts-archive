@@ -1,12 +1,7 @@
 "use client";
 
 import { updateLikes } from "@/functions/fnApiUser";
-import {
-  getDeviceTypeClient,
-  onMouseDown,
-  onMouseOut,
-  onMouseUp,
-} from "@/libs/common";
+import { getDeviceTypeClient, pressEvents } from "@/libs/common";
 import {
   FONT_DETAIL_PAGE_AD_MOBILE,
   FONT_DETAIL_PAGE_AD_PC,
@@ -16,18 +11,10 @@ import { ISearchFontDetailFonts } from "@/types/fontTypes";
 import commUtil from "@/utils/commUtil";
 import { Slider } from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { throttle } from "lodash";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useRef,
-  useState,
-  useTransition,
-} from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ColorPicker, ColorService, useColor } from "react-color-palette";
 import "react-color-palette/css";
 import { useCookies } from "react-cookie";
@@ -42,19 +29,9 @@ import { useAlert } from "./provider/alertProvider";
 
 /**
  * =====================================================================
- *  타입 / 인터페이스 선언부
+ *  인터페이스 선언부
  * =====================================================================
  */
-type TLicenseKey =
-  | "license_print"
-  | "license_web"
-  | "license_video"
-  | "license_package"
-  | "license_embed"
-  | "license_bici"
-  | "license_ofl"
-  | "license_purpose";
-
 interface ITypography {
   fontSize: number;
   fontSizeUnit: string;
@@ -167,7 +144,7 @@ const EDITOR_FONT_WEIGHTS = [
 
 // 라이센스 표
 const LICENSE_ROWS: {
-  key: TLicenseKey;
+  key: TLicenseFieldKey;
   icon: string;
   label: string;
   allow: string;
@@ -328,9 +305,7 @@ function WebFontSection({ font }: { font: ISearchFontDetailFonts }) {
             />
             <label
               htmlFor={`cdn-${value}`}
-              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
+              {...pressEvents(0.9)}
               className={`${
                 selected === value
                   ? "bg-theme-h-1 dark:bg-theme-f-8 text-theme-w dark:text-theme-d-2"
@@ -518,7 +493,7 @@ export default function PostPage({ fonts }: IProps) {
   const { data } = useSession();
   const user = data?.user as ISessionUser;
   // 알럿
-  const { showLoginAlert, hideLoginAlert } = useAlert();
+  const { showLoginAlert } = useAlert();
   // 쿼리
   const queryClient = useQueryClient();
   // 컬러
@@ -706,11 +681,6 @@ export default function PostPage({ fonts }: IProps) {
   };
 
   /**
-   * 스크롤 시 로그인 알럿 숨김 (항상 최신 hideLoginAlert 참조)
-   */
-  const onScroll = useEffectEvent((): void => hideLoginAlert());
-
-  /**
    * =====================================================================
    *  useQuery 선언부
    * =====================================================================
@@ -743,17 +713,6 @@ export default function PostPage({ fonts }: IProps) {
 
     updateView({ code: font.code });
   }, [font.code]);
-
-  // 스크롤 제어
-  useEffect(() => {
-    const throttledScroll = throttle(onScroll, 500);
-
-    window.addEventListener("scroll", throttledScroll);
-    return () => {
-      window.removeEventListener("scroll", throttledScroll);
-      throttledScroll.cancel();
-    };
-  }, []);
 
   // 컬러 테마 변경 시 색상 초기화
   useEffect(() => {
@@ -948,9 +907,7 @@ export default function PostPage({ fonts }: IProps) {
                 />
                 <label
                   htmlFor={font.code.toString()}
-                  onMouseDown={(e) => onMouseDown(e, 0.85, true)}
-                  onMouseUp={onMouseUp}
-                  onMouseOut={onMouseOut}
+                  {...pressEvents(0.85)}
                   className="block cursor-pointer"
                 >
                   <i
@@ -964,7 +921,7 @@ export default function PostPage({ fonts }: IProps) {
                     isLikePending ? "group-hover:hidden" : "group-hover:block"
                   } w-max absolute z-10 left-1/2 top-8 px-3 py-1.5 text-[0.813rem] leading-none origin-top rounded hidden group-hover:animate-hover-delay bg-theme-5 dark:bg-theme-d-4 text-theme-w dark:text-theme-f-8 dark:drop-shadow-dark selection:bg-transparent`}
                 >
-                  {like.liked ? "좋아요 해제" : "좋아요"}
+                  좋아요
                 </div>
               </div>
             </div>

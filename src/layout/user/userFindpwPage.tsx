@@ -1,37 +1,12 @@
 "use client";
 
+import { USER_FIND_PW_PAGE_AD } from "@/libs/constants";
 import AdSense from "@/modules/adSense";
 import Button from "@/modules/button";
 import TextInput from "@/modules/textInput";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { findUserPw } from "../../functions/fnApiUser";
-
-/**
- * =====================================================================
- *  상수 선언부
- * =====================================================================
- */
-const AD_SIDE = {
-  style: "display: inline-block; width: 160px; height: 600px;",
-  client: "ca-pub-7819549426971576",
-  slot: "3299140583",
-};
-
-/**
- * =====================================================================
- *  유틸 선언부
- * =====================================================================
- */
-/**
- * 폼 안의 입력값 조회 (id 또는 name 으로 검색)
- * 브라우저가 복원한 값(뒤로가기, 자동완성)도 그대로 반영됩니다.
- */
-const getInputValue = (form: HTMLFormElement, id: string): string => {
-  const input = form.elements.namedItem(id) as HTMLInputElement | null;
-
-  return input?.value.trim() ?? "";
-};
 
 export default function UserFindpwPage() {
   /**
@@ -50,6 +25,16 @@ export default function UserFindpwPage() {
    *  지역함수 선언부
    * =====================================================================
    */
+  /**
+   * 폼 안의 입력값 조회 (id 또는 name 으로 검색)
+   * 브라우저가 복원한 값(뒤로가기, 자동완성)도 그대로 반영됩니다.
+   */
+  const getInputValue = (form: HTMLFormElement, id: string): string => {
+    const input = form.elements.namedItem(id) as HTMLInputElement | null;
+
+    return input?.value.trim() ?? "";
+  };
+
   /**
    * 임시 비밀번호 발급 요청
    */
@@ -86,12 +71,12 @@ export default function UserFindpwPage() {
     <div className="w-full flex flex-col justify-center items-center">
       {/* Google AdSense */}
       <div className="hidden lg:flex fixed left-8 top-36">
-        <AdSense pc={AD_SIDE} mobile={AD_SIDE} />
+        <AdSense pc={USER_FIND_PW_PAGE_AD} mobile={USER_FIND_PW_PAGE_AD} />
       </div>
 
       {/* Google AdSense */}
       <div className="hidden lg:flex fixed right-8 top-36">
-        <AdSense pc={AD_SIDE} mobile={AD_SIDE} />
+        <AdSense pc={USER_FIND_PW_PAGE_AD} mobile={USER_FIND_PW_PAGE_AD} />
       </div>
 
       <div className="w-90 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16 text-theme-2 dark:text-theme-w">

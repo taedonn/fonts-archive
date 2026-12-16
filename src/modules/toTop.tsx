@@ -1,6 +1,6 @@
 "use client";
 
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -73,9 +73,7 @@ export default function ToTop() {
 
   return (
     <div
-      onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-      onMouseUp={onMouseUp}
-      onMouseOut={onMouseOut}
+      {...pressEvents(0.9)}
       style={
         footerHeight === null
           ? undefined

@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
 
-interface IStateMsg {
-  state: string;
-  msg: string;
-}
-
 interface IProps {
   onchange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   id: string;
@@ -21,28 +16,21 @@ interface IProps {
   color?: string;
 }
 
-export default function TextArea(props: IProps) {
-  /**
-   * =====================================================================
-   *  지역변수 선언부
-   * =====================================================================
-   */
-  const {
-    onchange = () => {},
-    id,
-    stateMsg = [{ state: "", msg: "" }],
-    state = "",
-    value = "",
-    disabled = false,
-    tabindex = 1,
-    autocomplete = "on",
-    placeholder = "",
-    label = "",
-    isLabeled = true,
-    marginTop = 0,
-    color = "",
-  } = props;
-
+export default function TextArea({
+  onchange = () => {},
+  id,
+  stateMsg = [{ state: "", msg: "" }],
+  state = "",
+  value = "",
+  disabled = false,
+  tabindex = 1,
+  autocomplete = "on",
+  placeholder = "",
+  label = "",
+  isLabeled = true,
+  marginTop = 0,
+  color = "",
+}: IProps) {
   /**
    * =====================================================================
    *  지역함수 선언부

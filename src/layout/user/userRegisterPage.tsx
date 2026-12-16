@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  EMAIL_PATTERN,
+  PW_PATTERN,
+  USER_REGISTER_PAGE_AD,
+} from "@/libs/constants";
 import AdSense from "@/modules/adSense";
 import Button from "@/modules/button";
 import TextInput from "@/modules/textInput";
@@ -14,41 +19,16 @@ import {
 
 /**
  * =====================================================================
- *  상수 선언부
- * =====================================================================
- */
-// 유효성 패턴
-const EMAIL_PATTERN = /^[A-Za-z0-9_.-]+@[A-Za-z0-9-]+\.[A-Za-z0-9-]+$/;
-const PW_PATTERN = /^(?=.*?[a-zA-Z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,20}$/;
-// 구글 애드센스
-const SIDE_AD = {
-  style: "display: inline-block; width: 160px; height: 600px;",
-  client: "ca-pub-7819549426971576",
-  slot: "3299140583",
-};
-
-/**
- * =====================================================================
  *  타입 선언부
  * =====================================================================
  */
 // 검증 상태를 가지는 입력 항목
-type Field = "name" | "id" | "pw" | "pwConfirm";
+type TFieldKey = "name" | "id" | "pw" | "pwConfirm";
 
 /**
  * =====================================================================
- *  유틸 선언부
+ *  인터페이스 선언부
  * =====================================================================
- */
-/**
- * 폼 요소에서 인풋 값 읽기
- */
-const getValue = (elements: HTMLFormControlsCollection, id: string): string => {
-  return (elements.namedItem(id) as HTMLInputElement | null)?.value ?? "";
-};
-
-/**
- * 약관 동의 체크박스 컴포넌트
  */
 interface IAgreementRowProps {
   id: string;
@@ -58,6 +38,9 @@ interface IAgreementRowProps {
   setChecked: Dispatch<SetStateAction<boolean>>;
 }
 
+/**
+ * 약관 동의 체크박스 컴포넌트
+ */
 function AgreementRow({
   id,
   label,
@@ -114,7 +97,7 @@ export default function UserRegisterPage() {
    */
   const [isLoading, setIsLoading] = useState<boolean>(false);
   // 입력 검증 상태 ("" 이면 정상)
-  const [checks, setChecks] = useState<Record<Field, string>>({
+  const [checks, setChecks] = useState<Record<TFieldKey, string>>({
     name: "",
     id: "",
     pw: "",
@@ -133,14 +116,14 @@ export default function UserRegisterPage() {
   /**
    * 검증 상태 변경
    */
-  const setCheck = (field: Field, state: string): void => {
+  const setCheck = (field: TFieldKey, state: string): void => {
     setChecks((prev) => ({ ...prev, [field]: state }));
   };
 
   /**
    * 유효성 검사 후 다시 입력 시 경고 메시지 해제
    */
-  const clearChecks = (...fields: Field[]): void => {
+  const clearChecks = (...fields: TFieldKey[]): void => {
     setChecks((prev) => {
       const next = { ...prev };
       fields.forEach((field) => {
@@ -148,6 +131,16 @@ export default function UserRegisterPage() {
       });
       return next;
     });
+  };
+
+  /**
+   * 폼 요소에서 인풋 값 읽기
+   */
+  const getValue = (
+    elements: HTMLFormControlsCollection,
+    id: string,
+  ): string => {
+    return (elements.namedItem(id) as HTMLInputElement | null)?.value ?? "";
   };
 
   /**
@@ -250,12 +243,20 @@ export default function UserRegisterPage() {
     <div className="w-full flex flex-col justify-center items-center text-theme-2 dark:text-theme-w">
       {/* Google AdSense */}
       <div className="hidden lg:flex fixed left-8 top-36">
-        <AdSense pc={SIDE_AD} mobile={SIDE_AD} marginLeft={2} />
+        <AdSense
+          pc={USER_REGISTER_PAGE_AD}
+          mobile={USER_REGISTER_PAGE_AD}
+          marginLeft={2}
+        />
       </div>
 
       {/* Google AdSense */}
       <div className="hidden lg:flex fixed right-8 top-36">
-        <AdSense pc={SIDE_AD} mobile={SIDE_AD} marginRight={2} />
+        <AdSense
+          pc={USER_REGISTER_PAGE_AD}
+          mobile={USER_REGISTER_PAGE_AD}
+          marginRight={2}
+        />
       </div>
 
       <div className="w-90 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">

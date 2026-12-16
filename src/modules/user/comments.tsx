@@ -1,11 +1,12 @@
 "use client";
 
+import { useClickOutside } from "@/customHooks/useClickOutside";
 import {
   createComment,
   createReply,
   updateComment,
 } from "@/functions/fnApiUser";
-import { onMouseDown, onMouseOut, onMouseUp } from "@/libs/common";
+import { pressEvents, resizeTextarea } from "@/libs/common";
 import DeleteCommentModal from "@/modules/user/deleteCommentModal";
 import ReportCommentModal from "@/modules/user/reportCommentModal";
 import { ISearchFontDetailComments } from "@/types/fontTypes";
@@ -19,46 +20,8 @@ import Motion from "../motion";
 
 /**
  * =====================================================================
- *  공통 유틸 선언부
+ *  인터페이스 선언부
  * =====================================================================
- */
-const POPUP_FEATURES =
-  "menubar=no,toolbar=no,resizable=yes,scrollbars=yes,width=520,height=700";
-
-/**
- * TextArea 높이 자동 조절
- */
-const resizeTextarea = (textarea: HTMLTextAreaElement): void => {
-  textarea.style.height = "0px";
-  textarea.style.height = `${textarea.scrollHeight + 4}px`;
-};
-
-/**
- * 유저 프로필 이미지 (공개 프로필 설정 반영)
- */
-const getProfileImage = (user: ISessionUser): string => {
-  return user.protected && user.provider !== "credentials"
-    ? user.public_img
-    : user.image;
-};
-
-/**
- * 댓글/답글 생성 시 공통으로 전달하는 작성자 정보
- */
-const getAuthorPayload = (font: IFont, user: ISessionUser) => ({
-  font_id: font.code,
-  font_name: font.name,
-  font_family: font.font_family,
-  user_id: user.id,
-  user_name: user.name,
-  user_email: user.email,
-  user_auth: user.provider,
-  user_image: getProfileImage(user),
-  user_privacy: user.protected,
-});
-
-/**
- * 공유 메뉴 컴포넌트
  */
 interface IShareMenuProps {
   font: IFont;
@@ -66,6 +29,63 @@ interface IShareMenuProps {
   commentCount: number;
 }
 
+interface ICommentFormProps {
+  font: IFont;
+  user?: ISessionUser;
+  onCreated: (comments: ISearchFontDetailComments[]) => void;
+}
+
+interface IEditFormProps {
+  fontCode: IFont["code"];
+  commentId: number;
+  initialValue: string;
+  onSaved: (comments: ISearchFontDetailComments[]) => void;
+  onCancel: () => void;
+}
+
+interface IReplyFormProps {
+  font: IFont;
+  user: ISessionUser;
+  target: ISearchFontDetailComments;
+  onSaved: (comments: ISearchFontDetailComments[]) => void;
+  onCancel: () => void;
+}
+
+interface ICommentItemProps {
+  font: IFont;
+  user?: ISessionUser;
+  item: ISearchFontDetailComments;
+  isEditing: boolean;
+  isReplying: boolean;
+  onEditOpen: () => void;
+  onEditClose: () => void;
+  onEdited: (comments: ISearchFontDetailComments[]) => void;
+  onReplyOpen: () => void;
+  onReplyClose: () => void;
+  onReplied: (comments: ISearchFontDetailComments[]) => void;
+  onDelete: (commentId: number, bundleId: number) => void;
+  onReport: (commentId: number, userId: number) => void;
+}
+
+interface IProps {
+  font: IFont;
+  user?: ISessionUser;
+  comment: ISearchFontDetailComments[];
+  likedInput: boolean;
+  likedNum: number;
+}
+
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
+const POPUP_FEATURES =
+  "menubar=no,toolbar=no,resizable=yes,scrollbars=yes,width=520,height=700";
+
+/**
+ * 공유 메뉴 컴포넌트
+ */
 function ShareMenu({ font, likedNum, commentCount }: IShareMenuProps) {
   /**
    * =====================================================================
@@ -179,24 +199,20 @@ function ShareMenu({ font, likedNum, commentCount }: IShareMenuProps) {
   };
 
   /**
+   * 영역 외 클릭 감지
+   */
+  useClickOutside({
+    refs: containerRef,
+    active: expand,
+    onClose: () => setExpand(false),
+    closeOnScroll: true,
+  });
+
+  /**
    * =====================================================================
    *  useEffect 선언부
    * =====================================================================
    */
-  // 공유 영역 외부 클릭 감지
-  useEffect(() => {
-    if (!expand) return;
-
-    const handleClickOutside = (e: MouseEvent): void => {
-      if (!containerRef.current?.contains(e.target as Node)) {
-        setExpand(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [expand]);
-
   // 클립보드 복사 타이머 정리
   useEffect(() => {
     return () => {
@@ -210,9 +226,7 @@ function ShareMenu({ font, likedNum, commentCount }: IShareMenuProps) {
         type="button"
         aria-expanded={expand}
         onClick={() => setExpand((prev) => !prev)}
-        onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-        onMouseUp={onMouseUp}
-        onMouseOut={onMouseOut}
+        {...pressEvents(0.9)}
         className={`${
           expand
             ? "bg-theme-e dark:bg-theme-d-4"
@@ -253,9 +267,7 @@ function ShareMenu({ font, likedNum, commentCount }: IShareMenuProps) {
               <button
                 type="button"
                 onClick={shareKakao}
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.9)}
                 className="group flex flex-col justify-center items-center"
               >
                 <div className="w-8 h-8 rounded-full flex justify-center items-center bg-theme-kakao">
@@ -276,9 +288,7 @@ function ShareMenu({ font, likedNum, commentCount }: IShareMenuProps) {
               <button
                 type="button"
                 onClick={shareLine}
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.9)}
                 className="group flex flex-col justify-center items-center"
               >
                 <div className="w-8 h-8 rounded-full flex justify-center items-center bg-theme-naver">
@@ -299,9 +309,7 @@ function ShareMenu({ font, likedNum, commentCount }: IShareMenuProps) {
               <button
                 type="button"
                 onClick={shareFacebook}
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.9)}
                 className="group flex flex-col justify-center items-center"
               >
                 <div className="w-8 h-8 relative rounded-full flex justify-center items-center">
@@ -320,9 +328,7 @@ function ShareMenu({ font, likedNum, commentCount }: IShareMenuProps) {
               <button
                 type="button"
                 onClick={shareTwitter}
-                onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-                onMouseUp={onMouseUp}
-                onMouseOut={onMouseOut}
+                {...pressEvents(0.9)}
                 className="group flex flex-col justify-center items-center"
               >
                 <div className="w-8 h-8 rounded-full flex justify-center items-center bg-black">
@@ -351,12 +357,6 @@ function ShareMenu({ font, likedNum, commentCount }: IShareMenuProps) {
 /**
  * 댓글 작성 폼 컴포넌트
  */
-interface ICommentFormProps {
-  font: IFont;
-  user?: ISessionUser;
-  onCreated: (comments: ISearchFontDetailComments[]) => void;
-}
-
 function CommentForm({ font, user, onCreated }: ICommentFormProps) {
   /**
    * =====================================================================
@@ -400,7 +400,7 @@ function CommentForm({ font, user, onCreated }: ICommentFormProps) {
 
     startTransition(async () => {
       const res = await createComment({
-        ...getAuthorPayload(font, user),
+        ...commUtil.getAuthorPayload(font, user),
         comment: value.trim(),
       });
 
@@ -426,7 +426,7 @@ function CommentForm({ font, user, onCreated }: ICommentFormProps) {
           <div className="w-full flex gap-4">
             <div className="w-8 h-8 lg:w-10 lg:h-10 shrink-0 relative rounded-full overflow-hidden">
               <Image
-                src={getProfileImage(user)}
+                src={commUtil.getProfileImage(user)}
                 alt="유저 프로필 사진"
                 fill
                 sizes="100%"
@@ -491,14 +491,6 @@ function CommentForm({ font, user, onCreated }: ICommentFormProps) {
 /**
  * 댓글 수정 폼 컴포넌트
  */
-interface IEditFormProps {
-  fontCode: IFont["code"];
-  commentId: number;
-  initialValue: string;
-  onSaved: (comments: ISearchFontDetailComments[]) => void;
-  onCancel: () => void;
-}
-
 function EditForm({
   fontCode,
   commentId,
@@ -561,9 +553,7 @@ function EditForm({
           onClick={save}
           id={`comment-edit-btn-${commentId}`}
           disabled={!enabled || isPending}
-          onMouseDown={(e) => onMouseDown(e, 0.9, enabled)}
-          onMouseUp={onMouseUp}
-          onMouseOut={onMouseOut}
+          {...pressEvents(0.9, enabled)}
           className={`${
             enabled
               ? "edit-btn-enabled text-theme-w dark:text-theme-f-1 bg-theme-h-1 hover:bg-theme-h-0 dark:bg-theme-f-8 hover:dark:bg-theme-f-9 cursor-pointer"
@@ -576,9 +566,7 @@ function EditForm({
           type="button"
           onClick={onCancel}
           id={`comment-edit-cancel-${commentId}`}
-          onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-          onMouseUp={onMouseUp}
-          onMouseOut={onMouseOut}
+          {...pressEvents(0.9)}
           className="w-14 h-8 rounded-lg hover:bg-theme-f hover:dark:bg-theme-d-3"
         >
           취소
@@ -591,14 +579,6 @@ function EditForm({
 /**
  * 답글 작성 폼 컴포넌트
  */
-interface IReplyFormProps {
-  font: IFont;
-  user: ISessionUser;
-  target: ISearchFontDetailComments;
-  onSaved: (comments: ISearchFontDetailComments[]) => void;
-  onCancel: () => void;
-}
-
 function ReplyForm({ font, user, target, onSaved, onCancel }: IReplyFormProps) {
   /**
    * =====================================================================
@@ -624,7 +604,7 @@ function ReplyForm({ font, user, target, onSaved, onCancel }: IReplyFormProps) {
 
     startTransition(async () => {
       const res = await createReply({
-        ...getAuthorPayload(font, user),
+        ...commUtil.getAuthorPayload(font, user),
         recipent_email: target.user_email || "",
         recipent_auth: target.user_auth || "",
         comment_id: target.comment_id,
@@ -641,7 +621,7 @@ function ReplyForm({ font, user, target, onSaved, onCancel }: IReplyFormProps) {
       <div className="w-full flex gap-4">
         <div className="w-8 h-8 lg:w-10 lg:h-10 shrink-0 relative rounded-full overflow-hidden">
           <Image
-            src={getProfileImage(user)}
+            src={commUtil.getProfileImage(user)}
             alt="유저 프로필 사진"
             fill
             sizes="100%"
@@ -666,9 +646,7 @@ function ReplyForm({ font, user, target, onSaved, onCancel }: IReplyFormProps) {
               onClick={reply}
               id={`comment-reply-btn-${target.comment_id}`}
               disabled={!enabled || isPending}
-              onMouseDown={(e) => onMouseDown(e, 0.9, enabled)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
+              {...pressEvents(0.9, enabled)}
               className={`${
                 enabled
                   ? "text-theme-w dark:text-theme-f-1 bg-theme-h-1 hover:bg-theme-h-0 dark:bg-theme-f-8 hover:dark:bg-theme-f-9 cursor-pointer"
@@ -681,9 +659,7 @@ function ReplyForm({ font, user, target, onSaved, onCancel }: IReplyFormProps) {
               type="button"
               onClick={onCancel}
               id={`comment-reply-cancel-${target.comment_id}`}
-              onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-              onMouseUp={onMouseUp}
-              onMouseOut={onMouseOut}
+              {...pressEvents(0.9)}
               className="w-14 h-8 rounded-lg hover:bg-theme-f hover:dark:bg-theme-d-3"
             >
               취소
@@ -698,22 +674,6 @@ function ReplyForm({ font, user, target, onSaved, onCancel }: IReplyFormProps) {
 /**
  * 댓글 항목 컴포넌트
  */
-interface ICommentItemProps {
-  font: IFont;
-  user?: ISessionUser;
-  item: ISearchFontDetailComments;
-  isEditing: boolean;
-  isReplying: boolean;
-  onEditOpen: () => void;
-  onEditClose: () => void;
-  onEdited: (comments: ISearchFontDetailComments[]) => void;
-  onReplyOpen: () => void;
-  onReplyClose: () => void;
-  onReplied: (comments: ISearchFontDetailComments[]) => void;
-  onDelete: (commentId: number, bundleId: number) => void;
-  onReport: (commentId: number, userId: number) => void;
-}
-
 function CommentItem({
   font,
   user,
@@ -881,14 +841,6 @@ function CommentItem({
 /**
  * 메인 컴포넌트
  */
-interface IProps {
-  font: IFont;
-  user?: ISessionUser;
-  comment: ISearchFontDetailComments[];
-  likedInput: boolean;
-  likedNum: number;
-}
-
 export default function Comments({
   font,
   user,
@@ -968,9 +920,7 @@ export default function Comments({
       <div className="w-max mb-3 flex gap-2 text-theme-2 dark:text-theme-w">
         <label
           htmlFor={font.code.toString()}
-          onMouseDown={(e) => onMouseDown(e, 0.9, true)}
-          onMouseUp={onMouseUp}
-          onMouseOut={onMouseOut}
+          {...pressEvents(0.9)}
           className="cursor-pointer"
         >
           {!likedInput ? (

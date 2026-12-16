@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  getDeviceTypeClient,
-  onSideMenuMouseDown,
-  onSideMenuMouseUp,
-} from "@/libs/common";
+import { getDeviceTypeClient, sideMenuPressEvents } from "@/libs/common";
 import commUtil from "@/utils/commUtil";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -16,21 +12,32 @@ import SelectBox from "../modules/selectBox";
 import Sidemenu from "../modules/sidemenu";
 import ToTop from "../modules/toTop";
 
-type FilterKey = "lang" | "license" | "type" | "sort";
+/**
+ * =====================================================================
+ *  타입 선언부
+ * =====================================================================
+ */
+type TFilterKey = "lang" | "license" | "type" | "sort";
 
+/**
+ * =====================================================================
+ *  상수 선언부
+ * =====================================================================
+ */
 // 필터 기본값
-const FILTER_DEFAULTS: Record<FilterKey, string> = {
+const FILTER_DEFAULTS: Record<TFilterKey, string> = {
   lang: "all",
   license: "all",
   type: "all",
   sort: "date",
 };
 
-const FILTER_KEYS = Object.keys(FILTER_DEFAULTS) as FilterKey[];
+// 필터 키값
+const FILTER_KEYS = Object.keys(FILTER_DEFAULTS) as TFilterKey[];
 
 // 필터 셀렉트박스 정의
 const FILTER_SELECTS: {
-  key: FilterKey;
+  key: TFilterKey;
   title: string;
   icon: string;
   options: { value: string; name: string }[];
@@ -96,9 +103,6 @@ const TERMS_LINKS = [
   },
 ];
 
-// 검색어 디바운스 시간 (ms)
-const SEARCH_DEBOUNCE_MS = 500;
-
 // 하이드레이션 이후(클라이언트)인지 판별하기 위한 스토어
 const emptySubscribe = () => () => {};
 
@@ -158,10 +162,10 @@ export default function IndexPage() {
   /**
    * 필터 값 (쿠키 기반 파생 값)
    */
-  const getFilter = (key: FilterKey): string => {
+  const getFilter = (key: TFilterKey): string => {
     return (isClient ? cookies[key] : undefined) || FILTER_DEFAULTS[key];
   };
-  const filters: Record<FilterKey, string> = {
+  const filters: Record<TFilterKey, string> = {
     lang: getFilter("lang"),
     license: getFilter("license"),
     type: getFilter("type"),
@@ -180,7 +184,7 @@ export default function IndexPage() {
    * 옵션 변경 이벤트 핸들러 (쿠키에 저장)
    */
   const handleOptionChange = (
-    key: FilterKey,
+    key: TFilterKey,
     e: React.ChangeEvent<HTMLInputElement>,
   ): void => {
     if (!e.target.checked) return;
@@ -200,10 +204,7 @@ export default function IndexPage() {
     const value = e.target.value;
 
     clearTimeout(searchTimerRef.current);
-    searchTimerRef.current = setTimeout(
-      () => setSearchword(value),
-      SEARCH_DEBOUNCE_MS,
-    );
+    searchTimerRef.current = setTimeout(() => setSearchword(value), 500);
   };
 
   /**
@@ -284,9 +285,7 @@ export default function IndexPage() {
                 key={href}
                 href={href}
                 className="w-full h-16 px-4 flex justify-between items-center rounded-lg cursor-pointer border-2 border-transparent text-theme-2 dark:text-theme-w hover:bg-theme-e hover:dark:bg-theme-d-4"
-                onMouseDown={onSideMenuMouseDown}
-                onMouseUp={onSideMenuMouseUp}
-                onMouseOut={onSideMenuMouseUp}
+                {...sideMenuPressEvents()}
               >
                 <div className="flex items-center gap-3 font-medium">
                   <i className={`${icon} text-lg bi`}></i>

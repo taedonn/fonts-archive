@@ -6,29 +6,11 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * =====================================================================
- *  타입 선언부
+ *  인터페이스 선언부
  * =====================================================================
  */
-export type TFieldKey =
-  | "name"
-  | "lang"
-  | "date"
-  | "font_family"
-  | "font_type"
-  | "font_weight"
-  | "source"
-  | "source_link"
-  | "download_link"
-  | "cdn_css"
-  | "cdn_link"
-  | "cdn_import"
-  | "cdn_font_face"
-  | "cdn_url"
-  | "license"
-  | "license_text";
-
-export interface IFontField {
-  key: TFieldKey; // adminAddFont / adminEditFont 에 전달하는 키
+interface IFontField {
+  key: TFontFieldKey; // adminAddFont / adminEditFont 에 전달하는 키
   id: string; // 입력 요소 id
   label: string;
   placeholder: string;
@@ -36,6 +18,14 @@ export interface IFontField {
   multiline?: boolean; // 여러 줄 입력 여부
   hint?: string; // 라벨 옆에 보여줄 입력 가능 값 안내
   example?: string; // 라벨 옆 "예시 복사하기" 로 복사할 값
+}
+
+interface IProps {
+  alerts: Partial<Record<TFontFieldKey, string>>;
+  onFieldChange: (key: TFontFieldKey) => void; // 입력값이 바뀌면 해당 항목의 경고를 지우기 위해 호출
+  values?: Partial<Record<TFontFieldKey, string>>; // 수정 화면의 기본값
+  tabIndexStart?: number; // 첫 번째 tabindex
+  firstMarginTop?: number; // 첫 번째 항목의 위쪽 간격
 }
 
 /**
@@ -64,7 +54,7 @@ const LINK_EXAMPLE =
   '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/NanumSquare/NanumSquare.css" type="text/css"/>';
 
 // 입력 항목 (화면 노출 순서 = tabindex 순서)
-export const FONT_FIELDS: IFontField[] = [
+const FONT_FIELDS: IFontField[] = [
   {
     key: "name",
     id: "font-name",
@@ -204,7 +194,7 @@ export const FONT_FIELDS: IFontField[] = [
  * 폼 안의 모든 폰트 입력값을 읽고, 비어 있는 첫 번째 항목을 반환
  */
 export const readFontFields = (form: HTMLFormElement) => {
-  const values = {} as Record<TFieldKey, string>;
+  const values = {} as Record<TFontFieldKey, string>;
 
   for (const field of FONT_FIELDS) {
     const input = form.elements.namedItem(field.id) as
@@ -222,14 +212,6 @@ export const readFontFields = (form: HTMLFormElement) => {
 
   return { values, empty: null };
 };
-
-interface IProps {
-  alerts: Partial<Record<TFieldKey, string>>;
-  onFieldChange: (key: TFieldKey) => void; // 입력값이 바뀌면 해당 항목의 경고를 지우기 위해 호출
-  values?: Partial<Record<TFieldKey, string>>; // 수정 화면의 기본값
-  tabIndexStart?: number; // 첫 번째 tabindex
-  firstMarginTop?: number; // 첫 번째 항목의 위쪽 간격
-}
 
 export function FontFormFields({
   alerts,
@@ -250,7 +232,7 @@ export function FontFormFields({
    *  useState 선언부
    * =====================================================================
    */
-  const [copiedKey, setCopiedKey] = useState<TFieldKey | null>(null);
+  const [copiedKey, setCopiedKey] = useState<TFontFieldKey | null>(null);
 
   /**
    * =====================================================================
@@ -261,7 +243,7 @@ export function FontFormFields({
    * 예시 복사
    */
   const copyExample = async (
-    key: TFieldKey,
+    key: TFontFieldKey,
     example: string,
   ): Promise<void> => {
     try {

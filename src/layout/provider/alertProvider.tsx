@@ -10,7 +10,6 @@ import {
 } from "react";
 
 import LoginAlert from "@/modules/alert/loginAlert";
-import { AnimatePresence } from "motion/react";
 import { usePathname } from "next/navigation";
 
 interface AlertContextType {
@@ -59,9 +58,7 @@ export function AlertProvider({ children }: { children: ReactNode }) {
   return (
     <AlertContext.Provider value={{ showLoginAlert, hideLoginAlert }}>
       {children}
-      <AnimatePresence>
-        {loginAlert && <LoginAlert onClose={hideLoginAlert} />}
-      </AnimatePresence>
+      <LoginAlert isActive={loginAlert} onClose={hideLoginAlert} />
     </AlertContext.Provider>
   );
 }

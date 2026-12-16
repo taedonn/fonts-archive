@@ -1,7 +1,6 @@
 import PostPageServerProvider, {
   getFonts,
 } from "@/layout/provider/postPageServerProvider";
-import { normalizeFontFamily } from "@/libs/common";
 import commUtil from "@/utils/commUtil";
 import { Metadata } from "next";
 import { connection } from "next/server";
@@ -16,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   await connection();
   const { fontFamily } = await params;
-  const fonts = await getFonts(normalizeFontFamily(fontFamily));
+  const fonts = await getFonts(commUtil.normalizeFontFamily(fontFamily));
 
   if (!fonts || !fonts[0]) {
     return {
