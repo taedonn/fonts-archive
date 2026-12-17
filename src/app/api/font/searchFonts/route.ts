@@ -1,4 +1,6 @@
 import type { Prisma } from '@/generated/prisma/client';
+import { getSessionUser } from '@/libs/auth';
+import { PUBLIC_LIKED_SELECT } from '@/libs/comment';
 import prisma from '@/libs/prisma';
 import { NextRequest, NextResponse } from "next/server";
 
@@ -7,7 +9,7 @@ const LIMIT = 20;
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { id, user_id, license, searchword, filter, lang: defaultLang, type: defaultType, sort: defaultSort } = body;
+    const { id, license, searchword, filter, lang: defaultLang, type: defaultType, sort: defaultSort } = body;
 
     // 커서 페이지네이션
     const cursor =
@@ -83,14 +85,14 @@ export async function POST(request: NextRequest) {
 
     // 좋아요 필터
     const isLikedFilter = filter === 'liked';
-    const userId = user_id ? Number(user_id) : undefined;
+    // 좋아요 필터는 세션 유저 기준
+    const userId = isLikedFilter ? (await getSessionUser())?.id : undefined;
 
-    if (isLikedFilter && (!userId || !Number.isSafeInteger(userId))
-    ) {
+    if (isLikedFilter && !userId) {
       return NextResponse.json({
         ok: false,
-        msg: '좋아요 필터에는 유효한 사용자 ID가 필요합니다.'
-      }, { status: 400 });
+        msg: '좋아요 필터는 로그인이 필요합니다.'
+      }, { status: 401 });
     }
 
     // Prisma 조회 조건
@@ -110,7 +112,7 @@ export async function POST(request: NextRequest) {
     // 폰트 조회
     const fonts = await prisma.fonts.findMany({
       where,
-      include: { liked_user: true },
+      include: { liked_user: { select: PUBLIC_LIKED_SELECT } },
       orderBy,
       take: LIMIT + 1,
       ...(cursor !== undefined && {
@@ -136,13 +138,14 @@ export async function POST(request: NextRequest) {
       sort: orderBy
     }, { status: 200 });
   } catch (err) {
+    console.error("폰트 목록 조회에 실패했습니다.", err);
+
     return NextResponse.json({
       ok: false,
       msg: "폰트 목록 조회에 실패했습니다.",
       fonts: [],
       nextId: null,
       sort: null,
-      err: err,
     }, { status: 500 });
   }
 }

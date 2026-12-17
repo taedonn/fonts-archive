@@ -1,13 +1,17 @@
+import { getUserAccount, requireUser } from "@/libs/auth";
 import prisma from "@/libs/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireUser();
+    if (!auth.ok) return auth.response;
+
     const body = await request.json();
-    const { code, id, email, provider } = body;
+    const { code } = body;
 
     const fontId = Number(code);
-    const userId = Number(id);
+    const userId = auth.user.id;
 
     // 필수값 검증
     if (
@@ -22,6 +26,8 @@ export async function POST(request: NextRequest) {
         liked: false,
       }, { status: 400 });
     }
+
+    const account = await getUserAccount(userId);
 
     const result = await prisma.$transaction(async (tx) => {
       // 기준 좋아요 조회
@@ -53,8 +59,8 @@ export async function POST(request: NextRequest) {
           data: {
             font_id: fontId,
             user_id: userId,
-            user_email: email ?? "",
-            user_auth: provider ?? "",
+            user_email: account?.user_id ?? "",
+            user_auth: account?.auth ?? "",
           },
         });
         isLiked = true;
@@ -92,10 +98,11 @@ export async function POST(request: NextRequest) {
       like: result.like,
     }, { status: 200 });
   } catch (err) {
+    console.error("좋아요 업데이트에 실패했습니다.", err);
+
     return NextResponse.json({
       ok: false,
       msg: "좋아요 업데이트에 실패했습니다.",
-      err: err,
       like: false,
     }, { status: 500 });
   }

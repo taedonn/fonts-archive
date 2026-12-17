@@ -3,21 +3,25 @@
 import {
   createContext,
   useCallback,
-  useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 
+import FloatingAlert from "@/modules/alert/floatingAlert";
 import LoginAlert from "@/modules/alert/loginAlert";
 import { usePathname } from "next/navigation";
 
-interface AlertContextType {
+export interface AlertContextType {
+  showAlert: (status: TAlertStatus, message: ReactNode) => void;
+  hideAlert: () => void;
   showLoginAlert: () => void;
   hideLoginAlert: () => void;
 }
 
-const AlertContext = createContext<AlertContextType | null>(null);
+export const AlertContext = createContext<AlertContextType | null>(null);
 
 export function AlertProvider({ children }: { children: ReactNode }) {
   /**
@@ -29,9 +33,18 @@ export function AlertProvider({ children }: { children: ReactNode }) {
 
   /**
    * =====================================================================
+   *  useRef 선언부
+   * =====================================================================
+   */
+  // 알럿 고유 id (같은 메시지를 연달아 띄워도 애니메이션/타이머가 다시 시작되도록)
+  const alertIdRef = useRef<number>(0);
+
+  /**
+   * =====================================================================
    *  useState 선언부
    * =====================================================================
    */
+  const [alert, setAlert] = useState<IFloatingAlert | null>(null);
   const [loginAlert, setLoginAlert] = useState<boolean>(false);
 
   /**
@@ -39,6 +52,13 @@ export function AlertProvider({ children }: { children: ReactNode }) {
    *  지역함수 선언부
    * =====================================================================
    */
+  const showAlert = useCallback((status: TAlertStatus, message: ReactNode) => {
+    alertIdRef.current += 1;
+    setAlert({ id: alertIdRef.current, status, message });
+  }, []);
+  const hideAlert = useCallback(() => {
+    setAlert(null);
+  }, []);
   const showLoginAlert = useCallback(() => {
     setLoginAlert(true);
   }, []);
@@ -46,29 +66,27 @@ export function AlertProvider({ children }: { children: ReactNode }) {
     setLoginAlert(false);
   }, []);
 
+  const value = useMemo(
+    () => ({ showAlert, hideAlert, showLoginAlert, hideLoginAlert }),
+    [showAlert, hideAlert, showLoginAlert, hideLoginAlert],
+  );
+
   /**
    * =====================================================================
    *  useEffect 선언부
    * =====================================================================
    */
+  // 페이지 이동 시 알럿 닫기
   useEffect(() => {
-    if (loginAlert) hideLoginAlert();
+    hideAlert();
+    hideLoginAlert();
   }, [pathname]);
 
   return (
-    <AlertContext.Provider value={{ showLoginAlert, hideLoginAlert }}>
+    <AlertContext.Provider value={value}>
       {children}
+      <FloatingAlert alert={alert} onClose={hideAlert} />
       <LoginAlert isActive={loginAlert} onClose={hideLoginAlert} />
     </AlertContext.Provider>
   );
-}
-
-export function useAlert() {
-  const context = useContext(AlertContext);
-
-  if (!context) {
-    throw new Error("useAlert는 AlertProvider 내부에서 사용해야 합니다.");
-  }
-
-  return context;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import useAlert from "@/customHooks/useAlert";
 import { issueCreateIssue, issueUploadImg } from "@/functions/fnApiIssue";
 import { scrollToElementById } from "@/libs/common";
 import {
@@ -39,6 +40,14 @@ const MAX_IMAGES = 5;
 export default function IssuePage() {
   /**
    * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // 알럿
+  const { showAlert } = useAlert();
+
+  /**
+   * =====================================================================
    *  useRef 선언부
    * =====================================================================
    */
@@ -63,7 +72,6 @@ export default function IssuePage() {
   const [imgs, setImgs] = useState<IPreviewImage[]>([]);
   const [imgAlert, setImgAlert] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [isIssued, setIsIssued] = useState<"" | "success" | "fail">("");
   const [progress, setProgress] = useState(0);
   // 폼 초기화용 (key 가 바뀌면 입력 컴포넌트가 새로 마운트되어 값이 비워짐)
   const [formKey, setFormKey] = useState(0);
@@ -90,21 +98,25 @@ export default function IssuePage() {
    * 업로드 실패 시 처리
    */
   const uploadOnFail = (): void => {
-    setIsIssued("fail");
+    showAlert(
+      "fail",
+      "문의를 전송하는데 실패했습니다. 잠시 후 다시 시도해 주세요.",
+    );
     setProgress(0);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   /**
    * 업로드 성공 시 처리 (폼 초기화)
    */
   const uploadOnSuccess = (): void => {
-    setIsIssued("success");
+    showAlert(
+      "success",
+      "문의해주셔서 감사합니다. 빠른 시일내에 답변 드리겠습니다.",
+    );
     setFields({ title: "", email: "", content: "" });
     setImgs([]);
     setFormKey((prev) => prev + 1);
     setProgress(0);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   /**
@@ -148,7 +160,6 @@ export default function IssuePage() {
 
     startTransition(async () => {
       try {
-        const date = Date.now();
         const urls: string[] = [];
         const totalSize = imgs.reduce((sum, img) => sum + img.file.size, 0);
         let uploadedSize = 0;
@@ -156,12 +167,12 @@ export default function IssuePage() {
         // 이미지 업로드
         for (let i = 0; i < imgs.length; i++) {
           const { file } = imgs[i];
-          const fileName = `issue-${date}-${i + 1}.${file.name.split(".").pop()}`;
-
           const res = await issueUploadImg({
-            file_name: fileName,
+            img_type: file.name.split(".").pop() ?? "",
             file_type: file.type,
           });
+
+          if (!res.ok || !res.url) throw new Error(`이미지 ${i + 1} 업로드 URL 발급 실패`);
 
           const putImg = await fetch(res.url, {
             method: "PUT",
@@ -171,9 +182,7 @@ export default function IssuePage() {
 
           if (!putImg.ok) throw new Error(`이미지 ${i + 1} 업로드 실패`);
 
-          urls.push(
-            `https://fonts-archive-issue.s3.ap-northeast-2.amazonaws.com/${fileName}`,
-          );
+          urls.push(res.img_url);
           uploadedSize += file.size;
           setProgress((uploadedSize / totalSize) * 90);
         }
@@ -310,41 +319,6 @@ export default function IssuePage() {
             />
           </div>
 
-          {/* 전송 결과 */}
-          <div id="is-issued" className="w-full">
-            {isIssued !== "" && (
-              <div
-                className={`${
-                  isIssued === "success"
-                    ? "border-theme-h-1 dark:border-theme-f-8 bg-theme-h-1/20 dark:bg-theme-f-8/20"
-                    : "border-theme-h-r bg-theme-h-r/20"
-                } w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 text-xs`}
-              >
-                <div className="flex items-center">
-                  <i
-                    className={`${
-                      isIssued === "success"
-                        ? "text-theme-h-1 dark:text-theme-f-8"
-                        : "text-theme-h-r"
-                    } text-sm fa-regular fa-bell`}
-                  ></i>
-                  <div className="ml-2">
-                    {isIssued === "success"
-                      ? "문의해주셔서 감사합니다. 빠른 시일내에 답변 드리겠습니다."
-                      : "문의를 전송하는데 실패했습니다. 잠시 후 다시 시도해 주세요."}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsIssued("")}
-                  aria-label="알림 닫기"
-                  className="flex justify-center items-center cursor-pointer"
-                >
-                  <i className="text-sm fa-solid fa-xmark"></i>
-                </button>
-              </div>
-            )}
-          </div>
 
           <div className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark">
             <div className="flex flex-col">

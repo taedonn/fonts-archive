@@ -1,6 +1,4 @@
-import { authOptions } from "@/libs/auth";
-import { getServerSession } from "next-auth";
-import { notFound } from "next/navigation";
+import { requireAdminPage } from "@/libs/auth";
 import { connection } from "next/server";
 
 export default async function AdminLayoutServerProvider({
@@ -14,14 +12,8 @@ export default async function AdminLayoutServerProvider({
    * =====================================================================
    */
   await connection();
-  // 세션
-  const session = await getServerSession(authOptions);
-  // 유저
-  const user = session?.user as ISessionUser | undefined;
-
-  if (!user || user.id !== 1) {
-    notFound();
-  }
+  // 관리자 권한 확인 (각 페이지 Provider에서도 동일하게 확인)
+  await requireAdminPage();
 
   return <>{children}</>;
 }

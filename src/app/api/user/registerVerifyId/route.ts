@@ -1,3 +1,4 @@
+import { badRequest, isNonEmptyString } from "@/libs/auth";
 import prisma from "@/libs/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -5,6 +6,10 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { id } = body;
+
+    if (!isNonEmptyString(id)) {
+      return badRequest();
+    }
 
     const user = await prisma.fontsUser.findFirst({
       select: {
@@ -14,6 +19,8 @@ export async function POST(request: NextRequest) {
       where: {
         user_id: id,
         auth: "credentials",
+        // 인증하지 않은 계정은 다시 가입할 수 있으므로 중복으로 보지 않음
+        user_email_confirm: true,
       }
     });
 
@@ -31,11 +38,12 @@ export async function POST(request: NextRequest) {
       }, { status: 200 });
     }
   } catch (err) {
+    console.error("회원 ID 검증에 실패했습니다.", err);
+
     return NextResponse.json({
       ok: false,
       msg: "회원 ID 검증에 실패했습니다.",
       isExist: null,
-      err: err,
     }, { status: 500 });
   }
 }

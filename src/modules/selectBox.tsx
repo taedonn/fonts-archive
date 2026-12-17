@@ -138,7 +138,7 @@ export default function SelectBox({
                 ? { top: "auto", bottom: height + 0.25 + "rem" }
                 : { top: height + "rem", bottom: "auto" }),
             }}
-            className={`custom-sm-scrollbar h-max w-full absolute z-20 left-0 mt-1 py-2 rounded-lg overflow-y-auto duration-100 bg-theme-w dark:bg-theme-d-4 drop-shadow-default dark:drop-shadow-dark`}
+            className={`custom-sm-scrollbar h-max w-full absolute z-20 left-0 mt-1 py-2 rounded-lg overflow-y-auto bg-theme-w dark:bg-theme-d-4 drop-shadow-default dark:drop-shadow-dark`}
           >
             {options.map((option) => {
               return (

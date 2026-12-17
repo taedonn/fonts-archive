@@ -97,21 +97,6 @@ export default class commUtil {
   };
 
   /**
-   * 댓글/답글 생성 시 공통으로 전달하는 작성자 정보
-   */
-  static getAuthorPayload = (font: IFont, user: ISessionUser) => ({
-    font_id: font.code,
-    font_name: font.name,
-    font_family: font.font_family,
-    user_id: user.id,
-    user_name: user.name,
-    user_email: user.email,
-    user_auth: user.provider,
-    user_image: this.getProfileImage(user),
-    user_privacy: user.protected,
-  });
-
-  /**
    * URL 생성 (기본값인 항목은 undefined로 전달)
    */
   static buildUrl = ({
@@ -146,5 +131,47 @@ export default class commUtil {
     const queryString = params.toString();
 
     return `${url}${queryString === "" ? "" : `?${queryString}`}`;
+  }
+
+  /**
+   * HTML 특수문자 이스케이프 (이메일 등 HTML에 사용자 입력을 넣을 때 사용)
+   */
+  static escapeHtml = (value: unknown): string => {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  /**
+   * 로그용 에러 정보 추출 (메일 발송 API 등에서 사용)
+   * - SMTP(emailjs) 에러는 메시지에 실패한 명령어가 그대로 들어가므로
+   *   (AUTH LOGIN 시 base64 인코딩된 아이디/비밀번호) 메시지를 남기지 않고
+   *   에러 코드와 서버 응답만 남깁니다.
+   */
+  static toSafeErrorLog = (err: unknown): Record<string, unknown> => {
+    if (typeof err !== "object" || err === null) return { error: String(err) };
+
+    const e = err as {
+      name?: unknown;
+      message?: unknown;
+      code?: unknown;
+      smtp?: unknown;
+      previous?: { code?: unknown; smtp?: unknown } | null;
+    };
+
+    // emailjs SMTPError: smtp 속성을 가지고 있음 (값이 undefined 여도 키는 존재)
+    if ("smtp" in e) {
+      return {
+        name: e.name,
+        code: e.code,
+        smtp: e.smtp ?? e.previous?.smtp,
+        previousCode: e.previous?.code,
+      };
+    }
+
+    return { name: e.name, message: e.message, code: e.code };
   }
 }

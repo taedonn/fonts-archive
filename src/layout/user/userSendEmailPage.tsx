@@ -4,7 +4,7 @@ import MailAnimation from "@/modules/mailAnimation";
 import { sendRegisterVerifyEmail } from "../../functions/fnApiUser";
 
 interface IProps {
-  user: IUser;
+  user: Pick<IUser, "user_email_token" | "user_name" | "user_id">;
 }
 
 export default function UserSendEmailPage({ user }: IProps) {
@@ -15,8 +15,6 @@ export default function UserSendEmailPage({ user }: IProps) {
   const resendEmail = async (): Promise<void> => {
     try {
       const res = await sendRegisterVerifyEmail({
-        id: user.user_id,
-        name: user.user_name,
         email_token: user.user_email_token,
       });
 

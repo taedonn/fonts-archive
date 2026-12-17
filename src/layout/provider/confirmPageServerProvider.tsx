@@ -17,8 +17,21 @@ export default async function ConfirmPageServerProvider({
   try {
     await connection();
     const { token } = await searchParams;
+
+    // 토큰이 없으면 where 조건이 사라져 임의 유저가 조회되므로 반드시 검증
+    if (typeof token !== "string" || token.trim() === "") notFound();
+
     user = await prisma.fontsUser.findFirst({
-      where: { user_email_token: token },
+      select: {
+        user_email_token: true,
+        user_name: true,
+        user_id: true,
+        created_at: true,
+      },
+      where: {
+        user_email_token: token,
+        auth: "credentials",
+      },
     });
   } catch {
     notFound();

@@ -21,7 +21,7 @@ import Motion from "../motion";
 interface IProps {
   display: boolean;
   setDisplay: Dispatch<SetStateAction<boolean>>;
-  user: IUser;
+  user: Pick<IUser, "user_id">;
 }
 
 export default function DeleteUserModal({ display, setDisplay, user }: IProps) {
@@ -91,10 +91,7 @@ export default function DeleteUserModal({ display, setDisplay, user }: IProps) {
     }
 
     startTransition(async () => {
-      const res = await deleteUserInfo({
-        user_no: user.user_no,
-        file_name: `fonts-archive-user-${user.user_no}-profile-img.`,
-      });
+      const res = await deleteUserInfo({});
 
       if (res.ok) {
         await signOut({ callbackUrl: "/" });

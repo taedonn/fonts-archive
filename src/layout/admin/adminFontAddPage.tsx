@@ -1,11 +1,20 @@
 "use client";
 
+import useAlert from "@/customHooks/useAlert";
 import { adminAddFont } from "@/functions/fnApiAdmin";
 import Button from "@/modules/button";
 import { FontFormFields, readFontFields } from "@/modules/font/fontFormFields";
 import { useRef, useState, useTransition } from "react";
 
 export default function AdminFontAddPage() {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // 알럿
+  const { showAlert } = useAlert();
+
   /**
    * =====================================================================
    *  useRef 선언부
@@ -21,7 +30,6 @@ export default function AdminFontAddPage() {
   const [alerts, setAlerts] = useState<Partial<Record<TFontFieldKey, string>>>(
     {},
   );
-  const [result, setResult] = useState<"" | "success" | "fail">("");
   const [isPending, startTransition] = useTransition();
 
   /**
@@ -51,11 +59,10 @@ export default function AdminFontAddPage() {
       try {
         const res = await adminAddFont(values);
 
-        setResult(res.ok ? "success" : "fail");
+        if (res.ok) showAlert("success", "폰트가 추가되었습니다.");
+        else showAlert("fail", "폰트를 추가하는데 실패했습니다.");
       } catch {
-        setResult("fail");
-      } finally {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        showAlert("fail", "폰트를 추가하는데 실패했습니다.");
       }
     });
   };
@@ -64,40 +71,6 @@ export default function AdminFontAddPage() {
     <div className="w-full px-4 flex flex-col justify-center items-center text-theme-2 dark:text-theme-w">
       <div className="max-w-180 w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
         <h2 className="text-2xl font-bold mb-6">폰트 추가</h2>
-        <div id="add-btn-success" className="w-full">
-          {result !== "" && (
-            <div
-              className={`${
-                result === "success"
-                  ? "border-theme-h-1 dark:border-theme-f-8 bg-theme-h-1/20 dark:bg-theme-f-8/20"
-                  : "border-theme-h-r bg-theme-h-r/20"
-              } w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 text-xs`}
-            >
-              <div className="flex items-center">
-                <i
-                  className={`${
-                    result === "success"
-                      ? "text-theme-h-1 dark:text-theme-f-8"
-                      : "text-theme-h-r"
-                  } text-sm fa-regular fa-bell`}
-                ></i>
-                <div className="ml-2">
-                  {result === "success"
-                    ? "폰트가 추가되었습니다."
-                    : "폰트를 추가하는데 실패했습니다."}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setResult("")}
-                aria-label="알림 닫기"
-                className="flex justify-center items-center cursor-pointer"
-              >
-                <i className="text-sm fa-solid fa-xmark"></i>
-              </button>
-            </div>
-          )}
-        </div>
         <div className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark">
           <form
             ref={formRef}

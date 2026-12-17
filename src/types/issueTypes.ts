@@ -4,11 +4,12 @@
  * =====================================================================
  */
 export interface IIssueUploadImgReq {
-  file_name: string;
+  img_type: string;
   file_type: string;
 }
 export interface IIssueUploadImgRes extends IFetchRes {
   url: string;
+  img_url: string;
 }
 
 /**

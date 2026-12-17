@@ -1,6 +1,9 @@
 import PostPage from "@/layout/postPage";
+import { getDeviceTypeServer } from "@/libs/common";
+import { COMMENT_ORDER_BY, PUBLIC_COMMENT_OMIT, PUBLIC_LIKED_SELECT, PUBLIC_REPORT_SELECT } from "@/libs/comment";
 import prisma from "@/libs/prisma";
 import commUtil from "@/utils/commUtil";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
@@ -13,14 +16,12 @@ export const getFonts = cache(async (fontFamily: string) => {
       show_type: true,
     },
     include: {
-      liked_user: true,
+      liked_user: { select: PUBLIC_LIKED_SELECT },
       comments: {
-        include: { reports: true },
-        orderBy: [
-          { bundle_id: "desc" },
-          { bundle_order: "asc" },
-          { comment_id: "desc" },
-        ],
+        where: { is_deleted: false },
+        omit: PUBLIC_COMMENT_OMIT,
+        include: { reports: { select: PUBLIC_REPORT_SELECT } },
+        orderBy: COMMENT_ORDER_BY,
       },
     },
   });
@@ -48,5 +49,17 @@ export default async function PostPageServerProvider({
 
   if (!fonts || !fonts[0]) notFound();
 
-  return <PostPage fonts={fonts} />;
+  // 기기
+  const deviceType = getDeviceTypeServer(await headers());
+  // 컬러 테마
+  const initialTheme =
+    (await cookies()).get("theme")?.value === "dark" ? "dark" : "light";
+
+  return (
+    <PostPage
+      fonts={fonts}
+      deviceType={deviceType}
+      initialTheme={initialTheme}
+    />
+  );
 }

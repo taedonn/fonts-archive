@@ -1,14 +1,17 @@
+import { requireUser } from "@/libs/auth";
 import prisma from "@/libs/prisma";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
-    const body = await request.json();
-    const { user_no } = body;
+    const auth = await requireUser();
+    if (!auth.ok) return auth.response;
+
+    const user_no = auth.user.id;
     const randomProfileImg = "/fonts-archive-base-profile-img-" + (Math.floor(Math.random() * 6) + 1) + ".svg";
 
     await prisma.fontsUser.update({
-      where: { user_no: user_no },
+      where: { user_no },
       data: {
         profile_img: randomProfileImg,
         comments: {
@@ -19,27 +22,24 @@ export async function POST(request: NextRequest) {
         },
         alerts: {
           updateMany: {
-            where: { user_no: user_no },
+            where: { user_no },
             data: { sender_img: randomProfileImg }
           }
         }
-      },
-      include: {
-        comments: true,
-        alerts: true,
       },
     });
 
     return NextResponse.json({
       ok: true,
-      msg: "이미지 업로드 URL 추출에 성공했습니다.",
+      msg: "프로필 이미지 삭제에 성공했습니다.",
       img: randomProfileImg,
     }, { status: 200 });
   } catch (err) {
+    console.error("프로필 이미지 삭제에 실패했습니다.", err);
+
     return NextResponse.json({
       ok: false,
-      msg: "이미지 업로드 URL 추출에 실패했습니다.",
-      err: err,
+      msg: "프로필 이미지 삭제에 실패했습니다.",
     }, { status: 500 });
   }
 }

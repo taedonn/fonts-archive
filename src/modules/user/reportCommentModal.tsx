@@ -20,7 +20,6 @@ interface IProps {
   font_id: number;
   user?: ISessionUser;
   comment_id: number;
-  comment_user_no: number;
   update: (comments: ISearchFontDetailComments[]) => void;
 }
 
@@ -69,7 +68,6 @@ export default function ReportCommentModal({
   font_id,
   user,
   comment_id,
-  comment_user_no,
   update,
 }: IProps) {
   /**
@@ -145,9 +143,7 @@ export default function ReportCommentModal({
       try {
         const res = await reportComment({
           font_id,
-          user_id: user.id,
           comment_id,
-          comment_user_no,
           report_nickname: reportTypes.nickname,
           report_politics: reportTypes.politics,
           report_swearing: reportTypes.swearing,

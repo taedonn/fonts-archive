@@ -1,6 +1,8 @@
 "use client";
 
+import useAlert from "@/customHooks/useAlert";
 import { OAUTH_TYPE_LABELS, USER_INFO_PAGE_AD } from "@/libs/constants";
+import { IUserInfo } from "@/types/userTypes";
 import AdSense from "@/modules/adSense";
 import Button from "@/modules/button";
 import Motion from "@/modules/motion";
@@ -31,10 +33,13 @@ import {
  *  상수 선언부
  * =====================================================================
  */
-// 상단 알림 문구
+// 알럿 문구
 const NOTICE_MESSAGES = {
   name: "이름이 변경되었습니다.",
+  nameFail: "이름 변경에 실패했습니다. 잠시 후 다시 시도해 주세요.",
   pw: "비밀번호가 변경되었습니다.",
+  imgFail: "이미지 업로드에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+  imgDeleteFail: "이미지 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.",
 };
 
 // 이름 입력 오류 문구
@@ -65,7 +70,7 @@ const WITHDRAW_TIPS = [
 ];
 
 interface IProps {
-  user: IUser;
+  user: IUserInfo;
 }
 
 export default function UserInfoPage({ user }: IProps) {
@@ -75,6 +80,8 @@ export default function UserInfoPage({ user }: IProps) {
    * =====================================================================
    */
   const isCredentials = user.auth === "credentials";
+  // 알럿
+  const { showAlert } = useAlert();
 
   /**
    * =====================================================================
@@ -91,11 +98,9 @@ export default function UserInfoPage({ user }: IProps) {
   const [userName, setUserName] = useState(user.user_name);
   const [nameChk, setNameChk] = useState("");
   const [profileImg, setProfileImg] = useState(user.profile_img);
-  const [isImgError, setIsImgError] = useState(false);
   const [isImgMenuOpen, setIsImgMenuOpen] = useState(false);
   const [isProtected, setIsProtected] = useState(user.protected);
   const [showPrivacyResult, setShowPrivacyResult] = useState(false);
-  const [notice, setNotice] = useState<"" | "name" | "pw">("");
   const [pwModalDisplay, setPwModalDisplay] = useState(false);
   const [deleteModalDisplay, setDeleteModalDisplay] = useState(false);
   const [isNamePending, startNameTransition] = useTransition();
@@ -116,11 +121,7 @@ export default function UserInfoPage({ user }: IProps) {
 
     startPrivacyTransition(async () => {
       try {
-        await updateUserPrivacy({
-          user_no: user.user_no,
-          img: checked ? user.public_img : user.profile_img,
-          privacy: checked,
-        });
+        await updateUserPrivacy({ privacy: checked });
       } catch {
         setIsProtected(!checked);
         setShowPrivacyResult(false);
@@ -153,13 +154,17 @@ export default function UserInfoPage({ user }: IProps) {
 
     startNameTransition(async () => {
       try {
-        const res = await updateUserName({ user_no: user.user_no, name });
+        const res = await updateUserName({ name });
 
         if (res.ok) {
           setUserName(name);
-          setNotice("name");
+          showAlert("success", NOTICE_MESSAGES.name);
+        } else {
+          showAlert("fail", NOTICE_MESSAGES.nameFail);
         }
-      } catch {}
+      } catch {
+        showAlert("fail", NOTICE_MESSAGES.nameFail);
+      }
     });
   };
 
@@ -187,7 +192,7 @@ export default function UserInfoPage({ user }: IProps) {
 
     // 업로드 URL 발급
     const urlRes = await uploadUserProfileImg({
-      file_name: `fonts-archive-user-${user.user_no}-profile-img.${fileType}`,
+      img_type: fileType,
       file_type: resized.type,
     });
 
@@ -205,10 +210,7 @@ export default function UserInfoPage({ user }: IProps) {
     }
 
     // 프로필 이미지 정보 갱신
-    const updateRes = await updateUserProfileImg({
-      user_no: user.user_no,
-      img_type: fileType,
-    });
+    const updateRes = await updateUserProfileImg({ img_type: fileType });
 
     if (!updateRes.ok || !updateRes.url) {
       throw new Error("이미지 정보 갱신 실패");
@@ -232,10 +234,9 @@ export default function UserInfoPage({ user }: IProps) {
     startImgTransition(async () => {
       try {
         setProfileImg(await uploadProfileImg(file));
-        setIsImgError(false);
       } catch (error) {
         console.error("프로필 이미지 변경에 실패했습니다.", error);
-        setIsImgError(true);
+        showAlert("fail", NOTICE_MESSAGES.imgFail);
       }
     });
   };
@@ -249,16 +250,15 @@ export default function UserInfoPage({ user }: IProps) {
 
     startImgTransition(async () => {
       try {
-        const res = await deleteUserProfileImg({ user_no: user.user_no });
+        const res = await deleteUserProfileImg({});
 
         if (res.ok && res.img) {
           setProfileImg(res.img);
-          setIsImgError(false);
         } else {
-          setIsImgError(true);
+          showAlert("fail", NOTICE_MESSAGES.imgDeleteFail);
         }
       } catch {
-        setIsImgError(true);
+        showAlert("fail", NOTICE_MESSAGES.imgDeleteFail);
       }
     });
   };
@@ -313,22 +313,6 @@ export default function UserInfoPage({ user }: IProps) {
                 : `${dateUtil.setDate(user.created_at, "YYYY.MM.DD HH:mm")}에 생성됨`}
             </div>
           </div>
-          {notice !== "" && (
-            <div className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20">
-              <div className="flex items-center">
-                <i className="text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"></i>
-                <div className="ml-2">{NOTICE_MESSAGES[notice]}</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setNotice("")}
-                aria-label="알림 닫기"
-                className="flex justify-center items-center cursor-pointer"
-              >
-                <i className="text-sm fa-solid fa-xmark"></i>
-              </button>
-            </div>
-          )}
           <div className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark">
             {!isCredentials && (
               <div className="text-xs lg:text-sm h-8 lg:h-10 px-3 mb-4 flex items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 bg-theme-h-1/20 dark:bg-theme-f-8/20">
@@ -379,7 +363,7 @@ export default function UserInfoPage({ user }: IProps) {
                   <div
                     className={`${
                       isImgMenuOpen ? "block" : "hidden"
-                    } w-max absolute left-7.5 -bottom-2.5 -translate-x-1/2 translate-y-full rounded-lg after:content-[""] after:w-2 after:h-2 after:absolute after:left-1/4 after:-top-1 after:-translate-x-1/2 after:rotate-45 drop-shadow-default dark:drop-shadow-dark bg-theme-d dark:bg-theme-d-4 dark:text-theme-w after:bg-theme-d after:dark:bg-theme-d-4`}
+                    } w-max absolute left-7.5 -bottom-2.5 -translate-x-1/2 translate-y-full rounded-lg after:content-[""] after:w-2 after:h-2 after:absolute after:left-1/4 after:-top-1 after:-translate-x-1/2 after:rotate-45 drop-shadow-default dark:drop-shadow-dark bg-theme-d dark:bg-theme-d-4 dark:text-theme-w after:bg-theme-d dark:after:bg-theme-d-4`}
                   >
                     <div className="flex">
                       <input
@@ -423,11 +407,6 @@ export default function UserInfoPage({ user }: IProps) {
                 </div>
               </div>
             </div>
-            {isImgError && (
-              <span className="block text-xs text-theme-h-r mt-3">
-                이미지 업로드에 실패했습니다. 잠시 후 다시 시도해 주세요.
-              </span>
-            )}
 
             {/* 사생활 보호 */}
             {!isCredentials && (
@@ -612,9 +591,7 @@ export default function UserInfoPage({ user }: IProps) {
       <ChangePwModal
         display={pwModalDisplay}
         setDisplay={setPwModalDisplay}
-        success={() => setNotice("pw")}
-        id={user.user_id}
-        auth={user.auth}
+        success={() => showAlert("success", NOTICE_MESSAGES.pw)}
       />
 
       {/* 회원 탈퇴 모달창 */}

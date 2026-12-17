@@ -1,5 +1,6 @@
 "use client";
 
+import useAlert from "@/customHooks/useAlert";
 import { pressEvents, scrollToElement } from "@/libs/common";
 import Button from "@/modules/button";
 import TextInput from "@/modules/textInput";
@@ -7,7 +8,7 @@ import commUtil from "@/utils/commUtil";
 import { Switch } from "@mui/material";
 import Image from "next/image";
 import Link from "next/link";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { adminUpdateUserInfo } from "../../functions/fnApiAdmin";
 
 /**
@@ -15,11 +16,6 @@ import { adminUpdateUserInfo } from "../../functions/fnApiAdmin";
  *  인터페이스 선언부
  * =====================================================================
  */
-interface IAlertBannerProps {
-  status: string;
-  onClose: () => void;
-}
-
 interface IProps {
   user: IUser;
 }
@@ -44,53 +40,15 @@ const USER_PW_STATE_MSG: IStateMsg[] = [
   { state: "empty", msg: "비밀번호를 올바르게 입력해 주세요." },
 ];
 
-/**
- * 결과 알럿 배너 컴포넌트
- */
-const AlertBanner = memo(function AlertBanner({
-  status,
-  onClose,
-}: IAlertBannerProps) {
-  if (status === "") return null;
-
-  const isSuccess = status === "success";
-
-  return (
-    <div
-      role="alert"
-      className={
-        isSuccess
-          ? "w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20"
-          : "w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20"
-      }
-    >
-      <div className="flex items-center">
-        <i
-          className={
-            isSuccess
-              ? "text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"
-              : "text-sm text-theme-h-r fa-regular fa-bell"
-          }
-        ></i>
-        <div className="ml-2">
-          {isSuccess
-            ? "유저 정보 저장이 완료됐습니다."
-            : "유저 정보 저장에 실패했습니다."}
-        </div>
-      </div>
-      <button
-        type="button"
-        aria-label="알림 닫기"
-        onClick={onClose}
-        className="flex justify-center items-center cursor-pointer"
-      >
-        <i className="text-sm fa-solid fa-xmark"></i>
-      </button>
-    </div>
-  );
-});
-
 export default function AdminUserPage({ user }: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // 알럿
+  const { showAlert } = useAlert();
+
   /**
    * =====================================================================
    *  useRef 선언부
@@ -108,7 +66,6 @@ export default function AdminUserPage({ user }: IProps) {
    */
   const [profileImg, setProfileImg] = useState<string>(user.profile_img);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [alertStatus, setAlertStatus] = useState<string>("");
   const [userNameAlert, setUserNameAlert] = useState<string>("");
   const [userNameReportAlert, setUserNameReportAlert] = useState<string>("");
   const [userPwAlert, setUserPwAlert] = useState<string>("");
@@ -146,14 +103,6 @@ export default function AdminUserPage({ user }: IProps) {
     },
     [],
   );
-
-  /**
-   * 알럿 닫기
-   * @returns {void}
-   */
-  const handleAlertClose = useCallback((): void => {
-    setAlertStatus("");
-  }, []);
 
   /**
    * 부적절한 닉네임 클릭 이벤트 핸들러
@@ -292,13 +241,13 @@ export default function AdminUserPage({ user }: IProps) {
         user_email_token: userEmailToken.value,
       });
 
-      setAlertStatus(res.ok ? "success" : "fail");
+      if (res.ok) showAlert("success", "유저 정보 저장이 완료됐습니다.");
+      else showAlert("fail", "유저 정보 저장에 실패했습니다.");
     } catch {
-      setAlertStatus("fail");
+      showAlert("fail", "유저 정보 저장에 실패했습니다.");
     } finally {
       isSubmittingRef.current = false;
       setIsLoading(false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -325,9 +274,6 @@ export default function AdminUserPage({ user }: IProps) {
           돌아가기
         </Link>
         <h2 className="text-2xl font-bold mb-6">유저 정보</h2>
-        <div id="success-btn" className="w-full">
-          <AlertBanner status={alertStatus} onClose={handleAlertClose} />
-        </div>
         <form
           onSubmit={handleSubmit}
           className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark"

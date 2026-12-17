@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import { validateEmail } from "../functions/fnApiUser";
 
 interface IProps {
-  user: IUser;
+  user: Pick<IUser, "user_email_token" | "user_name" | "user_id" | "created_at">;
 }
 
 export default function ConfirmPage({ user }: IProps) {

@@ -8,6 +8,7 @@ export default defineConfig({
   },
   datasource: {
     url: env("DATABASE_URL"),
-    shadowDatabaseUrl: env("SHADOW_DATABASE_URL"),
+    // 섀도 DB는 로컬 migrate dev 에서만 필요 (배포/빌드 환경에서는 없어도 됨)
+    shadowDatabaseUrl: process.env.SHADOW_DATABASE_URL,
   },
 });

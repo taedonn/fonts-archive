@@ -1,5 +1,6 @@
 "use client";
 
+import useAlert from "@/customHooks/useAlert";
 import { pressEvents } from "@/libs/common";
 import { USER_LOGIN_PAGE_AD } from "@/libs/constants";
 import AdSense from "@/modules/adSense";
@@ -51,12 +52,18 @@ function OAuthButton(props: IOAuthButtonProps) {
 export default function UserLoginPage() {
   /**
    * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // 알럿
+  const { showAlert, hideAlert } = useAlert();
+
+  /**
+   * =====================================================================
    *  useState 선언부
    * =====================================================================
    */
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  // 로그인 실패 알럿 표시 여부
-  const [alertDisplay, setAlertDisplay] = useState<boolean>(false);
   // 입력 검증 상태 ("" 이면 정상)
   const [idChk, setIdChk] = useState<string>("");
   const [pwChk, setPwChk] = useState<string>("");
@@ -109,7 +116,7 @@ export default function UserLoginPage() {
       return;
     }
 
-    setAlertDisplay(false);
+    hideAlert();
     setIsLoading(true);
 
     try {
@@ -129,7 +136,7 @@ export default function UserLoginPage() {
     } catch {}
 
     setIsLoading(false);
-    setAlertDisplay(true);
+    showAlert("fail", "로그인에 실패했습니다.");
   };
 
   return (
@@ -154,25 +161,6 @@ export default function UserLoginPage() {
 
       <div className="w-90 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16 text-theme-2 dark:text-theme-w">
         <h2 className="text-2xl font-bold mb-6">로그인</h2>
-        {alertDisplay && (
-          <div
-            role="alert"
-            className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20"
-          >
-            <div className="flex items-center">
-              <i className="text-sm text-theme-h-r fa-regular fa-bell"></i>
-              <div className="ml-2">로그인에 실패했습니다.</div>
-            </div>
-            <button
-              type="button"
-              aria-label="닫기"
-              onClick={() => setAlertDisplay(false)}
-              className="flex justify-center items-center cursor-pointer"
-            >
-              <i className="text-sm fa-solid fa-xmark"></i>
-            </button>
-          </div>
-        )}
         <form
           onSubmit={handleLogin}
           className="w-full p-5 mb-4 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark"

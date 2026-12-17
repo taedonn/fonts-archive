@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/libs/auth";
 import { COUNT_LIMIT } from "@/libs/constants";
 import prisma from "@/libs/prisma";
 import { notFound } from "next/navigation";
@@ -26,6 +27,7 @@ export default async function AdminFontListPageServerProvider({
 
   try {
     await connection();
+    await requireAdminPage();
     const {
       page: thisPage = "1",
       filter: thisFilter = "date",

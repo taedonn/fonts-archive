@@ -1,5 +1,6 @@
 "use client";
 
+import useAlert from "@/customHooks/useAlert";
 import {
   EMAIL_PATTERN,
   PW_PATTERN,
@@ -89,6 +90,8 @@ export default function UserRegisterPage() {
    * =====================================================================
    */
   const router = useRouter();
+  // 알럿
+  const { showAlert, hideAlert } = useAlert();
 
   /**
    * =====================================================================
@@ -103,8 +106,6 @@ export default function UserRegisterPage() {
     pw: "",
     pwConfirm: "",
   });
-  // 상단 알럿 메시지 ("" 이면 숨김)
-  const [alertMsg, setAlertMsg] = useState<string>("");
   const [isTermsChecked, setIsTermsChecked] = useState<boolean>(false);
   const [isPrivacyChecked, setIsPrivacyChecked] = useState<boolean>(false);
 
@@ -189,11 +190,11 @@ export default function UserRegisterPage() {
       return;
     }
     if (!isTermsChecked || !isPrivacyChecked) {
-      setAlertMsg("약관에 동의해 주세요.");
+      showAlert("fail", "약관에 동의해 주세요.");
       return;
     }
 
-    setAlertMsg("");
+    hideAlert();
     setIsLoading(true);
 
     let result: "success" | "used" | "fail" = "fail";
@@ -208,11 +209,12 @@ export default function UserRegisterPage() {
         // 회원가입
         const registerRes = await registerUser({ id: email, pw, name });
 
-        if (registerRes.ok && registerRes.email_token) {
-          // 회원가입 검증 이메일 발송
+        if (registerRes.isExist) {
+          // 중복 체크 이후 다른 요청으로 인증이 완료된 경우
+          result = "used";
+        } else if (registerRes.ok && registerRes.email_token) {
+          // 회원가입 검증 이메일 발송 (서버가 토큰으로 계정 정보를 조회)
           const sendEmailRes = await sendRegisterVerifyEmail({
-            id: email,
-            name,
             email_token: registerRes.email_token,
           });
 
@@ -234,7 +236,7 @@ export default function UserRegisterPage() {
     if (result === "used") {
       setCheck("id", "is-used");
     } else {
-      setAlertMsg("회원가입에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      showAlert("fail", "회원가입에 실패했습니다. 잠시 후 다시 시도해 주세요.");
     }
     setIsLoading(false);
   };
@@ -334,25 +336,6 @@ export default function UserRegisterPage() {
             marginTop={0.5}
           />
           <div className="w-full h-px my-6 bg-theme-b dark:bg-theme-d-6"></div>
-          {alertMsg && (
-            <div
-              role="alert"
-              className="w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20"
-            >
-              <div className="flex items-center">
-                <i className="text-sm text-theme-h-r fa-regular fa-bell"></i>
-                <div className="ml-2">{alertMsg}</div>
-              </div>
-              <button
-                type="button"
-                aria-label="닫기"
-                onClick={() => setAlertMsg("")}
-                className="flex justify-center items-center cursor-pointer"
-              >
-                <i className="text-sm fa-solid fa-xmark"></i>
-              </button>
-            </div>
-          )}
           <div className="w-full flex flex-col gap-2">
             <AgreementRow
               id="terms-check"

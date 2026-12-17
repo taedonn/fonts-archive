@@ -1,8 +1,12 @@
+import { requireAdmin } from "@/libs/auth";
 import prisma from "@/libs/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireAdmin();
+    if (!auth.ok) return auth.response;
+
     const body = await request.json();
     const { keyword } = body;
 
@@ -28,11 +32,12 @@ export async function POST(request: NextRequest) {
       fonts: fonts,
     }, { status: 200 });
   } catch (err) {
+    console.error("관리자 권한으로 폰트 목록 조회에 실패했습니다.", err);
+
     return NextResponse.json({
       ok: false,
       msg: "관리자 권한으로 폰트 목록 조회에 실패했습니다.",
       fonts: [],
-      err: err,
     }, { status: 500 });
   }
 }

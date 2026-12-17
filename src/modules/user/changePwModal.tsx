@@ -24,8 +24,6 @@ import Motion from "../motion";
  * =====================================================================
  */
 interface IFormProps {
-  id: string;
-  auth: string;
   display: boolean;
   success: () => void;
   onClose: () => void;
@@ -35,8 +33,6 @@ interface IProps {
   display: boolean;
   setDisplay: Dispatch<SetStateAction<boolean>>;
   success: () => void;
-  id: string;
-  auth: string;
 }
 
 /**
@@ -53,7 +49,7 @@ const EMPTY_STATE: Record<string, string> = {
 /**
  * 폼 컴포넌트
  */
-function ChangePwForm({ id, auth, display, success, onClose }: IFormProps) {
+function ChangePwForm({ display, success, onClose }: IFormProps) {
   /**
    * =====================================================================
    *  useRef 선언부
@@ -141,13 +137,13 @@ function ChangePwForm({ id, auth, display, success, onClose }: IFormProps) {
     setIsLoading(true);
 
     try {
-      const compareRes = await comparePw({ id, pw: values.current, auth });
+      const compareRes = await comparePw({ pw: values.current });
       if (!compareRes.ok || !compareRes.compare) {
         setCheck("current", "invalid");
         return;
       }
 
-      const updateRes = await updatePw({ id, pw: values.next, auth });
+      const updateRes = await updatePw({ current_pw: values.current, pw: values.next });
       if (!updateRes.ok) {
         setCheck("current", "invalid");
         return;
@@ -287,7 +283,7 @@ export default function ChangePwModal(props: IProps) {
    *  지역변수 선언부
    * =====================================================================
    */
-  const { display, setDisplay, success, id, auth } = props;
+  const { display, setDisplay, success } = props;
 
   /**
    * =====================================================================
@@ -320,8 +316,6 @@ export default function ChangePwModal(props: IProps) {
           className="w-full h-full fixed left-0 top-0 z-40 pt-24 tlg:pt-16 tlg:px-4 flex flex-col justify-start items-center backdrop-blur"
         >
           <ChangePwForm
-            id={id}
-            auth={auth}
             display={display}
             success={success}
             onClose={handleClose}

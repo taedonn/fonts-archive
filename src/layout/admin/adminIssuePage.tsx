@@ -1,5 +1,6 @@
 "use client";
 
+import useAlert from "@/customHooks/useAlert";
 import { pressEvents } from "@/libs/common";
 import { ADMIN_ISSUE_TYPE_LABELS } from "@/libs/constants";
 import Button from "@/modules/button";
@@ -40,7 +41,6 @@ export default function AdminIssuePage({ issue }: IProps) {
    */
   const [issueClosed, setIssueClosed] = useState(issue.issue_closed);
   const [txtAlert, setTxtAlert] = useState("");
-  const [result, setResult] = useState<"" | "success" | "fail">("");
   // 확대해서 보고 있는 이미지 (images 배열의 인덱스)
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
@@ -49,6 +49,8 @@ export default function AdminIssuePage({ issue }: IProps) {
    *  지역변수 선언부
    * =====================================================================
    */
+  // 알럿
+  const { showAlert } = useAlert();
   const [isPending, startTransition] = useTransition();
   const isViewerOpen = viewerIndex !== null;
   // 첨부한 이미지 (번호 유지)
@@ -115,11 +117,10 @@ export default function AdminIssuePage({ issue }: IProps) {
           reply: answer,
         });
 
-        setResult(res.ok ? "success" : "fail");
+        if (res.ok) showAlert("success", "답변이 완료되었습니다.");
+        else showAlert("fail", "답변 전송에 실패했습니다.");
       } catch {
-        setResult("fail");
-      } finally {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        showAlert("fail", "답변 전송에 실패했습니다.");
       }
     });
   };
@@ -205,38 +206,6 @@ export default function AdminIssuePage({ issue }: IProps) {
               : dateUtil.setDate(issue.issue_closed_at, "YYYY.MM.DD HH:mm") +
                 "에 수정됨"}
           </div>
-          {result !== "" && (
-            <div
-              className={`${
-                result === "success"
-                  ? "border-theme-h-1 dark:border-theme-f-8 bg-theme-h-1/20 dark:bg-theme-f-8/20"
-                  : "border-theme-h-r bg-theme-h-r/20"
-              } w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 text-xs`}
-            >
-              <div className="flex items-center">
-                <i
-                  className={`${
-                    result === "success"
-                      ? "text-theme-h-1 dark:text-theme-f-8"
-                      : "text-theme-h-r"
-                  } text-sm fa-regular fa-bell`}
-                ></i>
-                <div className="ml-2">
-                  {result === "success"
-                    ? "답변이 완료되었습니다."
-                    : "답변 전송에 실패했습니다."}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setResult("")}
-                aria-label="알림 닫기"
-                className="flex justify-center items-center cursor-pointer"
-              >
-                <i className="text-sm fa-solid fa-xmark"></i>
-              </button>
-            </div>
-          )}
           <form
             ref={formRef}
             onSubmit={(e: React.FormEvent<HTMLFormElement>) =>

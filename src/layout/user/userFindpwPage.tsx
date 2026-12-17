@@ -1,5 +1,6 @@
 "use client";
 
+import useAlert from "@/customHooks/useAlert";
 import { USER_FIND_PW_PAGE_AD } from "@/libs/constants";
 import AdSense from "@/modules/adSense";
 import Button from "@/modules/button";
@@ -11,13 +12,19 @@ import { findUserPw } from "../../functions/fnApiUser";
 export default function UserFindpwPage() {
   /**
    * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // 알럿
+  const { showAlert } = useAlert();
+
+  /**
+   * =====================================================================
    *  useState 선언부
    * =====================================================================
    */
   const [nameChk, setNameChk] = useState("");
   const [idChk, setIdChk] = useState("");
-  // 조회 결과 알럿 ("" = 숨김)
-  const [result, setResult] = useState<"" | "success" | "fail">("");
   const [isPending, startTransition] = useTransition();
 
   /**
@@ -60,9 +67,24 @@ export default function UserFindpwPage() {
       try {
         const res = await findUserPw({ id, name });
 
-        setResult(res.ok ? "success" : "fail");
+        if (res.ok) {
+          showAlert(
+            "success",
+            <>
+              이메일로 임시 비밀번호가 발급되었습니다.
+              <Link
+                href="/user/login"
+                className="ml-2 text-theme-h-1 dark:text-theme-f-8 hover:underline"
+              >
+                로그인 하기
+              </Link>
+            </>,
+          );
+        } else {
+          showAlert("fail", "일치하는 유저가 없습니다.");
+        }
       } catch {
-        setResult("fail");
+        showAlert("fail", "일치하는 유저가 없습니다.");
       }
     });
   };
@@ -81,48 +103,6 @@ export default function UserFindpwPage() {
 
       <div className="w-90 flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16 text-theme-2 dark:text-theme-w">
         <h2 className="text-2xl font-bold mb-6">비밀번호 찾기</h2>
-        {result !== "" && (
-          <div
-            className={`${
-              result === "success"
-                ? "border-theme-h-1 dark:border-theme-f-8 bg-theme-h-1/20 dark:bg-theme-f-8/20"
-                : "border-theme-h-r bg-theme-h-r/20"
-            } w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 text-xs`}
-          >
-            <div className="flex items-center">
-              <i
-                className={`${
-                  result === "success"
-                    ? "text-theme-h-1 dark:text-theme-f-8"
-                    : "text-theme-h-r"
-                } text-sm fa-regular fa-bell`}
-              ></i>
-              <div className="ml-2">
-                {result === "success" ? (
-                  <>
-                    이메일로 임시 비밀번호가 발급되었습니다.{" "}
-                    <Link
-                      href="/user/login"
-                      className="ml-2 text-theme-h-1 dark:text-theme-f-8 hover:underline"
-                    >
-                      로그인 하기
-                    </Link>
-                  </>
-                ) : (
-                  "일치하는 유저가 없습니다."
-                )}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setResult("")}
-              aria-label="알림 닫기"
-              className="flex justify-center items-center cursor-pointer"
-            >
-              <i className="text-sm fa-solid fa-xmark"></i>
-            </button>
-          </div>
-        )}
         <form
           onSubmit={handleSubmit}
           className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark"

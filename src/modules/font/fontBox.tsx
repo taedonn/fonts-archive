@@ -1,7 +1,7 @@
 "use client";
 
 import { updateLikes } from "@/functions/fnApiUser";
-import { useAlert } from "@/layout/provider/alertProvider";
+import useAlert from "@/customHooks/useAlert";
 import { pressEvents } from "@/libs/common";
 import { FONT_BOX_AD_MOBILE, FONT_BOX_AD_PC } from "@/libs/constants";
 import AdSense from "@/modules/adSense";
@@ -260,12 +260,7 @@ export default function FontBox({
   // 좋아요 변경 (진행 중에는 모든 좋아요 버튼 비활성화)
   const { mutate: toggleLike, isPending: isLikePending } = useMutation({
     mutationFn: (fontCode: number) =>
-      updateLikes({
-        code: String(fontCode),
-        id: String(user.id),
-        email: user.email,
-        provider: user.provider,
-      }),
+      updateLikes({ code: String(fontCode) }),
     onSuccess: async (res) => {
       if (res.ok) {
         await queryClient.invalidateQueries({

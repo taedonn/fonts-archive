@@ -19,10 +19,22 @@ export default async function UserSendEmailPageServerProvider({
 
   try {
     await connection();
-    const { token = "" } = await searchParams;
+    const { token } = await searchParams;
+
+    // 빈 토큰은 OAuth 유저(user_email_token: "")와 일치하므로 반드시 검증
+    if (typeof token !== "string" || token.trim() === "") notFound();
 
     user = await prisma.fontsUser.findFirst({
-      where: { user_email_token: token },
+      select: {
+        user_email_token: true,
+        user_name: true,
+        user_id: true,
+      },
+      where: {
+        user_email_token: token,
+        user_email_confirm: false,
+        auth: "credentials",
+      },
     });
   } catch {
     notFound();

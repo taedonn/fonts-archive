@@ -5,7 +5,7 @@ import {
   TargetAndTransition,
   Transition,
   VariantLabels,
-} from "framer-motion";
+} from "motion/react";
 import { CSSProperties } from "react";
 
 interface IProps {

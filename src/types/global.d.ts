@@ -43,7 +43,6 @@ declare global {
   interface IFetchRes {
     ok: boolean;
     msg: string;
-    err?: unknown;
   }
 
   interface IStateMsg {
@@ -111,8 +110,8 @@ declare global {
   }
 
   interface ILikedUser {
-    user_email: string;
-    user_auth: string;
+    user_email?: string;
+    user_auth?: string;
     user_id: number;
     font_id: number;
   }
@@ -120,8 +119,8 @@ declare global {
   interface ILike {
     font_id: number;
     user_id: number;
-    user_email: string;
-    user_auth: string;
+    user_email?: string;
+    user_auth?: string;
   }
 
   interface IComment {
@@ -130,7 +129,7 @@ declare global {
     font_family: string;
     user_id: number;
     user_name: string;
-    user_email: string;
+    user_email?: string;
     user_auth: string;
     user_image: string;
     user_privacy: boolean;
@@ -242,6 +241,19 @@ declare global {
    */
   interface ILoginAlertOptions {
     isActive: boolean;
+    onClose: () => void;
+  }
+
+  type TAlertStatus = "success" | "fail";
+
+  interface IFloatingAlert {
+    id: number;
+    status: TAlertStatus;
+    message: import("react").ReactNode;
+  }
+
+  interface IFloatingAlertOptions {
+    alert: IFloatingAlert | null;
     onClose: () => void;
   }
 }

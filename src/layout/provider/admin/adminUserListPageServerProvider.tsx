@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/libs/auth";
 import { COUNT_LIMIT } from "@/libs/constants";
 import prisma from "@/libs/prisma";
 import { notFound } from "next/navigation";
@@ -26,6 +27,7 @@ export default async function AdminUserListPageServerProvider({
 
   try {
     await connection();
+    await requireAdminPage();
     const {
       page: thisPage = "1",
       filter: thisFilter = "date",
@@ -45,9 +47,9 @@ export default async function AdminUserListPageServerProvider({
       prisma.fontsUser.findMany({
         where,
         orderBy:
-          filter === "date"
+          thisFilter === "date"
             ? [{ user_no: "desc" }]
-            : filter === "name"
+            : thisFilter === "name"
               ? [{ user_name: "asc" }, { user_id: "desc" }]
               : [{ nickname_reported: "desc" }, { user_id: "asc" }],
         skip: (Number(thisPage) - 1) * COUNT_LIMIT,

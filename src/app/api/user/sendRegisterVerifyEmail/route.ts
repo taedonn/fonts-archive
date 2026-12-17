@@ -1,10 +1,47 @@
+import prisma from "@/libs/prisma";
+import commUtil from "@/utils/commUtil";
 import { SMTPClient } from "emailjs";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { id, name, email_token } = body;
+    const { email_token } = body;
+
+    if (typeof email_token !== "string" || email_token === "") {
+      return NextResponse.json({
+        ok: false,
+        msg: "잘못된 요청입니다.",
+        email_token: null,
+      }, { status: 400 });
+    }
+
+    // 받는 사람과 이름은 클라이언트 값이 아니라 DB의 미인증 계정 정보를 사용
+    const user = await prisma.fontsUser.findFirst({
+      select: {
+        user_id: true,
+        user_name: true,
+        user_email_token: true,
+      },
+      where: {
+        user_email_token: email_token,
+        user_email_confirm: false,
+        auth: "credentials",
+      },
+    });
+
+    if (!user) {
+      return NextResponse.json({
+        ok: false,
+        msg: "인증 대기 중인 계정을 찾을 수 없습니다.",
+        email_token: null,
+      }, { status: 404 });
+    }
+
+    // 링크에 들어가는 토큰 (URL 인코딩 후 HTML 이스케이프)
+    const safeToken = commUtil.escapeHtml(
+      encodeURIComponent(user.user_email_token),
+    );
 
     // transporter 설정
     const client = new SMTPClient({
@@ -18,7 +55,7 @@ export async function POST(request: NextRequest) {
     // transporter에 정의된 계정 정보를 사용해 이메일 전송
     await client.sendAsync({
       from: "폰트 아카이브 <taedonn@taedonn.com>",
-      to: id,
+      to: user.user_id,
       subject: "[폰트 아카이브] 회원가입 인증 메일",
       text: "",
       attachment: [
@@ -37,17 +74,17 @@ export async function POST(request: NextRequest) {
                   <img src="https://fonts-archive.s3.ap-northeast-2.amazonaws.com/3d_high_five.png" alt="메일 아이콘" style="width: 160px;"/>
                 </div>
                 <div style="width: 100%; font-size: 14px; text-align: center; line-height: 1.8; color: #3A3A3A;">
-                  안녕하세요 <span style="font-weight: bold; color: #000;">${name}</span>님, <br/>
+                  안녕하세요 <span style="font-weight: bold; color: #000;">${commUtil.escapeHtml(user.user_name)}</span>님, <br/>
                   아래 버튼을 클릭해서 회원가입을 완료해 주세요.
                 </div>
-                <a style="width: 100%; display: block; padding: 16px 20px; box-sizing: border-box; margin: 0 auto; margin-top: 20px; box-sizing: border-box; background-color: #1B73E7; font-size: 14px; font-weight: bold; text-align: center; color: #FFF; text-decoration: none; border-radius: 6px;" href="https://fonts.taedonn.com/confirm?token=${email_token}">
+                <a style="width: 100%; display: block; padding: 16px 20px; box-sizing: border-box; margin: 0 auto; margin-top: 20px; box-sizing: border-box; background-color: #1B73E7; font-size: 14px; font-weight: bold; text-align: center; color: #FFF; text-decoration: none; border-radius: 6px;" href="https://fonts.taedonn.com/confirm?token=${safeToken}">
                   회원가입 완료하기
                 </a>
                 <div style="width: 100%; height: 1px; background-color: #D2D4DC; margin: 0 auto; margin-top: 48px;"></div>
                 <div style="width: 100%; font-size: 12px; font-weight: 400; line-height: 2.5; color: #5F6368; margin: 0 auto; margin-top: 28px;">
                   버튼이 클릭되지 않을 시, <br/>
                   아래 링크를 복사해서 <span style="font-weight: 700;">주소창에 입력</span>해 주세요. <br/>
-                  <a style="color: #067DF7;" href="https://fonts.taedonn.com/confirm?token=${email_token}">https://fonts.taedonn.com/confirm?token=${email_token}</a>
+                  <a style="color: #067DF7;" href="https://fonts.taedonn.com/confirm?token=${safeToken}">https://fonts.taedonn.com/confirm?token=${safeToken}</a>
                   <div style="width: 20px; height: 2px; background-color: #D2D4DC; margin: 20px 0;"></div>
                 </div>
                 <p style="width: 100%; font-size: 12px; font-weight: 400; line-height: 2.5; color: #5F6368;">
@@ -65,14 +102,15 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       ok: true,
-      msg: "유저 정보 등록에 성공했습니다.",
-      email_token: email_token,
+      msg: "인증 메일 발송에 성공했습니다.",
+      email_token: user.user_email_token,
     }, { status: 200 });
   } catch (err) {
+    console.error("인증 메일 발송에 실패했습니다.", commUtil.toSafeErrorLog(err));
+
     return NextResponse.json({
       ok: false,
-      msg: "유저 정보 등록에 실패했습니다.",
-      err: err,
+      msg: "인증 메일 발송에 실패했습니다.",
       email_token: null,
     }, { status: 500 });
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import { updateLikes } from "@/functions/fnApiUser";
-import { getDeviceTypeClient, pressEvents } from "@/libs/common";
+import { pressEvents } from "@/libs/common";
 import {
   FONT_DETAIL_PAGE_AD_MOBILE,
   FONT_DETAIL_PAGE_AD_PC,
@@ -14,7 +14,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import { ColorPicker, ColorService, useColor } from "react-color-palette";
 import "react-color-palette/css";
 import { useCookies } from "react-cookie";
@@ -25,7 +32,7 @@ import DummyText from "../modules/font/dummyText";
 import SelectBox from "../modules/selectBox";
 import Sidemenu from "../modules/sidemenu";
 import Comments from "../modules/user/comments";
-import { useAlert } from "./provider/alertProvider";
+import useAlert from "@/customHooks/useAlert";
 
 /**
  * =====================================================================
@@ -48,6 +55,8 @@ interface ILicenseSectionProps {
 
 interface IProps {
   fonts: ISearchFontDetailFonts[];
+  deviceType: TDeviceType;
+  initialTheme: "dark" | "light";
 }
 
 /**
@@ -228,6 +237,9 @@ const LICENSE_ROWS: {
     strict: true,
   },
 ];
+
+// 하이드레이션 이후(클라이언트)인지 판별하기 위한 스토어
+const emptySubscribe = () => () => {};
 
 /**
  * 웹 폰트 영역 컴포넌트
@@ -478,7 +490,7 @@ function LicenseSection({ font, defaultOpen }: ILicenseSectionProps) {
 /**
  * 메인 컴포넌트
  */
-export default function PostPage({ fonts }: IProps) {
+export default function PostPage({ fonts, deviceType, initialTheme }: IProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
@@ -498,7 +510,16 @@ export default function PostPage({ fonts }: IProps) {
   const queryClient = useQueryClient();
   // 컬러
   const [cookies] = useCookies(["theme"]);
-  const theme = cookies.theme === "dark" ? "dark" : "light";
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+  const theme = isClient
+    ? cookies.theme === "dark"
+      ? "dark"
+      : "light"
+    : initialTheme;
   const themeColors = DEFAULT_THEME_COLORS[theme];
   const [textColor, setTextColor] = useColor(themeColors.text);
   const [bgColor, setBgColor] = useColor(themeColors.bg);
@@ -528,11 +549,8 @@ export default function PostPage({ fonts }: IProps) {
    *  useState 선언부
    * =====================================================================
    */
-  // 기기 (모바일은 메뉴를 접은 상태로 시작)
-  const [isMobile] = useState(() => {
-    const deviceType = getDeviceTypeClient();
-    return !!deviceType && ["IOS", "AOS"].includes(deviceType);
-  });
+  // 기기 (모바일은 메뉴를 접은 상태로 시작, 서버에서 받은 기기 유형 기준)
+  const isMobile = deviceType === "IOS" || deviceType === "AOS";
   const [expand, setExpand] = useState(!isMobile);
   const [text, setText] = useState("");
   const [typography, setTypography] = useState(DEFAULT_TYPOGRAPHY);
@@ -618,12 +636,7 @@ export default function PostPage({ fonts }: IProps) {
 
     startLikeTransition(async () => {
       try {
-        const res = await updateLikes({
-          code: String(font.code),
-          id: String(user.id),
-          email: user.email,
-          provider: user.provider,
-        });
+        const res = await updateLikes({ code: String(font.code) });
 
         if (res.ok) {
           await queryClient.invalidateQueries({

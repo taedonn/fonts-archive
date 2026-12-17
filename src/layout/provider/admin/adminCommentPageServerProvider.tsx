@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/libs/auth";
 import { COUNT_LIMIT } from "@/libs/constants";
 import prisma from "@/libs/prisma";
 import { notFound } from "next/navigation";
@@ -26,6 +27,7 @@ export default async function AdminCommentPageServerProvider({
 
   try {
     await connection();
+    await requireAdminPage();
     const { page = 1, filter = "date", search = "" } = await searchParams;
     if (Number(page) !== thisPage) thisPage = Number(page);
     if (filter !== thisFilter) thisFilter = filter;

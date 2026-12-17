@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/libs/auth";
 import { COUNT_LIMIT } from "@/libs/constants";
 import prisma from "@/libs/prisma";
 import { notFound } from "next/navigation";
@@ -19,21 +20,22 @@ export default async function AdminNoticesListPageServerProvider({
    * =====================================================================
    */
   let page = "1",
-    filter = "date",
+    filter = "all",
     search = "",
     count,
     list;
 
   try {
     await connection();
+    await requireAdminPage();
     const {
       page: thisPage = "1",
-      filter: thisFilter = "date",
+      filter: thisFilter = "all",
       search: thisSearch = "",
     } = await searchParams;
 
     const where = {
-      ...(filter !== "all" && {
+      ...(thisFilter !== "all" && {
         notice_type: thisFilter,
       }),
       OR: [

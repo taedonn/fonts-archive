@@ -1,6 +1,7 @@
 import prisma from "@/libs/prisma";
+import commUtil from "@/utils/commUtil";
 import { SMTPClient } from "emailjs";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
@@ -36,15 +37,58 @@ export async function POST(request: NextRequest) {
       }
     });
 
-    const client = new SMTPClient({
-      user: process.env.EMAIL_ID,
-      password: process.env.EMAIL_PASSWORD,
-      host: 'smtp.daum.net',
-      port: 465,
-      ssl: true,
+    // 메일 본문에 넣을 사용자 입력값 (HTML 이스케이프)
+    const safeTitle = commUtil.escapeHtml(title);
+    const safeEmail = commUtil.escapeHtml(email);
+    const safeContent = commUtil.escapeHtml(content);
+
+    // 관리자 알림 메일은 응답 이후에 발송 (실패해도 문의 접수에는 영향 없음)
+    after(async () => {
+      try {
+        await sendIssueMail({ title: safeTitle, email: safeEmail, content: safeContent, type });
+      } catch (err) {
+        console.error("문의 알림 메일 발송에 실패했습니다.", commUtil.toSafeErrorLog(err));
+      }
     });
 
-    await client.sendAsync({
+    return NextResponse.json({
+      ok: true,
+      msg: "문의사항 생성에 성공했습니다.",
+    }, { status: 200 });
+  } catch (err) {
+    console.error("문의사항 생성에 실패했습니다.", err);
+
+    return NextResponse.json({
+      ok: false,
+      msg: "문의사항 생성에 실패했습니다.",
+    }, { status: 500 });
+  }
+}
+
+/**
+ * 관리자에게 문의 알림 메일 발송
+ * - 전달되는 값은 이미 HTML 이스케이프된 상태여야 합니다.
+ */
+async function sendIssueMail({
+  title,
+  email,
+  content,
+  type,
+}: {
+  title: string;
+  email: string;
+  content: string;
+  type: string;
+}): Promise<void> {
+  const client = new SMTPClient({
+    user: process.env.EMAIL_ID,
+    password: process.env.EMAIL_PASSWORD,
+    host: 'smtp.daum.net',
+    port: 465,
+    ssl: true,
+  });
+
+  await client.sendAsync({
       from: "폰트 아카이브 <taedonn@taedonn.com>",
       to: "taedonn@taedonn.com",
       subject: "[폰트 아카이브] 고객 문의 내용",
@@ -104,17 +148,5 @@ export async function POST(request: NextRequest) {
           </div>
         `, alternative: true }
       ]
-    });
-
-    return NextResponse.json({
-      ok: true,
-      msg: "문의사항 생성에 성공했습니다.",
-    }, { status: 200 });
-  } catch (err) {
-    return NextResponse.json({
-      ok: false,
-      msg: "문의사항 생성에 실패했습니다.",
-      err: err,
-    }, { status: 500 });
-  }
+  });
 }

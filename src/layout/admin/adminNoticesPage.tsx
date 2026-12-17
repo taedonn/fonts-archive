@@ -1,12 +1,13 @@
 "use client";
 
+import useAlert from "@/customHooks/useAlert";
 import Button from "@/modules/button";
 import TextArea from "@/modules/textArea";
 import TextInput from "@/modules/textInput";
 import dateUtil from "@/utils/dateUtil";
 import { Switch } from "@mui/material";
 import Link from "next/link";
-import { memo, useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { adminEditNotice } from "../../functions/fnApiAdmin";
 
 /**
@@ -14,11 +15,6 @@ import { adminEditNotice } from "../../functions/fnApiAdmin";
  *  인터페이스 선언부
  * =====================================================================
  */
-interface IAlertBannerProps {
-  status: string;
-  onClose: () => void;
-}
-
 interface IProps {
   notice: INotice;
 }
@@ -49,55 +45,17 @@ const CONTENT_STATE_MSG: IStateMsg[] = [
 ];
 
 /**
- * 결과 알럿 배너 컴포넌트
- */
-const AlertBanner = memo(function AlertBanner({
-  status,
-  onClose,
-}: IAlertBannerProps) {
-  if (status === "") return null;
-
-  const isSuccess = status === "success";
-
-  return (
-    <div
-      role="alert"
-      className={
-        isSuccess
-          ? "w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20"
-          : "w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20"
-      }
-    >
-      <div className="flex items-center">
-        <i
-          className={
-            isSuccess
-              ? "text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"
-              : "text-sm text-theme-h-r fa-regular fa-bell"
-          }
-        ></i>
-        <div className="ml-2">
-          {isSuccess
-            ? "공지 수정이 완료되었습니다."
-            : "공지 수정에 실패했습니다."}
-        </div>
-      </div>
-      <button
-        type="button"
-        aria-label="알림 닫기"
-        onClick={onClose}
-        className="flex justify-center items-center cursor-pointer"
-      >
-        <i className="text-sm fa-solid fa-xmark"></i>
-      </button>
-    </div>
-  );
-});
-
-/**
  * 메인 컴포넌트
  */
 export default function AdminNoticesPage({ notice }: IProps) {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // 알럿
+  const { showAlert } = useAlert();
+
   /**
    * =====================================================================
    *  useRef 선언부
@@ -111,7 +69,6 @@ export default function AdminNoticesPage({ notice }: IProps) {
    *  useState 선언부
    * =====================================================================
    */
-  const [alertStatus, setAlertStatus] = useState<string>("");
   const [createdDateAlert, setCreatedDateAlert] = useState<string>("");
   const [updatedDateAlert, setUpdatedDateAlert] = useState<string>("");
   const [titleAlert, setTitleAlert] = useState<string>("");
@@ -148,13 +105,6 @@ export default function AdminNoticesPage({ notice }: IProps) {
 
   const handleContentChange = useCallback((): void => {
     setContentAlert("");
-  }, []);
-
-  /**
-   * 알럿 닫기
-   */
-  const handleAlertClose = useCallback((): void => {
-    setAlertStatus("");
   }, []);
 
   /**
@@ -209,13 +159,13 @@ export default function AdminNoticesPage({ notice }: IProps) {
         content: content.value,
       });
 
-      setAlertStatus(res.ok ? "success" : "fail");
+      if (res.ok) showAlert("success", "공지 수정이 완료되었습니다.");
+      else showAlert("fail", "공지 수정에 실패했습니다.");
     } catch {
-      setAlertStatus("fail");
+      showAlert("fail", "공지 수정에 실패했습니다.");
     } finally {
       isSubmittingRef.current = false;
       setIsLoading(false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -229,9 +179,6 @@ export default function AdminNoticesPage({ notice }: IProps) {
           <div className="inline-block mr-1">&#60;</div> 목록으로 돌아가기
         </Link>
         <h2 className="text-2xl font-bold mb-6">공지 수정</h2>
-        <div id="reply-success" className="w-full">
-          <AlertBanner status={alertStatus} onClose={handleAlertClose} />
-        </div>
         <div className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark">
           <div className="font-medium">숨김 여부</div>
           <div className="w-max h-12 rounded-lg mt-2 px-3.5 flex items-center text-sm bg-theme-d dark:bg-theme-d-4">

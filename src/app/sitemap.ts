@@ -14,8 +14,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/notices`, priority: 0.8 },
     { url: `${BASE_URL}/issue`, priority: 0.7 },
     { url: `${BASE_URL}/user/login`, priority: 0.3 },
-    { url: `${BASE_URL}/user/terms`, priority: 0.3 },
-    { url: `${BASE_URL}/user/privacy`, priority: 0.3 },
+    { url: `${BASE_URL}/terms`, priority: 0.3 },
+    { url: `${BASE_URL}/privacy`, priority: 0.3 },
     { url: `${BASE_URL}/user/findpw`, priority: 0.3 },
     { url: `${BASE_URL}/user/register`, priority: 0.5 },
   ];

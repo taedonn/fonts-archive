@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/libs/auth";
 import prisma from "@/libs/prisma";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -17,6 +18,7 @@ export default async function AdminIssuePageServerProvider({
 
   try {
     await connection();
+    await requireAdminPage();
     const { issueId } = await params;
 
     if (issueId) {

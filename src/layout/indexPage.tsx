@@ -1,6 +1,6 @@
 "use client";
 
-import { getDeviceTypeClient, sideMenuPressEvents } from "@/libs/common";
+import { sideMenuPressEvents } from "@/libs/common";
 import commUtil from "@/utils/commUtil";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -106,7 +106,11 @@ const TERMS_LINKS = [
 // 하이드레이션 이후(클라이언트)인지 판별하기 위한 스토어
 const emptySubscribe = () => () => {};
 
-export default function IndexPage() {
+interface IProps {
+  deviceType: TDeviceType;
+}
+
+export default function IndexPage({ deviceType }: IProps) {
   /**
    * =====================================================================
    *  지역변수 선언부
@@ -142,11 +146,10 @@ export default function IndexPage() {
   const [text, setText] = useState("");
   // 폰트 검색 키워드
   const [searchword, setSearchword] = useState(search);
-  // 사이드 메뉴 확장 여부 (모바일은 접힌 상태로 시작)
-  const [expand, setExpand] = useState(() => {
-    const deviceType = getDeviceTypeClient();
-    return !(deviceType && ["IOS", "AOS"].includes(deviceType));
-  });
+  // 사이드 메뉴 확장 여부 (모바일은 접힌 상태로 시작, 서버에서 받은 기기 유형 기준)
+  const [expand, setExpand] = useState(
+    () => !(deviceType === "IOS" || deviceType === "AOS"),
+  );
   // 서버 렌더링 결과와 일치시키기 위해 하이드레이션 전에는 기본값 사용
   const isClient = useSyncExternalStore(
     emptySubscribe,

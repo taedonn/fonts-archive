@@ -64,7 +64,7 @@ interface ICommentItemProps {
   onReplyClose: () => void;
   onReplied: (comments: ISearchFontDetailComments[]) => void;
   onDelete: (commentId: number, bundleId: number) => void;
-  onReport: (commentId: number, userId: number) => void;
+  onReport: (commentId: number) => void;
 }
 
 interface IProps {
@@ -400,7 +400,7 @@ function CommentForm({ font, user, onCreated }: ICommentFormProps) {
 
     startTransition(async () => {
       const res = await createComment({
-        ...commUtil.getAuthorPayload(font, user),
+        font_id: font.code,
         comment: value.trim(),
       });
 
@@ -604,12 +604,9 @@ function ReplyForm({ font, user, target, onSaved, onCancel }: IReplyFormProps) {
 
     startTransition(async () => {
       const res = await createReply({
-        ...commUtil.getAuthorPayload(font, user),
-        recipent_email: target.user_email || "",
-        recipent_auth: target.user_auth || "",
+        font_id: font.code,
         comment_id: target.comment_id,
         comment: trimmed,
-        bundle_id: target.bundle_id,
       });
 
       if (res.ok && res.comments) onSaved(res.comments);
@@ -736,10 +733,9 @@ function CommentItem({
                 <button
                   type="button"
                   id={`report-comment-${id}`}
-                  onClick={() => onReport(id, Number(item.user_id))}
+                  onClick={() => onReport(id)}
                   className="flex gap-1 items-center hover:text-theme-h-1 hover:dark:text-theme-f-8"
                 >
-                  {item.reports.toString()}
                   <i className="text-xs fa-regular fa-bell"></i>
                   신고
                 </button>
@@ -865,7 +861,6 @@ export default function Comments({
   const [reportModal, setReportModal] = useState({
     display: false,
     commentId: 0,
-    userId: 0,
   });
 
   // props 로 받은 댓글 목록 동기화 (렌더 중 파생 상태 갱신, useEffect 불필요)
@@ -912,7 +907,6 @@ export default function Comments({
         font_id={font.code}
         user={user}
         comment_id={reportModal.commentId}
-        comment_user_no={reportModal.userId}
         update={setComments}
       />
 
@@ -982,8 +976,8 @@ export default function Comments({
                   onDelete={(commentId, bundleId) =>
                     setDeleteModal({ display: true, commentId, bundleId })
                   }
-                  onReport={(commentId, userId) =>
-                    setReportModal({ display: true, commentId, userId })
+                  onReport={(commentId) =>
+                    setReportModal({ display: true, commentId })
                   }
                 />
               </Motion>

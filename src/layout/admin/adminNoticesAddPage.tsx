@@ -1,22 +1,13 @@
 "use client";
 
+import useAlert from "@/customHooks/useAlert";
 import { ADMIN_NOTICE_ADD_FILTERS } from "@/libs/constants";
 import TextArea from "@/modules/textArea";
 import TextInput from "@/modules/textInput";
-import { memo, useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { adminAddNotice } from "../../functions/fnApiAdmin";
 import Button from "../../modules/button";
 import SelectBox from "../../modules/selectBox";
-
-/**
- * =====================================================================
- *  인터페이스 선언부
- * =====================================================================
- */
-interface IAlertBannerProps {
-  status: string;
-  onClose: () => void;
-}
 
 /**
  * =====================================================================
@@ -33,58 +24,15 @@ const CONTENT_STATE_MSG: IStateMsg[] = [
   { state: "empty", msg: "내용을 입력해 주세요." },
 ];
 
-interface IAlertBannerProps {
-  status: string;
-  onClose: () => void;
-}
-
-/**
- * 결과 알럿 배너 컴포넌트
- */
-const AlertBanner = memo(function AlertBanner({
-  status,
-  onClose,
-}: IAlertBannerProps) {
-  if (status === "") return null;
-
-  const isSuccess = status === "success";
-
-  return (
-    <div
-      role="alert"
-      className={
-        isSuccess
-          ? "w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-1 dark:border-theme-f-8 text-xs bg-theme-h-1/20 dark:bg-theme-f-8/20"
-          : "w-full h-10 px-2.5 mb-3 flex justify-between items-center rounded-lg border-2 border-theme-h-r text-xs bg-theme-h-r/20"
-      }
-    >
-      <div className="flex items-center">
-        <i
-          className={
-            isSuccess
-              ? "text-sm text-theme-h-1 dark:text-theme-f-8 fa-regular fa-bell"
-              : "text-sm text-theme-h-r fa-regular fa-bell"
-          }
-        ></i>
-        <div className="ml-2">
-          {isSuccess
-            ? "공지 추가에 성공했습니다."
-            : "공지 추가에 실패했습니다. 잠시 후 다시 시도해 주세요."}
-        </div>
-      </div>
-      <button
-        type="button"
-        aria-label="알림 닫기"
-        onClick={onClose}
-        className="flex justify-center items-center cursor-pointer"
-      >
-        <i className="text-sm fa-solid fa-xmark"></i>
-      </button>
-    </div>
-  );
-});
-
 export default function AdminNoticesAddPage() {
+  /**
+   * =====================================================================
+   *  지역변수 선언부
+   * =====================================================================
+   */
+  // 알럿
+  const { showAlert } = useAlert();
+
   /**
    * =====================================================================
    *  useRef 선언부
@@ -101,7 +49,6 @@ export default function AdminNoticesAddPage() {
   const [titleAlert, setTitleAlert] = useState<string>("");
   const [contentAlert, setContentAlert] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [alertStatus, setAlertStatus] = useState<string>("");
   const [option, setOption] = useState<string>("service");
 
   /**
@@ -126,13 +73,6 @@ export default function AdminNoticesAddPage() {
     },
     [],
   );
-
-  /**
-   * 알럿 닫기
-   */
-  const handleAlertClose = useCallback((): void => {
-    setAlertStatus("");
-  }, []);
 
   /**
    * 업로드 성공 시 폼 초기화
@@ -184,16 +124,15 @@ export default function AdminNoticesAddPage() {
 
       if (res.ok) {
         resetForm();
-        setAlertStatus("success");
+        showAlert("success", "공지 추가에 성공했습니다.");
       } else {
-        setAlertStatus("fail");
+        showAlert("fail", "공지 추가에 실패했습니다. 잠시 후 다시 시도해 주세요.");
       }
     } catch {
-      setAlertStatus("fail");
+      showAlert("fail", "공지 추가에 실패했습니다. 잠시 후 다시 시도해 주세요.");
     } finally {
       isSubmittingRef.current = false;
       setIsLoading(false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -201,9 +140,6 @@ export default function AdminNoticesAddPage() {
     <div className="w-full px-4 flex flex-col justify-center items-center text-theme-2 dark:text-theme-w">
       <div className="max-w-180 w-full flex flex-col justify-center my-16 lg:my-24 mt-8 lg:mt-16">
         <h2 className="text-2xl font-bold mb-6">공지 추가</h2>
-        <div id="is-issued" className="w-full">
-          <AlertBanner status={alertStatus} onClose={handleAlertClose} />
-        </div>
         <div className="w-full p-5 rounded-lg bg-theme-e dark:bg-theme-d-3 drop-shadow-default dark:drop-shadow-dark">
           <div className="w-full flex flex-col">
             <SelectBox

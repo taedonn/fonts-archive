@@ -5,12 +5,25 @@ import { ISearchFontDetailComments } from "./fontTypes";
  *  유저 알림 조회 API 인터페이스
  * =====================================================================
  */
+/**
+ * =====================================================================
+ *  회원정보 페이지 유저 정보 (비밀번호, 인증 토큰 등 민감 정보 제외)
+ * =====================================================================
+ */
+export type IUserInfo = Pick<
+  IUser,
+  | "user_name"
+  | "user_id"
+  | "auth"
+  | "profile_img"
+  | "public_img"
+  | "protected"
+  | "created_at"
+  | "updated_at"
+>;
+
 export interface ISearchUserAlertsReq {
   id: string;
-  user_id: number;
-  user_auth?: string;
-  user_email: string;
-  admin: "true" | "false";
 }
 export interface ISearchUserAlertsRes extends IFetchRes {
   alerts: IAlert[];
@@ -22,10 +35,7 @@ export interface ISearchUserAlertsRes extends IFetchRes {
  *  모든 알림 "읽음 표시"로 변경 API 인터페이스
  * =====================================================================
  */
-export interface IMarkAllAlertsAsReadReq {
-  recipent_email: string;
-  recipent_auth: string;
-}
+export type IMarkAllAlertsAsReadReq = Record<string, never>;
 
 /**
  * =====================================================================
@@ -43,9 +53,6 @@ export interface IMarkAlertAsReadReq {
  */
 export interface IUpdateLikesReq {
   code: string;
-  id: string;
-  email: string;
-  provider: string;
 }
 export interface IUpdateLikesRes extends IFetchRes {
   num: number;
@@ -59,9 +66,7 @@ export interface IUpdateLikesRes extends IFetchRes {
  */
 export interface IReportCommentReq {
   font_id: number;
-  user_id: number;
   comment_id: number;
-  comment_user_no: number;
   report_nickname: boolean;
   report_politics: boolean;
   report_swearing: boolean;
@@ -77,10 +82,7 @@ export interface IReportCommentRes extends IFetchRes {
  *  회원 탈퇴 API 인터페이스
  * =====================================================================
  */
-export interface IDeleteUserInfoReq {
-  user_no: number;
-  file_name: string;
-}
+export type IDeleteUserInfoReq = Record<string, never>;
 
 /**
  * =====================================================================
@@ -111,14 +113,6 @@ export interface IDeleteCommentReq {
  */
 export interface ICreateCommentReq {
   font_id: number;
-  font_name: string;
-  font_family: string;
-  user_id: number;
-  user_name: string;
-  user_email: string;
-  user_auth: string;
-  user_image: string;
-  user_privacy: boolean;
   comment: string;
 }
 export interface ICreateCommentRes extends IFetchRes {
@@ -146,19 +140,8 @@ export interface IUpdateCommentRes extends IFetchRes {
  */
 export interface ICreateReplyReq {
   font_id: number;
-  font_name: string;
-  font_family: string;
-  user_id: number;
-  user_name: string;
-  user_email: string;
-  user_auth: string;
-  user_image: string;
-  user_privacy: boolean;
-  recipent_email: string;
-  recipent_auth: string;
   comment_id: number;
   comment: string;
-  bundle_id: number;
 }
 export interface ICreateReplyRes extends IFetchRes {
   comments: ISearchFontDetailComments[];
@@ -170,9 +153,7 @@ export interface ICreateReplyRes extends IFetchRes {
  * =====================================================================
  */
 export interface IComparePwReq {
-  id: string;
   pw: string;
-  auth: string;
 }
 export interface IComparePwRes extends IFetchRes {
   compare: boolean;
@@ -184,9 +165,8 @@ export interface IComparePwRes extends IFetchRes {
  * =====================================================================
  */
 export interface IUpdatePwReq {
-  id: string;
+  current_pw: string;
   pw: string;
-  auth: string;
 }
 
 /**
@@ -204,8 +184,6 @@ export interface IValidateEmailReq {
  * =====================================================================
  */
 export interface IUpdateUserPrivacyReq {
-  user_no: number;
-  img: string;
   privacy: boolean;
 }
 
@@ -215,7 +193,6 @@ export interface IUpdateUserPrivacyReq {
  * =====================================================================
  */
 export interface IUpdateUserNameReq {
-  user_no: number;
   name: string;
 }
 
@@ -224,9 +201,7 @@ export interface IUpdateUserNameReq {
  *  프로필 이미지 삭제 API 인터페이스
  * =====================================================================
  */
-export interface IDeleteUserProfileImgReq {
-  user_no: number;
-}
+export type IDeleteUserProfileImgReq = Record<string, never>;
 export interface IDeleteUserProfileImgRes extends IFetchRes {
   img: string;
 }
@@ -237,7 +212,7 @@ export interface IDeleteUserProfileImgRes extends IFetchRes {
  * =====================================================================
  */
 export interface IUploadUserProfileImgUrlReq {
-  file_name: string;
+  img_type: string;
   file_type: string;
 }
 export interface IUploadUserProfileImgUrlRes extends IFetchRes {
@@ -250,7 +225,6 @@ export interface IUploadUserProfileImgUrlRes extends IFetchRes {
  * =====================================================================
  */
 export interface IUpdateUserProfileImgReq {
-  user_no: number;
   img_type: string;
 }
 export interface IUpdateUserProfileImgRes extends IFetchRes {
@@ -281,6 +255,8 @@ export interface IRegisterUserRes extends IFetchRes {
   id: string | null;
   name: string | null;
   email_token: string | null;
+  // 이미 인증까지 완료된 계정이 있는 경우 true
+  isExist?: boolean;
 }
 
 /**
@@ -289,8 +265,6 @@ export interface IRegisterUserRes extends IFetchRes {
  * =====================================================================
  */
 export interface ISendRegisterVerifyEmailReq {
-  id: string;
-  name: string;
   email_token: string;
 }
 export interface ISendRegisterVerifyEmailRes extends IFetchRes {

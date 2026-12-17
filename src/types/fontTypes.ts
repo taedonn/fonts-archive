@@ -59,8 +59,9 @@ export interface ISearchFontDetailFonts extends IFont {
   liked_user: ILikedUser[];
   comments: ISearchFontDetailComments[];
 }
+export type IPublicReport = Pick<IReport, "report_id" | "comment_id" | "reported_user_id">;
 export interface ISearchFontDetailComments extends IComment {
-  reports: IReport[];
+  reports: IPublicReport[];
 }
 
 /**

@@ -133,11 +133,7 @@ function useAlerts(user?: ISessionUser) {
       if (!user) return null;
 
       return searchUserAlerts({
-        user_id: user.id,
         id: pageParam ? String(pageParam) : "",
-        admin: user.id === 1 ? "true" : "false",
-        user_email: user.email || "",
-        user_auth: user.auth || "",
       });
     },
     initialPageParam: undefined as number | undefined,
@@ -323,10 +319,7 @@ export default function Header({
     if (!user) return;
 
     try {
-      const res = await markAllAlertsAsRead({
-        recipent_auth: user.provider,
-        recipent_email: user.email,
-      });
+      const res = await markAllAlertsAsRead({});
       if (res.ok) refetch();
     } catch {}
   };

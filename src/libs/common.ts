@@ -2,19 +2,30 @@ import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/he
 import React from "react";
 
 /**
+ * User-Agent 문자열로 기기 유형 판별
+ * iPhone/iPad UA에는 "like Mac OS X"가 포함되므로 반드시 모바일을 먼저 검사
+ */
+const parseDeviceType = (ua: string): TDeviceType => {
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'IOS';
+  if (/Android/i.test(ua)) return 'AOS';
+  if (/Windows/i.test(ua)) return 'WINDOWS';
+  if (/Macintosh|Mac OS X/i.test(ua)) return 'MAC';
+  return null;
+}
+
+/**
  * 클라이언트 사이드에서 기기 유형 조회
  * 'WINDOWS' | 'MAC' | 'IOS' | 'AOS'
  */
 export const getDeviceTypeClient = (): TDeviceType => {
-  if (typeof window !== 'undefined') {
-    const ua = navigator.userAgent;
+  if (typeof window === 'undefined') return null;
 
-    if (/Macintosh|Mac OS X/.test(ua)) return 'MAC';
-    if (/Windows/.test(ua)) return 'WINDOWS';
-    if (/iPhone|iPad|iPod/.test(ua)) return 'IOS';
-    if (/Android/.test(ua)) return 'AOS';
-  }
-  return null;
+  const deviceType = parseDeviceType(navigator.userAgent);
+
+  // iPadOS 13+ Safari는 데스크톱 UA(Macintosh)를 보내므로 터치 지원 여부로 보정
+  if (deviceType === 'MAC' && navigator.maxTouchPoints > 1) return 'IOS';
+
+  return deviceType;
 }
 
 /**
@@ -22,13 +33,7 @@ export const getDeviceTypeClient = (): TDeviceType => {
  * 'WINDOWS' | 'MAC' | 'IOS' | 'AOS'
  */
 export const getDeviceTypeServer = (headersList: ReadonlyHeaders): TDeviceType => {
-  const ua = headersList.get('user-agent') || '';
-
-  if (/Windows/i.test(ua)) return 'WINDOWS';
-  if (/Macintosh|Mac OS X/i.test(ua)) return 'MAC';
-  if (/iPhone|iPad|iPod/i.test(ua)) return 'IOS';
-  if (/Android/i.test(ua)) return 'AOS';
-  return null;
+  return parseDeviceType(headersList.get('user-agent') || '');
 }
 
 /**

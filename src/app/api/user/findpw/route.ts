@@ -1,4 +1,6 @@
+import { badRequest, isNonEmptyString } from "@/libs/auth";
 import prisma from "@/libs/prisma";
+import commUtil from "@/utils/commUtil";
 import { SMTPClient } from "emailjs";
 import { NextRequest, NextResponse } from "next/server";
 const bcrypt = require('bcrypt');
@@ -7,7 +9,12 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { id, name } = body;
-    const randomPw = Math.random().toString(36).slice(2);
+
+    if (!isNonEmptyString(id) || !isNonEmptyString(name)) {
+      return badRequest();
+    }
+
+    const randomPw = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
     const salt = bcrypt.genSaltSync(5);
     const hash = bcrypt.hashSync(randomPw, salt);
 
@@ -65,11 +72,11 @@ export async function POST(request: NextRequest) {
                       <img src="https://fonts-archive.s3.ap-northeast-2.amazonaws.com/3d_lock.png" alt="아이콘" style="width: 140px;"/>
                     </p>
                     <p style="width: 100%; font-size: 14px; font-weight: 400; line-height: 2; text-align: center; color: #3A3A3A; margin: 0;">
-                      안녕하세요 <span style="font-weight: bold; color: #000;">${user.user_name}</span>님, <br/>
+                      안녕하세요 <span style="font-weight: bold; color: #000;">${commUtil.escapeHtml(user.user_name)}</span>님, <br/>
                       아래 임시 비밀번호를 통해 로그인 하실 수 있습니다.
                     </p>
                     <div style="width: 100%; padding: 16px 20px; box-sizing: border-box; margin: 0 auto; margin-top: 20px; box-sizing: border-box; background-color: #E9F0FE; font-size: 14px; text-decoration: none; border-radius: 6px;">
-                      ${randomPw}
+                      ${commUtil.escapeHtml(randomPw)}
                     </div>
                     <div style="width: 100%; height: 1px; background-color: #D2D4DC; margin-top: 48px;"></div>
                     <p style="width: 100%; font-size: 12px; font-weight: 400; line-height: 2.5; color: #5F6368; margin: 0; margin-top: 28px;">
@@ -114,10 +121,11 @@ export async function POST(request: NextRequest) {
     }
 
   } catch (err) {
+    console.error("임시 비밀번호로 변경 및 이메일 발송에 실패했습니다.", commUtil.toSafeErrorLog(err));
+
     return NextResponse.json({
       ok: false,
       msg: "임시 비밀번호로 변경 및 이메일 발송에 실패했습니다.",
-      err: err,
     }, { status: 500 });
   }
 }
