@@ -23,6 +23,9 @@ export async function POST(request: NextRequest) {
         secretAccessKey: process.env.MY_AWS_SECRET_KEY as string,
       },
       region: process.env.MY_AWS_S3_REGION as string,
+      // presigned URL에 빈 파일 기준 체크섬(x-amz-checksum-crc32)이 서명되어 실제 업로드가 실패하지 않도록
+      // 필요한 경우에만 체크섬 계산 (SDK v3.729 이후 기본값 변경)
+      requestChecksumCalculation: "WHEN_REQUIRED",
     });
     const s3Bucket = process.env.MY_AWS_S3_BUCKET as string;
 

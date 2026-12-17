@@ -41,6 +41,8 @@ export async function POST(request: NextRequest) {
         host: 'smtp.daum.net',
         port: 465,
         ssl: true,
+        // 메일 전달 후 서버 응답이 늦게 오면 기본 5초 제한 때문에 실패로 처리되므로 여유 있게 설정
+        timeout: 30000,
       });
 
       await client.sendAsync({

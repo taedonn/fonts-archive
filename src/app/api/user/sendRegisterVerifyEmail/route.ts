@@ -50,6 +50,8 @@ export async function POST(request: NextRequest) {
       host: 'smtp.daum.net',
       port: 465,
       ssl: true,
+      // 메일 전달 후 서버 응답이 늦게 오면 기본 5초 제한 때문에 실패로 처리되므로 여유 있게 설정
+      timeout: 30000,
     });
 
     // transporter에 정의된 계정 정보를 사용해 이메일 전송
